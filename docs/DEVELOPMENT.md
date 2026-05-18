@@ -49,12 +49,27 @@ distribution. With knowledge of G, the key holder computes a canonical
 representative and recovers the message in polynomial time.
 
 We define a concrete hardness assumption — the **Orbit Indistinguishability
-Assumption (OIA)** — and show that it reduces to the **Graph Isomorphism (GI)
-problem** on provably hard instance families (Cai–Fürer–Immerman graphs). We
-further present an alternative reduction to the **Permutation Code Equivalence
-problem**. We prove that OIA implies IND-CPA security, and we formalize the
-critical vulnerability exposed by invariant attacks (from docs/COUNTEREXAMPLE.md)
-as a theorem that precisely characterizes when the scheme fails.
+Assumption (OIA)** — as a single Prop-valued *hypothesis schema*
+parameterised by the scheme, and we instantiate it in **two
+complementary roles** (§5.1):
+
+1. **Theoretical anchor (GI-OIA, §5.3).** On a graph-based scheme with a
+   *public* group G = S\_n, the OIA reduces tightly to **Graph
+   Isomorphism** on provably hard instance families (Cai–Fürer–Immerman
+   graphs). This anchors the paradigm to a famous problem with decades
+   of cryptanalytic evidence; the scheme itself is too slow to deploy
+   (honest decryption requires solving GI).
+2. **Practical deployment (HG-OIA / CE-OIA, §5.4 and §6).** On a
+   hidden-group scheme with G = PAut(C₀) *secret*, the OIA is justified
+   by combined evidence from **Permutation Code Equivalence** and a
+   Hidden-Subgroup-Problem-like hardness on S\_n. This is *not* a tight
+   reduction, but it secures the deployable HGOE scheme of §6.
+
+The two roles are parallel applications of one abstract OIA Prop, not two
+competing proofs of the same scheme. We prove generically that OIA
+implies IND-1-CPA security, and we formalize the critical vulnerability
+exposed by invariant attacks (from docs/COUNTEREXAMPLE.md) as a theorem
+that precisely characterizes when the scheme fails.
 
 The entire algebraic framework — correctness, the invariant attack theorem, and
 the conditional security reduction (OIA ⟹ IND-CPA) — will be formalized in
@@ -143,7 +158,10 @@ G · x = { g · x : g ∈ G }.
 **Definition (Stabilizer).** The stabilizer of x ∈ X in G is
 Stab\_G(x) = { g ∈ G : g · x = x }.
 
-**Theorem (Orbit-Stabilizer).** |G · x| · |Stab\_G(x)| = |G|.
+**Theorem (Orbit-Stabilizer).** For finite G, |G · x| · |Stab\_G(x)| = |G|.
+(The Mathlib formalisation in
+`Mathlib.GroupTheory.GroupAction.Quotient` carries the same finiteness
+hypothesis — see `MulAction.card_orbit_mul_card_stabilizer_eq_card_group`.)
 
 **Theorem (Orbit Partition).** The orbits of G on X form a partition of X:
 every element belongs to exactly one orbit, and two orbits are either identical
@@ -165,14 +183,32 @@ The symmetric group S\_n acts on {0,1}^n by coordinate permutation:
 
 A permutation group G ≤ S\_n is specified by a generating set
 { σ₁, …, σ\_k } with k = O(n). The following computational tasks are
-**polynomial in n** when G is given by generators:
+**polynomial in n** (or, for canonical image, polynomial-on-practical-
+instances; see footnote ‡ below) when G is given by generators:
 
-| Task                  | Algorithm               | Complexity           |
-|-----------------------|-------------------------|----------------------|
-| Membership testing    | Schreier–Sims           | O(n² log \|G\|)      |
-| Uniform sampling      | Random Schreier product | O(n log \|G\|)       |
-| Order computation     | Schreier–Sims           | O(n² log² \|G\|)     |
-| Canonical image       | Partition backtracking  | O(n^c) (practical)   |
+| Task                  | Algorithm               | Complexity                         |
+|-----------------------|-------------------------|------------------------------------|
+| Membership testing    | Schreier–Sims           | O(n²) per query post-SGS (†)       |
+| Uniform sampling      | Random Schreier product | O(n log \|G\|)                     |
+| Order computation     | Schreier–Sims           | O(n² log² \|G\|) one-time SGS (†)  |
+| Canonical image       | Partition backtracking  | O(n^c) practical (‡)               |
+
+(†) The O(n²)-per-query membership bound is amortised over the one-time
+cost of building the strong generating set, which is itself
+O(n² log² \|G\|) under the Schreier–Sims construction (or O(n^5) in the
+deterministic worst case for some variants). The table reports the
+post-SGS query cost; the SGS construction is incurred once at Setup
+time and reused for every Enc / Dec call.
+
+(‡) Canonical-image computation in the worst case inherits its
+complexity from Graph Isomorphism — Babai's 2^{O(√(n log n))}
+quasi-polynomial bound (2015) is the best known classical bound, and
+the "n^c with c ≈ 3–5" exponent is the *practical* observed cost on
+groups arising from code automorphisms (Leon's partition backtracking,
+nauty/Traces), not a proven worst-case polynomial. Decryption-time
+performance therefore inherits a "polynomial-on-the-instances-we-care-
+about" caveat rather than a worst-case polynomial guarantee. §6.4
+restates the same caveat in the efficiency table.
 
 **Canonical image computation** (Leon's partition backtracking algorithm):
 given G by generators and x ∈ {0,1}^n, compute the lexicographically minimal
@@ -310,27 +346,106 @@ theorems" table row #2 for the release-messaging framing.
 
 ## 5. The Orbit Indistinguishability Assumption (OIA)
 
-### 5.1 Informal Statement
+### 5.1 Informal Statement and Roles of GI-OIA vs HG-OIA
 
 The OIA asserts that random samples from distinct orbits of a properly chosen
 permutation group are computationally indistinguishable to any efficient
 adversary who does not know the group.
 
-There are two natural flavors:
+**One abstract assumption, two concrete instantiations.** It is important to
+read the OIA as a *hypothesis schema* — a single Prop-valued predicate
+parameterised by the scheme — rather than as two competing assumptions. The
+Lean formalisation makes this literal: `Orbcrypt/Crypto/CompOIA.lean` exposes
+a single
 
-- **GI-OIA (public group):** G = S\_n acts on graph adjacency vectors. Orbits
-  are isomorphism classes. Distinguishing orbits IS the Graph Isomorphism
-  problem. The group is public; the hardness is intrinsic to the orbit
-  structure.
+```
+def ConcreteOIA (scheme : OrbitEncScheme G X M) (ε : NNReal) : Prop
+```
 
-- **HG-OIA (hidden group):** G < S\_n is a secret proper subgroup. Orbits are
-  finer than isomorphism classes. Distinguishing orbits requires determining
-  the hidden group — a problem at least as hard as GI and related to the
-  Hidden Subgroup Problem on S\_n.
+that the surrounding development plugs *different scheme instances* into.
+There is no separate `GI_OIA` Prop and no separate `CE_OIA` Prop; the names
+"GI-OIA" and "HG-OIA / CE-OIA" used in this document name the *abstract OIA
+Prop applied to a specific scheme*. The two flavours below are those two
+instantiations, serving two distinct roles:
 
-We define GI-OIA as the **primary concrete candidate** because it admits a
-clean, direct reduction to Graph Isomorphism. We then use HG-OIA for the
-**practical construction**, since it permits efficient decryption.
+- **GI-OIA (public group)** — the **theoretical anchor**.
+  G = S\_n (public) acts on graph adjacency vectors of CFI(H, t) graphs
+  (§5.3.1). Orbits are isomorphism classes; distinguishing orbits *is* the
+  Graph Isomorphism (GI) problem. The §5.3.3 reduction is **tight**: a
+  poly-time distinguisher on this scheme yields a poly-time GI solver on
+  CFI instances. The corresponding scheme is **not practical** — honest
+  decryption requires computing the canonical form under S\_n, which is
+  the GI problem itself.
+
+- **HG-OIA (hidden group)** — the **practical scheme's assumption**.
+  G ≤ S\_n is a *secret* proper subgroup, concretely instantiated as
+  G = PAut(C₀) in the §5.4 CE-OIA construction (which §6 builds out into
+  the deployable HGOE scheme). The hardness rests on **two** conjectures:
+  (a) the adversary cannot identify G from oracle samples (an
+  HSP-flavoured problem on S\_n), and (b) even with G in hand,
+  distinguishing orbits is at least as hard as Permutation Code
+  Equivalence. The §5.4.2 argument is **evidence-based, not a tight
+  reduction**.
+
+#### 5.1.1 Why the two flavours coexist
+
+The dichotomy — clean reduction with a slow scheme on one side, fast
+scheme with a less-clean reduction on the other — mirrors a pattern
+familiar from other post-quantum families (lattice schemes use worst-case
+lattice problems as the theoretical anchor and Ring-LWE as the
+practical instantiation; code schemes contrast random codes against
+QC-MDPC; isogeny schemes contrast SIDH against CSIDH). Orbcrypt makes
+the gap unusually explicit:
+
+```
+                              §8.1 generic reduction
+                              (proven once, in Lean as
+                               concrete_oia_implies_1cpa)
+                                        │
+                                        ▼
+GI hardness on CFI ─────► ConcreteOIA(gi_scheme, ε) ─────► IND-1-CPA(gi_scheme)
+(named hard problem,      (Prop — §5.2)                    (slow scheme — anchor
+50+ years of evidence;                                      only; decryption ≡
+§5.3.3 tight reduction)                                     solving GI)
+
+CE-hardness + HSP        ► ConcreteOIA(hgoe_scheme, ε) ──► IND-1-CPA(hgoe_scheme)
+(evidence-based, §5.4.2;   (Prop — §5.2)                    (HGOE, §6 — fast,
+no tight Karp reduction)                                    practical, deployed)
+```
+
+The top arrow is the **theoretical anchor**: it answers the question "is
+the OIA paradigm sound?" with "yes — at least in one concrete setting,
+the OIA reduces to a famous hard problem with decades of cryptanalytic
+attention." The bottom arrow secures the **practical** scheme; its
+underlying assumption is *stronger* than GI hardness (a GI-algorithm
+breakthrough does not refute HG-OIA — the hidden-group layer survives
+independently, §5.4.2 (3)), but its bottoming-out at named problems is
+*less tight* (evidence, not a Karp reduction).
+
+The two arrows are **independent**: GI-OIA holding does *not* imply
+HG-OIA holding, and vice versa. The two scheme instances have different
+group actions, different message spaces, different orbit structures.
+The shared content is the abstract OIA hypothesis schema and the
+generic §8.1 reduction — both formalised once in Lean and reused.
+
+#### 5.1.2 Bottom line for deployment
+
+If you deploy HGOE — the only practical scheme in §6 — **the
+cryptographic assumption you are betting on is HG-OIA / CE-OIA, not
+GI-OIA**. The GI-OIA reduction in §5.3 supplies *paradigm
+justification* for the orbit-encryption style (a tight reduction does
+exist somewhere in the family), not a security proof for your specific
+ciphertexts.
+
+The Lean formalisation reflects this directly. The §8.1 reduction
+theorem `concrete_oia_implies_1cpa` in
+`Orbcrypt/Crypto/CompSecurity.lean` is proved once and applies
+generically; instantiating it for HGOE means supplying a hypothesis of
+the form `ConcreteOIA hgoe_scheme ε`. **That hypothesis is the
+unproven cryptographic assumption**, and it is *not* discharged by the
+§5.3.3 GI reduction (which discharges `ConcreteOIA gi_scheme ε` for a
+different scheme). The §5.4.3 comparison table tabulates the
+practical, theoretical, and post-quantum implications of the choice.
 
 ### 5.2 Formal Definition
 
@@ -596,15 +711,19 @@ advantage.
 
 | Property | GI-OIA | CE-OIA |
 |----------|--------|--------|
-| Reduction | Tight reduction to GI | Evidence from CE + HSP |
+| Role (§5.1) | Theoretical anchor — paradigm justification | Practical deployment — HGOE security assumption |
+| Reduction | Tight reduction to GI | Evidence from CE + HSP (no tight Karp reduction) |
 | Group | G = S\_n (public) | G = PAut(C) (secret) |
 | Decryption cost | Requires GI solver | Polynomial (partition backtracking) |
 | Post-GI security | Falls if GI is solved | Survives GI breakthroughs |
 | Practical use | Theoretical benchmark | Recommended for implementation |
+| Lean instantiation | `ConcreteOIA gi_scheme ε` (§5.3) | `ConcreteOIA hgoe_scheme ε` (§6) |
 
-**Recommendation:** Use CE-OIA for practical implementations and use GI-OIA
-as the theoretical foundation establishing that orbit indistinguishability is
-at least GI-hard in the graph setting.
+**Recommendation.** Deploy with CE-OIA / HGOE (§6); cite the GI-OIA
+reduction (§5.3.3) as paradigm justification — establishing that
+orbit indistinguishability is at least GI-hard in the graph setting —
+not as a security proof for the deployed scheme. See §5.1.2 for the
+deployment-bottom-line framing.
 
 ---
 
@@ -628,10 +747,16 @@ The requirement |G| ≥ 2^λ ensures that each ciphertext carries at least λ bi
 of randomness from the group sampling. The requirement |M| ≥ 2^λ ensures a
 message space large enough for practical use.
 
-The number of distinct G-orbits of weight w in {0,1}^n is approximately
-C(n, w) / |G| (by Burnside's lemma heuristic). Since C(n, n/2) ≈ 2^n / √n,
-this count vastly exceeds 2^λ for the recommended parameter ranges, providing
-an abundant supply of orbit representatives.
+The number of distinct G-orbits of weight w in {0,1}^n admits the
+average-orbit-size estimate C(n, w) / |G|. The exact count is given by
+Burnside (Cauchy–Frobenius), (1/|G|) · Σ\_{g ∈ G} |Fix\_w(g)| where
+Fix\_w(g) is the set of weight-w fixed points of g; the average-size
+estimate is the dominant identity-element term and is accurate when
+non-identity g ∈ G have proportionally few weight-w fixed points (the
+generic regime for QC PAut on random circulants). Since
+C(n, n/2) ≈ 2^n / √n, the resulting count vastly exceeds 2^λ for the
+recommended parameter ranges, providing an abundant supply of orbit
+representatives.
 
 ### 6.2 Full Specification
 
@@ -660,6 +785,17 @@ without changing the underlying pipeline content described below.
   k = ⌊n/2⌋, w = ⌊n/2⌋.
 - Validate: log₂(b^ℓ) ≥ λ (ensures |PAut| ≥ 2^λ from the QC structure alone).
 - Output: (n, k, b, ℓ, w).
+- Rationale for k = ⌊n/2⌋ (within the §6.1 recommended range n/4 to n/2):
+  the upper end of the range maximises the dimension of C₀ subject to
+  having a balanced dual [n, n−k]-code (k = n/2 makes C₀ self-dual-
+  shaped, which both maximises the orbit-rich coordinate-permutation
+  search space and gives the cleanest Quasi-Cyclic generator structure
+  in systematic form [I\_{n/2} | P] with P a square circulant block).
+  Lower values of k (toward n/4) trade message-space size against
+  conjectural distinguishing-attack margins on the dual; the Phase-14
+  parameter sweep (§ `docs/PARAMETERS.md` § 2 and
+  `docs/benchmarks/`) confirms k = ⌊n/2⌋ as the production choice
+  across all four security tiers.
 
 **Stage 2 — Quasi-cyclic code generation.**
 - Input: (n, k, b, ℓ) from Stage 1.
@@ -841,7 +977,8 @@ G-invariant that separates orbits yields an adversary — then proves
 `hgoe_weight_attack` for the specific Hamming-weight case and
 `same_weight_not_separating` as the converse safety lemma for that
 specific invariant; full quantitative coverage of other G-invariants
-is research-scope R-16 in the 2026-04-23 plan's catalogue.
+is research-scope R-16 in
+`docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18.
 
 ### 7.2 Graph Statistic Attacks (Counterexample §6)
 
@@ -958,6 +1095,31 @@ the uniform game to the classical distinct-challenge game for free —
 no new theorem with a distinctness hypothesis is required at the
 probabilistic level.
 
+**Mandatory ε = 1 disclosure (CLAUDE.md release messaging policy).**
+Both `concrete_hardness_chain_implies_1cpa_advantage_bound` and its
+`_distinct` corollary, together with the KEM-layer parallel
+`concrete_kem_hardness_chain_implies_kem_advantage_bound`, are
+**Quantitative** results in the headline-theorem table
+(`docs/API_SURFACE.md` rows #27 and #29). They are **inhabited only
+at ε = 1 via the trivial `_one_*` / `tight_one_exists` witness in the
+current formalisation** (PUnit surrogate; the W4-extension
+`tight_one_exists_at_s2Surrogate` provides an S₂ surrogate at the
+same ε = 1); ε < 1 requires a concrete surrogate + encoder witness
+(research-scope follow-up). Concretely, the four research milestones
+R-02 (Grochow–Qiao structure-tensor encoder for
+`ConcreteTensorOIAImpliesConcreteCEOIA_viaEncoding`), R-03 (CFI graph
+gadget for `ConcreteCEOIAImpliesConcreteGIOIA_viaEncoding`), R-04
+(concrete `ConcreteGIOIAImpliesConcreteOIA_viaEncoding` witness —
+the final chain link), and R-05 (random-oracle idealisation of
+`keyDerive` for `ConcreteOIAImpliesConcreteKEMOIAUniform`) —
+catalogued in
+`docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18 — are the
+discharges that would together replace ε = 1 with a concrete ε < 1
+bound (composing as R-06 in the same catalogue).
+Every release-facing citation of these theorems (papers, blog posts,
+README, slide decks) must reproduce this disclosure verbatim until
+those milestones land.
+
 **Historical note.** Earlier formalization snapshots (audit
 F-AUDIT-2026-04-21-M1 / Workstream K, audit 2026-04-23 / Workstream
 E, finding C-07/E-06) carried deterministic-chain scaffolding
@@ -1038,10 +1200,11 @@ g\_i ∈ G. But:
 - With Q polynomial samples, the HSP on S\_n remains intractable (both
   classically and quantumly for non-abelian groups).
 
-**Step 3 — Reduce to single-query OIA.**
-Since the oracle queries provide negligible information about G under the HSP
-hardness assumption, the adversary's advantage in distinguishing H₀ from H₁
-is bounded by:
+**Step 3 — Conjectural reduction to single-query OIA + HSP.**
+Conditional on the working hypothesis of Step 2 — that the oracle queries
+provide negligible information about G under the HSP hardness assumption —
+we conjecture that the adversary's advantage in distinguishing H₀ from H₁
+satisfies the bound
 
 ```
 |Pr[A→1 in H₀] − Pr[A→1 in H₁]|
@@ -1050,25 +1213,38 @@ is bounded by:
   = negl(λ)
 ```
 
-where Adv^{HSP}\_{A'} is the advantage of the best HSP solver derived from A.
-Since Q is polynomial and negl(λ) is negligible, the sum is negligible. ∎
+where Adv^{HSP}\_{A'} is the advantage of a hypothetical HSP solver A'
+constructed from A. We caution that **this proof is informal**: it is
+*not* a rigorous reduction. The HSP-solver construction A' from a
+multi-query distinguisher A is not made explicit here — the per-query
+"information leakage" must be quantified by a marginal-independence
+argument over `uniformPMFTuple` (the hybrid argument's machine-checked
+analogue), and this argument is **research-scope work** tracked as
+R-09 in `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18. The
+Lean formalisation (see "Machine-checked hybrid layer" below) provides
+the *telescoping* meta-theorem that turns any per-step bound `h_step ≤ ε`
+into a `Q · ε` multi-query bound; discharging `h_step` from
+`ConcreteOIA(ε) + HSP` alone is precisely the open problem above. Until
+R-09 lands, this section delivers a **sketch** of how the reduction is
+expected to compose, not a proof. ∎
 
 **Machine-checked hybrid layer (Workstream E8, audit F-11; renamed by
-Workstream C of the 2026-04-23 audit, findings V1-8 / C-13 / D10).**
+Workstream C of `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md`,
+findings V1-8 / C-13 / D10).**
 The Lean formalisation provides the uniform telescoping step via
-`Orbcrypt.hybrid_argument_uniform` and the multi-query scheme-level
-theorem `indQCPA_from_perStepBound` in `Crypto/CompSecurity.lean`
-(renamed from the pre-Workstream-C `indQCPA_bound_via_hybrid` to
-surface the `h_step` caller-obligation in the identifier itself).
-These reduce the `Q * ε` IND-Q-CPA bound to a single per-step
-hypothesis
+`Orbcrypt.hybrid_argument_uniform` (in `Orbcrypt/Probability/Advantage.lean`)
+and the multi-query scheme-level theorem `indQCPA_from_perStepBound` in
+`Orbcrypt/Crypto/CompSecurity.lean` (renamed from the pre-Workstream-C
+`indQCPA_bound_via_hybrid` to surface the `h_step` caller-obligation in
+the identifier itself). These reduce the `Q * ε` IND-Q-CPA bound to a
+single per-step hypothesis
 `h_step : ∀ i < Q, advantage _ (hybridDist … i) (hybridDist … (i+1)) ≤ ε`.
 Discharging `h_step` from `ConcreteOIA scheme ε` alone requires a
 per-coordinate marginal-independence proof over `uniformPMFTuple`; the
 audit plan `docs/dev_history/AUDIT_2026-04-18_WORKSTREAM_PLAN.md` § E8b
 tracks that as follow-up work (catalogued as research milestone R-09 in
-the 2026-04-23 plan's § 18), and callers can supply the per-step
-bound from custom analysis in the interim.
+`docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18), and callers
+can supply the per-step bound from custom analysis in the interim.
 
 **Scope of the Lean bound (audit 2026-04-23 finding V1-8 / C-13 / D10).**
 Release-facing prose should **not** summarise
@@ -1078,15 +1254,16 @@ a **user-supplied hypothesis**; discharging `h_step` from
 `ConcreteOIA scheme ε` alone requires the per-coordinate
 marginal-independence argument over `uniformPMFTuple` discussed
 above, and that argument is genuine research-scope work (tracked as
-R-09 in the 2026-04-23 plan's § 18 catalogue). Until R-09 lands,
-accurate prose is: "the Lean formalisation provides a hybrid-
-telescoping meta-theorem that turns **any** per-query bound
-`h_step ≤ ε` into a `Q·ε` multi-query bound; the user is responsible
-for supplying `h_step` from a stronger assumption or from custom
-analysis". Workstream **C** of the 2026-04-23 plan has landed the
-rename `indQCPA_bound_via_hybrid → indQCPA_from_perStepBound` to
-surface this obligation in the identifier itself (per `CLAUDE.md`'s
-naming convention that identifier names must describe what the code
+R-09 in `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18
+catalogue). Until R-09 lands, accurate prose is: "the Lean
+formalisation provides a hybrid-telescoping meta-theorem that turns
+**any** per-query bound `h_step ≤ ε` into a `Q·ε` multi-query bound;
+the user is responsible for supplying `h_step` from a stronger
+assumption or from custom analysis". Workstream **C** of the
+2026-04-23 plan has landed the rename
+`indQCPA_bound_via_hybrid → indQCPA_from_perStepBound` to surface
+this obligation in the identifier itself (per `CLAUDE.md`'s naming
+convention that identifier names must describe what the code
 *proves*, not what it *aspires to*). Citations using either the
 pre- or post-rename name must carry the `h_step` disclosure.
 
@@ -1105,28 +1282,46 @@ than expected for specific group families), we define a noisy variant.
    decodability.
 4. Output c = y ⊕ e.
 
-**HGOE-Noisy.Dec(sk, c):**
-1. **Nearest-orbit decoding.** For each candidate orbit representative x\_m in
-   a short list (or all of M if |M| is small):
-   a. Compute d\_m = min\_{g ∈ G} d\_H(c, g · x\_m), the minimum Hamming distance
-      from c to the orbit G · x\_m.
-   b. In practice, approximate this by: compute can\_G(c) and compare to
-      can\_G(x\_m), accepting a small error rate.
+**HGOE-Noisy.Dec(sk, c):** The reference (correctness-bearing) decoder is
+the **exact min-distance decoder**:
+
+1. **Min-distance decoding (reference).** For each candidate orbit
+   representative x\_m in a short list (or all of M if |M| is small),
+   compute d\_m = min\_{g ∈ G} d\_H(c, g · x\_m), the minimum Hamming
+   distance from c to the orbit G · x\_m.
 2. Output m\* = argmin\_m d\_m.
 
-#### 8.3.2 Correctness under Noise
+The min-distance decoder is the object of the §8.3.2 Chernoff analysis.
+It is computationally expensive — every candidate orbit demands a
+minimisation over |G·x\_m|, which is exponentially large — and is not
+the practically deployed decoder. **A canonical-form approximation
+(`can_G(c)` vs `can_G(x_m)`) is research-scope only**: after noise, c
+typically lies in *no* G-orbit, so `can_G(c)` is well-defined but does
+not enjoy `can_G(c) = can_G(g · x_m)` for any g, and the §8.3.2
+Chernoff bound does **not** transfer to the canonical-form variant
+without a Lipschitz argument on `can_G` that is not currently known.
+Bridging the min-distance decoder to a practical fast decoder (with a
+matched correctness bound) is tracked as research-scope follow-up
+alongside R-09 in `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md`
+§ 18.
 
-Decryption succeeds when the noise e does not push c closer to the wrong orbit
-than the correct one. The probability of decryption error is:
+#### 8.3.2 Correctness under Noise (min-distance decoder only)
+
+Decryption (under the §8.3.1 *min-distance* decoder) succeeds when the
+noise e does not push c closer to the wrong orbit than the correct
+one. The probability of decryption error is:
 
 ```
 Pr[error] ≤ Pr[d_H(c, G · x_{m'}) < d_H(c, G · x_m) for some m' ≠ m]
 ```
 
-For η = O(1/√n), the expected number of flipped bits is O(√n), and the minimum
-inter-orbit Hamming distance grows as Ω(n) for generic representatives. So the
-error probability is exponentially small in n — specifically, by a Chernoff
-bound, Pr[error] ≤ exp(−Ω(n)).
+For η = O(1/√n), the expected number of flipped bits is O(√n), and the
+minimum inter-orbit Hamming distance grows as Ω(n) for generic
+representatives (the latter is itself an assumption: it holds with
+overwhelming probability when {x\_m} are sampled uniformly from
+weight-w strings and then canonicalised, but is not unconditionally
+true for adversarial orbit-representative choices). Under both
+assumptions, by a Chernoff bound, Pr[error] ≤ exp(−Ω(n)).
 
 #### 8.3.3 Security Benefit
 
@@ -1151,10 +1346,48 @@ with defense-in-depth at the cost of slightly more complex decryption.
 | 4 | Partial / ad-hoc invariants | All variants | OIA assumption (§5.2) | Assumption-dependent |
 | 5 | Group recovery from orbit samples | HGOE (multi-query) | HSP hardness (§8.2) | Dependent on HSP for specific G families |
 | 6 | Group recovery from noisy samples | HGOE-Noisy | Noise layer (§8.3) | Requires solving closest-vector in permutation groups |
-| 7 | Brute-force orbit enumeration | All variants | \|G\| ≥ 2^λ ⟹ \|G·x\| ≥ 2^λ/\|Stab(x)\| | Infeasible for λ ≥ 128 |
+| 7 | Brute-force orbit enumeration | All variants | \|G\| ≥ 2^λ ⟹ \|G·x\| ≥ 2^λ/\|Stab(x)\| (§8.4.0) | Infeasible for λ ≥ 128 once \|Stab(x)\| is bounded |
 | 8 | Birthday / collision attack | All variants | Orbit size ≥ 2^λ ⟹ birthday bound 2^{λ/2} | Secure for λ ≥ 256 (2^{128} birthday bound) |
 | 9 | Algebraic attacks on QC structure | CE-OIA | QC code equivalence believed hard | Active research area; monitor literature |
 | 10 | Quantum attacks (Shor-type) | All variants | No known quantum speedup for GI or HSP on S\_n | GI is not known to be in BQP |
+
+#### 8.4.0 Attack #7 in Detail: Brute-force Enumeration and the |Stab(x)| Bound
+
+The mitigation column for row #7 reads `|G| ≥ 2^λ ⟹ |G·x| ≥ 2^λ/|Stab(x)|`,
+which is the orbit–stabiliser identity rearranged into a lower bound on
+the orbit size. The bound is **vacuous when |Stab(x)| is comparable to
+|G|** — in that degenerate regime, |G·x| can be small and brute-force
+enumeration is feasible. Two observations rescue the row:
+
+1. **Heuristic bound on |Stab(x\_m)| for §6.2.1 representatives.** The
+   Stage-4 representative-harvesting procedure samples weight-w
+   bitstrings uniformly from C(n, w) and canonicalises. Under the
+   §6.1 average-orbit-size estimate (orbits of size ≈ C(n,w)/|G|),
+   the **expected** stabiliser size is C(n, w) / (|G| · # orbits) =
+   O(1) when most weight-w orbits are full-sized. The Phase-14 GAP
+   sweep (`implementation/gap/orbcrypt_sweep.g`, with raw output in
+   `docs/benchmarks/results_{80,128,192,256}.csv`) is the place where
+   per-representative stabiliser size would be sampled empirically;
+   a tier-pinned |Stab(x\_m)| audit is research-scope follow-up
+   (item 3 below). Under the heuristic |Stab(x\_m)| = O(1),
+   |G·x\_m| ≈ |G| / O(1) ≥ 2^{λ−O(1)}, which remains infeasible to
+   enumerate for λ ≥ 128.
+2. **Worst-case backstop via S\_n weight orbit.** Independently of G,
+   every weight-w ciphertext lies in an S\_n-orbit of size C(n, w),
+   and brute-force orbit search against the *full* weight-w set would
+   require enumerating C(n, w) ≈ 2^n / √n candidates. For n ≥ 344
+   (Phase-14 λ = 128 tier) this lower-bounds the brute-force cost at
+   ≈ 2^{344} − O(log n), independently of any |Stab(x\_m)| structure.
+3. **Research-scope: a hard |Stab(x\_m)| bound for QC PAut.** A formal
+   Lean bound on |Stab(x\_m)| for the production §6.2.1 representatives
+   under QC PAut — together with an explicit reject-and-resample step
+   in Stage 4 that enforces it — would convert item 1 from
+   heuristic to provable. The work is catalogued alongside R-16 in
+   `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18.
+
+Items 1 and 2 together exclude both the small-G·x degenerate regime
+(handled by 1) and the small-G regime (handled by 2); item 3 records
+the path from heuristic to provable for item 1.
 
 #### 8.4.1 Attack #9 in Detail: Algebraic Attacks on QC Codes
 
@@ -1259,7 +1492,7 @@ row #19 Status column reads **Standalone**. Consumers wanting the
 stronger "INT-CTXT rejects out-of-orbit ciphertexts at decapsulation
 time" model should pair `INT_CTXT` with an explicit orbit-check — the
 canonical shape is Workstream **H**'s planned `decapsSafe` helper in
-the 2026-04-23 audit plan § 9. Release-facing prose can now summarise
+`docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 9. Release-facing prose can now summarise
 the theorem as "Orbcrypt AEAD has machine-checked ciphertext integrity:
 no adversary can forge an in-orbit `(c, t)` pair that both lies in
 `orbit G basePoint` and decapsulates with a fresh tag not produced by
@@ -1277,7 +1510,7 @@ from the Carter–Wegman satisfiability witness requires an auxiliary
 `Bitstring n → ZMod p` adapter that preserves the orbit structure the
 composition theorem relies on. No such adapter is formalised in the
 current release; its formalisation is tracked as research-scope R-13
-in the 2026-04-23 plan § 18. For standalone universal-hash claims,
+in `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18. For standalone universal-hash claims,
 cite `carterWegmanHash_isUniversal` (the `(1/p)`-universal property
 over `ZMod p`, proved at `[Fact (Nat.Prime p)]` post the 2026-04-22
 L-workstream upgrade); for HGOE-specific AEAD citations, use the
@@ -1321,31 +1554,107 @@ is orthogonal to the information-theoretic guarantee proved here.
 
 ## 9. Lean 4 Formalization Plan
 
-The complete Lean 4 formalization plan has been extracted into a dedicated
-document suite for clarity and actionability. The plan covers the formal
-verification of three headline results — correctness, the invariant attack
-theorem, and the conditional security reduction (OIA ⟹ IND-1-CPA) — across
-64 work units in 6 phases spanning 16 weeks (~132 engineer-hours).
+The Lean 4 formalization has grown beyond the original Phase 1–6 roadmap
+into a 16-phase development with substantial post-Phase-6 extensions for
+KEM, probabilistic security, key management, authenticated encryption,
+public-key feasibility, hardness alignment, parameter selection, fast
+decryption, and a comprehensive verification audit. **Current status
+(per `CLAUDE.md`): Phases 1–14 and Phase 16 are complete; Phase 15
+formalisation is complete and the Phase 15 C/C++ implementation
+remains research-scope.** Several post-2026-04-23 audit workstreams
+(A/B/C/D/E + F/G + the 2026-05-06 W6 structural review and the R-CE /
+R-TI Karp-reduction subtrees) have further refined the surface; the
+zero-`sorry` and zero-custom-`axiom` posture established at Phase 6
+has been preserved across every subsequent landing.
 
-### Documents
+### Canonical state references
+
+For the **current** formalization state (rather than the original
+roadmap), consult these documents (canonical authorities):
 
 | Document | Contents |
 |----------|----------|
-| **[Master Plan](docs/dev_history/formalization/FORMALIZATION_PLAN.md)** | Vision, goals, scope, project architecture, module overview, Mathlib integration, roadmap summary, critical path analysis, coding conventions |
-| [Phase 1 — Project Scaffolding](docs/dev_history/formalization/phases/PHASE_1_PROJECT_SCAFFOLDING.md) | Lean 4 project initialization, Mathlib dependency, directory structure, build verification (Week 1, 4 units, ~4.5h) |
-| [Phase 2 — Group Action Foundations](docs/dev_history/formalization/phases/PHASE_2_GROUP_ACTION_FOUNDATIONS.md) | Orbit API, canonical forms, G-invariant functions, orbit partition theorem (Weeks 2–4, 11 units, ~28h) |
-| [Phase 3 — Cryptographic Definitions](docs/dev_history/formalization/phases/PHASE_3_CRYPTOGRAPHIC_DEFINITIONS.md) | `OrbitEncScheme`, adversary model, IND-CPA game, OIA axiom (Weeks 5–6, 8 units, ~18h) |
-| [Phase 4 — Core Theorems](docs/dev_history/formalization/phases/PHASE_4_CORE_THEOREMS.md) | Correctness proof, invariant attack theorem, OIA ⟹ IND-1-CPA reduction (Weeks 7–10, 16 units, ~33h) |
-| [Phase 5 — Concrete Construction](docs/dev_history/formalization/phases/PHASE_5_CONCRETE_CONSTRUCTION.md) | S\_n action on bitstrings, HGOE instance, Hamming weight defense proof (Weeks 11–14, 12 units, ~26h) |
-| [Phase 6 — Polish & Documentation](docs/dev_history/formalization/phases/PHASE_6_POLISH_AND_DOCUMENTATION.md) | `sorry` audit, docstrings, CI configuration, final verification (Weeks 15–16, 13 units, ~22.5h) |
+| **`docs/API_SURFACE.md`** | Canonical headline-theorem table with **Status** classifications (Standalone / Quantitative / Conditional), per-module inventory, post-W6 deletion audit-trail (§ 2.6) |
+| **`docs/VERIFICATION_REPORT.md`** | Release-readiness posture: zero-`sorry` / zero-custom-axiom invariants, eight CI gate descriptions, snapshot anchor, audit-script results |
+| **`docs/dev_history/WORKSTREAM_CHANGELOG.md`** | Per-workstream historical record (landings, audit cleanups, phase completions, identifier renames) |
+| **`docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md`** | Active research-milestone catalogue (R-01 through R-16) — the items still open at v0.4.0 |
+| **`docs/dev_history/AUDIT_2026-05-06_STRUCTURAL_REVIEW.md`** | The 2026-05-06 W6 deterministic-chain deletion plan |
 
-### Summary
+### Original roadmap (historical, Phases 1–6)
 
-Each phase document includes detailed implementation guidance with Lean 4 code
-sketches, internal dependency graphs, parallel execution plans, risk analysis
-with mitigations, and precise exit criteria. The master plan provides the
-architectural overview, Mathlib dependency map, critical path analysis, and
-coding conventions that apply across all phases.
+The original roadmap targeted three headline results — correctness, the
+invariant attack theorem, and a conditional security reduction
+(deterministic-OIA ⟹ IND-1-CPA) — across ~64 work units in 6 phases.
+The Phase 1–6 plan documents remain available for historical reference;
+**they are no longer authoritative**.
+
+| Document | Original Contents |
+|----------|-------------------|
+| **[Master Plan (historical)](docs/dev_history/formalization/FORMALIZATION_PLAN.md)** | Original architecture, module overview, Mathlib integration, Phase 1–6 roadmap |
+| [Phase 1 — Project Scaffolding](docs/dev_history/formalization/phases/PHASE_1_PROJECT_SCAFFOLDING.md) | Lean 4 project initialization, Mathlib dependency, directory structure, build verification |
+| [Phase 2 — Group Action Foundations](docs/dev_history/formalization/phases/PHASE_2_GROUP_ACTION_FOUNDATIONS.md) | Orbit API, canonical forms, G-invariant functions, orbit partition theorem |
+| [Phase 3 — Cryptographic Definitions](docs/dev_history/formalization/phases/PHASE_3_CRYPTOGRAPHIC_DEFINITIONS.md) | `OrbitEncScheme`, adversary model, IND-CPA game, **OIA as a `Prop`-valued definition** (not a Lean `axiom` — see superseding note below) |
+| [Phase 4 — Core Theorems](docs/dev_history/formalization/phases/PHASE_4_CORE_THEOREMS.md) | Correctness proof, invariant attack theorem, deterministic OIA ⟹ IND-1-CPA reduction (superseded by the probabilistic chain — see W6 note below) |
+| [Phase 5 — Concrete Construction](docs/dev_history/formalization/phases/PHASE_5_CONCRETE_CONSTRUCTION.md) | S\_n action on bitstrings, HGOE instance, Hamming weight defense proof |
+| [Phase 6 — Polish & Documentation](docs/dev_history/formalization/phases/PHASE_6_POLISH_AND_DOCUMENTATION.md) | `sorry` audit, docstrings, CI configuration, final verification |
+
+> **Superseding note (Phase 3 wording).** The Phase 3 doc historically
+> referred to "OIA axiom"; the actual implementation discharges OIA as
+> a `Prop`-valued definition (`Crypto.OIA` and later `Crypto.CompOIA`),
+> *not* as a Lean `axiom`. `CLAUDE.md`'s absolute policy is **zero
+> custom axioms** — a universal `axiom OIA` would be inconsistent on
+> trivial group actions where it is provably false. Theorems carry
+> OIA as an explicit hypothesis Prop the caller discharges.
+
+> **Superseding note (Phase 4 deterministic chain).** The pre-W6
+> deterministic chain (`oia_implies_1cpa`, `kemoia_implies_secure`,
+> `hardness_chain_implies_security` + K-distinct corollaries +
+> deterministic combiner-impossibility) was vacuously true on every
+> non-trivial scheme — its OIA hypothesis is unsatisfiable on
+> production HGOE. The entire chain was deleted in W6 of the
+> 2026-05-06 structural review. The probabilistic chain
+> (`ConcreteOIA`, `ConcreteHardnessChain`, `ConcreteKEMOIA_uniform`,
+> `ConcreteKEMHardnessChain`) is the **sole** live security chain
+> post-W6. See `docs/API_SURFACE.md` § 2.6 for the per-declaration
+> deletion audit trail.
+
+### Post-Phase-6 extensions (historical phase records)
+
+Phases 7–16 layered the following content on top of the Phase 1–6
+core. The per-phase records under `docs/dev_history/PHASE_*.md`
+remain available; the items below are the **headline deliverables**
+of each phase as they landed.
+
+| Phase | Title | Headline deliverables (sampling) |
+|-------|-------|----------------------------------|
+| 7 | KEM Reformulation | `OrbitKEM`, `encaps`/`decaps`, `OrbitEncScheme.toKEM` bridge, KEM correctness theorem |
+| 8 | Probabilistic Foundations | `PMF` wrappers, negligible functions, distinguishing advantage, hybrid argument; `ConcreteOIA` and `concrete_oia_implies_1cpa` — the probabilistic-chain anchor |
+| 9 | Key Compression | Seed-based key compression (`HGOEKeyExpansion lam n M`), nonce-based deterministic encryption (`KeyMgmt/SeedKey.lean`, `KeyMgmt/Nonce.lean`) |
+| 10 | Authenticated Encryption & Modes | `MAC` abstraction with `verify_inj`, `AuthOrbitKEM`, `INT_CTXT` game (with `hOrbit` per-challenge precondition post-Workstream-B), `authEncrypt_is_int_ctxt`, `carterWegmanMAC_int_ctxt`, Wegman–Carter nonce-MAC |
+| 11 | Reference Implementation (GAP) | 7-stage HGOE GAP prototype (`implementation/gap/`), correctness test harness, GAP↔Lean canonical-image cross-check (CI gate #7) |
+| 12 | Hardness Alignment (LESS/MEDS/TI) | `CodeEquivalence`, `TensorAction`, `Encoding`, `ConcreteHardnessChain` with `tight_one_exists` and `tight_one_exists_at_s2Surrogate` (S₂ surrogate, W4) |
+| 13 | Public-Key Extension | `ObliviousSampling`, `KEMAgreement` with `SessionKeyExpansionIdentity`, `CommGroupAction`, `csidh_exchange`, `CommOrbitPKE`, combiner-impossibility theorems |
+| 14 | Parameter Selection & Benchmarks | `HGOEKeyExpansion` lifted to λ ∈ {80, 128, 192, 256} (Workstream G of 2026-04-23 audit), `docs/PARAMETERS.md`, parameter sweep |
+| 15 | Decryption Optimization | Quasi-cyclic canonical form (`Optimization/QCCanonical.lean`), `TwoPhaseDecomposition`, `fast_kem_round_trip` via orbit-constancy. *Lean formalisation complete; C/C++ implementation research-scope.* |
+| 16 | Formal Verification of New Components | Consolidated `#print axioms` audit script `scripts/audit_phase_16.lean` (~6000 lines), eight CI gates (`.github/workflows/lean4-build.yml`), comprehensive non-vacuity witness coverage |
+
+### Post-phase audit work (post-2026-04-21)
+
+| Audit / Review | Landing | Content |
+|----------------|---------|---------|
+| 2026-04-21 audit (Workstreams G/H/J/K/L/M/N) | 2026-04-22 → 2026-04-24 | Universal-hash upgrade to `[Fact (Nat.Prime p)]`, hidden-group naming hygiene, hybrid-argument naming rename, ε-smoothness audit |
+| 2026-04-23 audit (Workstreams A/B/C/D/E + F/G) | 2026-04-24 → 2026-04-26 | INT-CTXT game-shape refactor (`hOrbit`), `indQCPA_from_perStepBound` rename, `concrete_hardness_chain_implies_1cpa_advantage_bound_distinct`, ε=1 disclosure policy |
+| 2026-04-29 comprehensive audit | 2026-04-29 → 2026-05-02 | Documentation-parity reconciliation, transient-module cleanup, R-TI Karp-reduction phase-by-phase plan |
+| 2026-05-06 structural review (W6) | 2026-05-06 + ongoing | Deterministic OIA/KEMOIA/HardnessChain chain deletion; `Theorems/AdversaryStructural.lean` carries the surviving adversary-structural Track-D content; lakefile bumped to 0.4.0 |
+
+### CI gates (eight pre-merge gates)
+
+For the full description of the eight pre-merge CI gates, see
+`CLAUDE.md` § "Pre-merge checks" — `lake build`, no-`sorry`, no-`axiom`,
+manifest-drift, hypothesis-consumption, Phase-16 axiom-transparency
+audit, GAP–Lean canonical-image correspondence, plus the naming-rule
+grep at landing time. All gates are enforced in
+`.github/workflows/lean4-build.yml`.
 
 ---
 
