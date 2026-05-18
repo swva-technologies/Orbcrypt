@@ -49,12 +49,27 @@ distribution. With knowledge of G, the key holder computes a canonical
 representative and recovers the message in polynomial time.
 
 We define a concrete hardness assumption — the **Orbit Indistinguishability
-Assumption (OIA)** — and show that it reduces to the **Graph Isomorphism (GI)
-problem** on provably hard instance families (Cai–Fürer–Immerman graphs). We
-further present an alternative reduction to the **Permutation Code Equivalence
-problem**. We prove that OIA implies IND-CPA security, and we formalize the
-critical vulnerability exposed by invariant attacks (from docs/COUNTEREXAMPLE.md)
-as a theorem that precisely characterizes when the scheme fails.
+Assumption (OIA)** — as a single Prop-valued *hypothesis schema*
+parameterised by the scheme, and we instantiate it in **two
+complementary roles** (§5.1):
+
+1. **Theoretical anchor (GI-OIA, §5.3).** On a graph-based scheme with a
+   *public* group G = S\_n, the OIA reduces tightly to **Graph
+   Isomorphism** on provably hard instance families (Cai–Fürer–Immerman
+   graphs). This anchors the paradigm to a famous problem with decades
+   of cryptanalytic evidence; the scheme itself is too slow to deploy
+   (honest decryption requires solving GI).
+2. **Practical deployment (HG-OIA / CE-OIA, §5.4 and §6).** On a
+   hidden-group scheme with G = PAut(C₀) *secret*, the OIA is justified
+   by combined evidence from **Permutation Code Equivalence** and a
+   Hidden-Subgroup-Problem-like hardness on S\_n. This is *not* a tight
+   reduction, but it secures the deployable HGOE scheme of §6.
+
+The two roles are parallel applications of one abstract OIA Prop, not two
+competing proofs of the same scheme. We prove generically that OIA
+implies IND-1-CPA security, and we formalize the critical vulnerability
+exposed by invariant attacks (from docs/COUNTEREXAMPLE.md) as a theorem
+that precisely characterizes when the scheme fails.
 
 The entire algebraic framework — correctness, the invariant attack theorem, and
 the conditional security reduction (OIA ⟹ IND-CPA) — will be formalized in
@@ -331,27 +346,106 @@ theorems" table row #2 for the release-messaging framing.
 
 ## 5. The Orbit Indistinguishability Assumption (OIA)
 
-### 5.1 Informal Statement
+### 5.1 Informal Statement and Roles of GI-OIA vs HG-OIA
 
 The OIA asserts that random samples from distinct orbits of a properly chosen
 permutation group are computationally indistinguishable to any efficient
 adversary who does not know the group.
 
-There are two natural flavors:
+**One abstract assumption, two concrete instantiations.** It is important to
+read the OIA as a *hypothesis schema* — a single Prop-valued predicate
+parameterised by the scheme — rather than as two competing assumptions. The
+Lean formalisation makes this literal: `Orbcrypt/Crypto/CompOIA.lean` exposes
+a single
 
-- **GI-OIA (public group):** G = S\_n acts on graph adjacency vectors. Orbits
-  are isomorphism classes. Distinguishing orbits IS the Graph Isomorphism
-  problem. The group is public; the hardness is intrinsic to the orbit
-  structure.
+```
+def ConcreteOIA (scheme : OrbitEncScheme G X M) (ε : NNReal) : Prop
+```
 
-- **HG-OIA (hidden group):** G < S\_n is a secret proper subgroup. Orbits are
-  finer than isomorphism classes. Distinguishing orbits requires determining
-  the hidden group — a problem at least as hard as GI and related to the
-  Hidden Subgroup Problem on S\_n.
+that the surrounding development plugs *different scheme instances* into.
+There is no separate `GI_OIA` Prop and no separate `CE_OIA` Prop; the names
+"GI-OIA" and "HG-OIA / CE-OIA" used in this document name the *abstract OIA
+Prop applied to a specific scheme*. The two flavours below are those two
+instantiations, serving two distinct roles:
 
-We define GI-OIA as the **primary concrete candidate** because it admits a
-clean, direct reduction to Graph Isomorphism. We then use HG-OIA for the
-**practical construction**, since it permits efficient decryption.
+- **GI-OIA (public group)** — the **theoretical anchor**.
+  G = S\_n (public) acts on graph adjacency vectors of CFI(H, t) graphs
+  (§5.3.1). Orbits are isomorphism classes; distinguishing orbits *is* the
+  Graph Isomorphism (GI) problem. The §5.3.3 reduction is **tight**: a
+  poly-time distinguisher on this scheme yields a poly-time GI solver on
+  CFI instances. The corresponding scheme is **not practical** — honest
+  decryption requires computing the canonical form under S\_n, which is
+  the GI problem itself.
+
+- **HG-OIA (hidden group)** — the **practical scheme's assumption**.
+  G ≤ S\_n is a *secret* proper subgroup, concretely instantiated as
+  G = PAut(C₀) in the §5.4 CE-OIA construction (which §6 builds out into
+  the deployable HGOE scheme). The hardness rests on **two** conjectures:
+  (a) the adversary cannot identify G from oracle samples (an
+  HSP-flavoured problem on S\_n), and (b) even with G in hand,
+  distinguishing orbits is at least as hard as Permutation Code
+  Equivalence. The §5.4.2 argument is **evidence-based, not a tight
+  reduction**.
+
+#### 5.1.1 Why the two flavours coexist
+
+The dichotomy — clean reduction with a slow scheme on one side, fast
+scheme with a less-clean reduction on the other — mirrors a pattern
+familiar from other post-quantum families (lattice schemes use worst-case
+lattice problems as the theoretical anchor and Ring-LWE as the
+practical instantiation; code schemes contrast random codes against
+QC-MDPC; isogeny schemes contrast SIDH against CSIDH). Orbcrypt makes
+the gap unusually explicit:
+
+```
+                              §8.1 generic reduction
+                              (proven once, in Lean as
+                               concrete_oia_implies_1cpa)
+                                        │
+                                        ▼
+GI hardness on CFI ─────► ConcreteOIA(gi_scheme, ε) ─────► IND-1-CPA(gi_scheme)
+(named hard problem,      (Prop — §5.2)                    (slow scheme — anchor
+50+ years of evidence;                                      only; decryption ≡
+§5.3.3 tight reduction)                                     solving GI)
+
+CE-hardness + HSP        ► ConcreteOIA(hgoe_scheme, ε) ──► IND-1-CPA(hgoe_scheme)
+(evidence-based, §5.4.2;   (Prop — §5.2)                    (HGOE, §6 — fast,
+no tight Karp reduction)                                    practical, deployed)
+```
+
+The top arrow is the **theoretical anchor**: it answers the question "is
+the OIA paradigm sound?" with "yes — at least in one concrete setting,
+the OIA reduces to a famous hard problem with decades of cryptanalytic
+attention." The bottom arrow secures the **practical** scheme; its
+underlying assumption is *stronger* than GI hardness (a GI-algorithm
+breakthrough does not refute HG-OIA — the hidden-group layer survives
+independently, §5.4.2 (3)), but its bottoming-out at named problems is
+*less tight* (evidence, not a Karp reduction).
+
+The two arrows are **independent**: GI-OIA holding does *not* imply
+HG-OIA holding, and vice versa. The two scheme instances have different
+group actions, different message spaces, different orbit structures.
+The shared content is the abstract OIA hypothesis schema and the
+generic §8.1 reduction — both formalised once in Lean and reused.
+
+#### 5.1.2 Bottom line for deployment
+
+If you deploy HGOE — the only practical scheme in §6 — **the
+cryptographic assumption you are betting on is HG-OIA / CE-OIA, not
+GI-OIA**. The GI-OIA reduction in §5.3 supplies *paradigm
+justification* for the orbit-encryption style (a tight reduction does
+exist somewhere in the family), not a security proof for your specific
+ciphertexts.
+
+The Lean formalisation reflects this directly. The §8.1 reduction
+theorem `concrete_oia_implies_1cpa` in
+`Orbcrypt/Crypto/CompSecurity.lean` is proved once and applies
+generically; instantiating it for HGOE means supplying a hypothesis of
+the form `ConcreteOIA hgoe_scheme ε`. **That hypothesis is the
+unproven cryptographic assumption**, and it is *not* discharged by the
+§5.3.3 GI reduction (which discharges `ConcreteOIA gi_scheme ε` for a
+different scheme). The §5.4.3 comparison table tabulates the
+practical, theoretical, and post-quantum implications of the choice.
 
 ### 5.2 Formal Definition
 
@@ -617,15 +711,19 @@ advantage.
 
 | Property | GI-OIA | CE-OIA |
 |----------|--------|--------|
-| Reduction | Tight reduction to GI | Evidence from CE + HSP |
+| Role (§5.1) | Theoretical anchor — paradigm justification | Practical deployment — HGOE security assumption |
+| Reduction | Tight reduction to GI | Evidence from CE + HSP (no tight Karp reduction) |
 | Group | G = S\_n (public) | G = PAut(C) (secret) |
 | Decryption cost | Requires GI solver | Polynomial (partition backtracking) |
 | Post-GI security | Falls if GI is solved | Survives GI breakthroughs |
 | Practical use | Theoretical benchmark | Recommended for implementation |
+| Lean instantiation | `ConcreteOIA gi_scheme ε` (§5.3) | `ConcreteOIA hgoe_scheme ε` (§6) |
 
-**Recommendation:** Use CE-OIA for practical implementations and use GI-OIA
-as the theoretical foundation establishing that orbit indistinguishability is
-at least GI-hard in the graph setting.
+**Recommendation.** Deploy with CE-OIA / HGOE (§6); cite the GI-OIA
+reduction (§5.3.3) as paradigm justification — establishing that
+orbit indistinguishability is at least GI-hard in the graph setting —
+not as a security proof for the deployed scheme. See §5.1.2 for the
+deployment-bottom-line framing.
 
 ---
 
