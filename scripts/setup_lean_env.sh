@@ -15,10 +15,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 QUIET=0
 BUILD_REQUESTED=0
+MATHLIB_CACHE_REQUESTED=0
 for arg in "$@"; do
   case "${arg}" in
     --quiet|-q) QUIET=1 ;;
     --build) BUILD_REQUESTED=1 ;;
+    --mathlib-cache) MATHLIB_CACHE_REQUESTED=1 ;;
   esac
 done
 log() { if [ "${QUIET}" -eq 0 ]; then echo "$@"; fi; }
@@ -672,7 +674,11 @@ fast_path_ready() {
 
 if fast_path_ready; then
   log_elapsed "Lean environment already configured (fast-path)"
-  configure_lake_cache || true
+  if [ "${MATHLIB_CACHE_REQUESTED}" -eq 1 ]; then
+    configure_lake_cache || true
+  else
+    log_elapsed "skipping Mathlib cache download by default (pass --mathlib-cache to enable)"
+  fi
   install_gap_environment || true
   if [ "${BUILD_REQUESTED}" -eq 1 ]; then
     log_elapsed "running lake build"
@@ -1000,7 +1006,11 @@ fi
 log_elapsed "Lean environment is ready"
 log_elapsed "lake version: $(lake --version)"
 
-configure_lake_cache || true
+if [ "${MATHLIB_CACHE_REQUESTED}" -eq 1 ]; then
+  configure_lake_cache || true
+else
+  log_elapsed "skipping Mathlib cache download by default (pass --mathlib-cache to enable)"
+fi
 install_gap_environment || true
 
 if [ "${QUIET}" -eq 0 ]; then
