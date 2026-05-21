@@ -93,22 +93,100 @@ jobs:
         # this check is a fast pre-filter, not a security boundary.
         run: |
           set -e
-          fail=0
-          while IFS= read -r -d '' f; do
-            # Workstream C / C3: recursive comment-strip using Perl's
-            # `(?1)` self-reference to handle arbitrarily-nested Lean
-            # block comments.
-            hits="$(perl -0777 -pe 's{(\/\-(?:[^\/\-]++|\-(?!\/)|\/(?!\-)|(?1))*+\-\/)}{}sg; s{--[^\n]*}{}g' "$f" \
-              | grep -Pn '(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)' || true)"
-            if [ -n "$hits" ]; then
-              echo "ERROR: sorry found in $f (outside comments and docstrings):"
-              printf '%s\n' "$hits" | sed 's/^/  /'
-              fail=1
-            fi
-          done < <(find Orbcrypt -name '*.lean' -print0)
-          if [ "$fail" -ne 0 ]; then
-            exit 1
-          fi
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def is_ident_char(ch: str) -> bool:
+              return ch.isalnum() or ch == '_'
+
+          def find_sorry_hits(path: Path):
+              s = path.read_text(encoding='utf-8')
+              i = 0
+              line = 1
+              line_start = 0
+              block_depth = 0
+              in_line_comment = False
+              in_string = False
+              hits = []
+              n = len(s)
+
+              while i < n:
+                  ch = s[i]
+
+                  if ch == '\n':
+                      line += 1
+                      line_start = i + 1
+                      in_line_comment = False
+                      i += 1
+                      continue
+
+                  if in_string:
+                      if ch == '\\':
+                          i += 2
+                          continue
+                      if ch == '"':
+                          in_string = False
+                      i += 1
+                      continue
+
+                  if block_depth > 0:
+                      if ch == '/' and i + 1 < n and s[i + 1] == '-':
+                          block_depth += 1
+                          i += 2
+                          continue
+                      if ch == '-' and i + 1 < n and s[i + 1] == '/':
+                          block_depth -= 1
+                          i += 2
+                          continue
+                      i += 1
+                      continue
+
+                  if in_line_comment:
+                      i += 1
+                      continue
+
+                  if ch == '-' and i + 1 < n and s[i + 1] == '-':
+                      in_line_comment = True
+                      i += 2
+                      continue
+
+                  if ch == '/' and i + 1 < n and s[i + 1] == '-':
+                      block_depth = 1
+                      i += 2
+                      continue
+
+                  if ch == '"':
+                      in_string = True
+                      i += 1
+                      continue
+
+                  if s.startswith('sorry', i):
+                      prev_ch = s[i - 1] if i > 0 else ''
+                      next_ch = s[i + 5] if i + 5 < n else ''
+                      if (not prev_ch or not is_ident_char(prev_ch)) and (not next_ch or not is_ident_char(next_ch)):
+                          line_end = s.find('\n', line_start)
+                          if line_end == -1:
+                              line_end = n
+                          hits.append((line, s[line_start:line_end]))
+                      i += 5
+                      continue
+
+                  i += 1
+
+              return hits
+
+          any_fail = False
+          for f in sorted(Path('Orbcrypt').rglob('*.lean')):
+              hits = find_sorry_hits(f)
+              if hits:
+                  any_fail = True
+                  print(f"ERROR: sorry found in {f} (outside comments, docstrings, and strings):")
+                  for ln, txt in hits:
+                      print(f"  {ln}:{txt}")
+
+          if any_fail:
+              raise SystemExit(1)
+          PY
 
       - name: Verify no unexpected axioms
         run: |
