@@ -174,6 +174,9 @@ GAP_IMAGES_REPO="https://github.com/gap-packages/images.git"
 # requires GAPDoc (which apt's gap-doc already provides). Bump this if
 # the project's apt-targeted GAP version moves to 4.13+.
 GAP_IMAGES_TAG="v1.3.3"
+# Immutable commit for `refs/tags/v1.3.3` as of 2026-05-21.
+# Update only after reviewing upstream release contents.
+GAP_IMAGES_COMMIT="a638821372775edc21274a776f1c0894f675e27d"
 
 install_gap_via_apt() {
   if command -v gap >/dev/null 2>&1; then
@@ -223,6 +226,14 @@ install_gap_images_package() {
          "${GAP_IMAGES_REPO}" "${GAP_IMAGES_DIR}" >/dev/null 2>&1; then
     log_elapsed "warning: git clone of gap-packages/images@${GAP_IMAGES_TAG} failed"
     log_elapsed "  (network issue; the W3C test will report 'images package not loadable')"
+    return 1
+  fi
+  local cloned_commit
+  cloned_commit="$(git -C "${GAP_IMAGES_DIR}" rev-parse HEAD 2>/dev/null || true)"
+  if [ -z "${cloned_commit}" ] || [ "${cloned_commit}" != "${GAP_IMAGES_COMMIT}" ]; then
+    log_elapsed "warning: gap-packages/images commit mismatch for ${GAP_IMAGES_TAG}"
+    log_elapsed "  expected ${GAP_IMAGES_COMMIT}, got ${cloned_commit:-<unknown>}; removing clone"
+    rm -rf "${GAP_IMAGES_DIR}"
     return 1
   fi
   log_elapsed "gap-packages/images@${GAP_IMAGES_TAG} cloned to ${GAP_IMAGES_DIR}"
