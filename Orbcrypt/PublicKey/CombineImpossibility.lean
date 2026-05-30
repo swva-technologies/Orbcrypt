@@ -17,15 +17,25 @@ import Orbcrypt.PublicKey.ObliviousSampling
 /-!
 # Orbcrypt.PublicKey.CombineImpossibility
 
-A machine-checked **no-go theorem** for the oblivious-sampling combiner
+A machine-checked **no-go result** for the oblivious-sampling combiner
 problem flagged in `docs/PUBLIC_KEY_ANALYSIS.md` §1: there is no public,
 `G`-equivariant, orbit-closed `combine : X → X → X` that is also
-*non-degenerate* (mixes its second argument non-trivially) for any scheme
-that satisfies the deterministic Orbit Indistinguishability Assumption
-(`OIA`). Equivalently, under `OIA`, every equivariant orbit-closed
-combiner collapses to a function that ignores its second argument on the
-basepoint orbit — and is therefore useless for producing *fresh* orbit
-elements from a published `OrbitalRandomizers` bundle.
+*non-degenerate* (mixes its second argument non-trivially) without
+breaking orbit indistinguishability. The module delivers this in two
+layers — a structural layer (equivariance pins `combine` to a section
+form) and a quantitative probabilistic layer (a non-degenerate combiner
+yields a distinguisher whose advantage refutes `ConcreteOIA` below
+`1/|G|`).
+
+**History note.** Earlier revisions stated the obstruction against the
+**deterministic** `OIA` Prop (headline `equivariant_combiner_breaks_oia`,
+with `oia_forces_combine_constant_in_snd` and
+`oblivious_sample_equivariant_obstruction`). That deterministic chain —
+and the `Crypto/OIA.lean` file it depended on — was **deleted in W6 of the
+2026-05-06 structural review** because the deterministic `OIA` Prop was
+`False` on every non-trivial scheme (vacuous). The surviving, non-vacuous
+content is the probabilistic chain below (E6 upper bound + R-07 lower
+bound), stated against `ConcreteOIA`.
 
 ## Why this matters
 
@@ -38,21 +48,23 @@ group `G` can apply `combine` to two published randomizers and obtain a
 actually depend on its arguments — otherwise the sender's output is
 always one of finitely many fixed values and adds no entropy.
 
-This module proves that any candidate `combine` satisfying the natural
+This module shows that any candidate `combine` satisfying the natural
 diagonal `G`-equivariance property
 `combine (g • x) (g • y) = g • combine x y`
-must, under deterministic `OIA`, be **constant in its second argument**
-on the basepoint orbit. The contrapositive — non-degeneracy implies OIA
-failure — is the headline theorem `equivariant_combiner_breaks_oia`.
+is pinned by equivariance to a section form (`combine_section_form`), and
+that a *non-degenerate* such combiner induces a Boolean distinguisher
+(`combinerDistinguisher`) whose cross-orbit advantage is bounded **below**
+by `1/|G|` (`combinerDistinguisherAdvantage_ge_inv_card`), so no scheme
+admitting such a combiner can satisfy `ConcreteOIA scheme ε` for
+`ε < 1/|G|` (`no_concreteOIA_below_inv_card_of_combiner`).
 
 ## Scope and limitations
 
-* The theorem is stated against the **deterministic** `OIA`
-  (`Orbcrypt.Crypto.OIA`). The deterministic OIA is known to be a strong,
-  pathological-strength assumption (see `Orbcrypt/Crypto/OIA.lean`'s own
-  docstring). The same structural obstruction translates to the
-  probabilistic `ConcreteOIA` / `CompOIA` setting (Phase 8) but with a
-  quantitative loss; we leave that refinement to future work.
+* The quantitative obstruction is stated against the probabilistic
+  `ConcreteOIA` (`Orbcrypt.Crypto.CompOIA`). The R-07 lower bound requires
+  a `CrossOrbitNonDegenerateCombiner` witness (intra-orbit non-degeneracy
+  plus a cross-orbit constant-false witness); the E6 upper bound
+  (`concrete_combiner_advantage_bounded_by_oia`) holds unconditionally.
 * The result requires `G`-equivariance of `combine` for the diagonal
   action. This is the *natural* symmetry one would want for an
   orbit-preserving public combiner — it is what makes `combine`'s output
@@ -79,16 +91,15 @@ failure — is the headline theorem `equivariant_combiner_breaks_oia`.
 * `Orbcrypt.combinerDistinguisher_basePoint` /
   `combinerDistinguisher_witness` — the distinguisher returns `true` on
   the basepoint and `false` on a non-degeneracy witness.
-* **`Orbcrypt.equivariant_combiner_breaks_oia`** — headline no-go:
-  a non-degenerate equivariant combiner whose basepoint is a scheme
-  representative refutes `OIA`.
-* `Orbcrypt.oia_forces_combine_constant_in_snd` — contrapositive:
-  under `OIA`, every equivariant combiner is constant in its second
-  argument on the basepoint orbit.
-* `Orbcrypt.oblivious_sample_equivariant_obstruction` — bridge to
-  `ObliviousSampling`: under `OIA`, an `obliviousSample` driven by an
-  equivariant combiner is functionally constant on the bundle (it loses
-  the dependence on the second sender index).
+* `Orbcrypt.concrete_combiner_advantage_bounded_by_oia` (E6) — upper
+  bound: under `ConcreteOIA scheme ε`, the combiner distinguisher's
+  advantage is at most `ε`.
+
+(The deterministic-OIA headline theorems `equivariant_combiner_breaks_oia`,
+`oia_forces_combine_constant_in_snd`, and
+`oblivious_sample_equivariant_obstruction` were deleted in W6 of the
+2026-05-06 structural review along with the deterministic `OIA` Prop; the
+probabilistic R-07 results below are their non-vacuous replacement.)
 
 ## Workstream R-07 — Cross-orbit advantage lower bound
 
@@ -138,7 +149,9 @@ R-07 results:
 * `docs/PUBLIC_KEY_ANALYSIS.md` §1 — the open `combine` problem.
 * `Orbcrypt/PublicKey/ObliviousSampling.lean` — the bundle and the
   closure hypothesis this theorem refines.
-* `Orbcrypt/Crypto/OIA.lean` — the (strong) deterministic OIA used here.
+* `Orbcrypt/Crypto/CompOIA.lean` — the probabilistic `ConcreteOIA` the
+  quantitative obstruction is stated against (the deterministic
+  `Crypto/OIA.lean` was deleted in W6, 2026-05-06).
 -/
 
 namespace Orbcrypt

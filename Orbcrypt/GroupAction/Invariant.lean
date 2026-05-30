@@ -180,7 +180,8 @@ G-invariant. The proof composes `decide (· = c)` with the G-invariant
 
 **Role.** This is the structural building block for
 `distinct_messages_have_invariant_separator` in
-`Theorems/OIAImpliesCPA.lean`: any canonical-form-derived discriminator
+`Theorems/AdversaryStructural.lean` (the W6.9 relocation target of the
+deleted `Theorems/OIAImpliesCPA.lean`): any canonical-form-derived discriminator
 delivers G-invariance unconditionally, which the pre-Workstream-I
 `insecure_implies_separating` theorem (now renamed
 `insecure_implies_orbit_distinguisher`) did not provide. Exposed as a

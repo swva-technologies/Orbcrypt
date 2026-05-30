@@ -70,14 +70,15 @@ during plan review (`docs/dev_history/PLAN_R_01_07_08_14_16.md`
 § "KEM-layer companion: dropped"): the KEM uniform-form game's two
 distributions live in the basepoint's single orbit, so any G-invariant
 distinguisher gives advantage `0`, not `1`. The KEM-layer parallel of
-R-01's *existential* content (`G-invariant attack ⇒ KEMOIA is False`)
-is already discharged by `det_kemoia_false_of_nontrivial_orbit` in
-`Orbcrypt/KEM/Security.lean` (post-Workstream-E of audit 2026-04-23,
-finding E-06). That theorem uses the *non*-G-invariant test
-`fun c => decide (c = g₀ • basePoint)` to refute deterministic
-KEMOIA — exactly the right adversarial shape because the KEM game
-distinguishes ciphertexts within ONE orbit (so a G-invariant function
-carries no signal there).
+R-01's *existential* content was previously carried by the
+deterministic-KEMOIA vacuity witness `det_kemoia_false_of_nontrivial_orbit`
+(audit 2026-04-23 finding E-06), but that theorem was **deleted in W6.1
+of the 2026-05-06 structural review** along with the rest of the
+deterministic chain (see the deletion note in `Orbcrypt/KEM/Security.lean`).
+The surviving KEM-layer security content is the probabilistic, ε-smooth
+chain in `Orbcrypt/KEM/CompSecurity.lean`
+(`concrete_kemoia_uniform_implies_secure` and the hardness-chain bound),
+which is the sole KEM security surface post-W6.
 
 ## Main results
 

@@ -198,10 +198,12 @@ when adjacent rows live in different clusters.
              Crypto.Scheme ─────────── KEM.Syntax
             /              \               |
            /                \         KEM.Encapsulate
-  Crypto.Security        Crypto.OIA    /          \
-     |        \            /      KEM.Correctness  KEM.Security
-     |         \          /
-     |    Theorems.OIAImpliesCPA
+  Crypto.Security            \         /          \
+     |        \               \  KEM.Correctness  KEM.Security
+     |         \               \
+     |    Theorems.AdversaryStructural
+     |    (surviving Track-D lemmas; the deterministic Crypto.OIA and
+     |     Theorems.OIAImpliesCPA were deleted in W6, 2026-05-06)
      |
   Theorems.Correctness
   Theorems.InvariantAttack
@@ -221,7 +223,7 @@ when adjacent rows live in different clusters.
   Probability.Advantage ◄────────────┘
               |
               v
-  Crypto.CompOIA ◄── Crypto.OIA
+  Crypto.CompOIA ◄── Crypto.Scheme, Probability.{Monad,Negligible,Advantage}
               |
               v
   Crypto.CompSecurity ◄── Crypto.Security

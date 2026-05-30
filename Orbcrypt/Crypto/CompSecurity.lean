@@ -55,12 +55,24 @@ meaningful probabilistic result.
   per-step hybrid bound `h_step`. Renamed from the pre-Workstream-C
   `indQCPA_bound_via_hybrid` to surface the user-hypothesis
   obligation in the identifier itself (Workstream C of 2026-04-23
-  audit plan, finding V1-8 / C-13 / D10). Discharging `h_step` from
-  `ConcreteOIA scheme ε` alone requires a per-coordinate
-  marginal-independence proof over `uniformPMFTuple`; that is
-  research-scope R-09 and remains future work.
+  audit plan, finding V1-8 / C-13 / D10). The per-coordinate
+  marginal-independence proof over `uniformPMFTuple` needed to
+  discharge `h_step` from `ConcreteOIA scheme ε` alone (research
+  milestone R-09) **has since landed** — see
+  `hybrid_step_bound_of_concreteOIA` and `indQCPA_from_concreteOIA`
+  below, which remove the caller's `h_step` obligation entirely.
 * `Orbcrypt.indQCPA_from_perStepBound_recovers_single_query` — Q = 1
   regression sentinel companion to `indQCPA_from_perStepBound`.
+* `Orbcrypt.hybrid_step_bound_of_concreteOIA` — **R-09 (closed):**
+  discharges the per-step hybrid bound from `ConcreteOIA scheme ε`
+  alone, via the marginal-independence argument over
+  `uniformPMFTuple`.
+* `Orbcrypt.indQCPA_from_concreteOIA` — **R-09 headline:** multi-query
+  IND-Q-CPA advantage `≤ Q · ε` from `ConcreteOIA scheme ε` with no
+  user-supplied per-step hypothesis. Companions:
+  `indQCPA_from_concreteOIA_recovers_single_query` (Q = 1 sentinel)
+  and `indQCPA_from_concreteOIA_distinct` (classical distinct-challenge
+  game form).
 
 ## Design
 
@@ -473,11 +485,13 @@ theorem indQCPAAdvantage_le_one {Q : ℕ}
     advantage is bounded by `ConcreteOIA scheme ε` applied to the
     `i`-th challenge pair. Discharging `h_step` from `ConcreteOIA
     scheme ε` alone requires a per-coordinate marginal-independence
-    proof over `uniformPMFTuple`; this is **research-scope** work —
-    see `docs/planning/AUDIT_2026-04-23_WORKSTREAM_PLAN.md` § 18 /
-    research milestone R-09. Until R-09 lands, consumers supply
-    `h_step` from custom analysis or from a stronger assumption
-    (e.g., a query-adaptive variant of `ConcreteOIA`).
+    proof over `uniformPMFTuple` (research milestone R-09), which
+    **has since landed** as `hybrid_step_bound_of_concreteOIA` below.
+    Consumers who already have `ConcreteOIA scheme ε` should therefore
+    prefer `indQCPA_from_concreteOIA`, which calls this theorem with
+    `h_step` discharged automatically; this `_from_perStepBound` form
+    remains available for callers supplying a custom per-step bound
+    (e.g. from a query-adaptive variant of `ConcreteOIA`).
 
     **Naming discipline (Workstream C of 2026-04-23 audit plan,
     finding V1-8 / C-13).** The `from_perStepBound` suffix surfaces

@@ -378,72 +378,32 @@ def concreteHidingBundle : OrbitalRandomizers (Equiv.Perm Bool) Bool 2 where
 def concreteHidingCombine : Bool → Bool → Bool := fun a b => a && b
 
 /-!
-### Research-scope note: precise ε = 1/4 bound for `concreteHidingBundle`
+### Precise ε = 1/4 bound for `concreteHidingBundle` (R-12, proved below)
 
 The bundle `concreteHidingBundle` and combine `concreteHidingCombine`
 above form a **non-degenerate** fixture for
-`ObliviousSamplingConcreteHiding`. The precise ε bound — the
-worst-case adversary advantage — is `1/4`:
+`ObliviousSamplingConcreteHiding`, and its precise worst-case adversary
+advantage `ε = 1/4` is **formally proved** below as `concreteHiding_tight`
+(with tightness witnessed at `D = id` by `concreteHiding_tight_attained`):
 
 * `LHS PMF` (output of `concreteHidingCombine` on uniform-pair
   randomizers): mass `1/4` on `true`, mass `3/4` on `false`.
 * `RHS PMF` (`orbitDist false` under `Equiv.Perm Bool`): mass
   `1/2` on each (transitive action with trivial stabilizer ⇒
   uniform on the orbit).
-* Total-variation distance: `|1/4 - 1/2| = 1/4`.
-* Standard advantage ≤ TV bound on Bool PMFs: every distinguisher
-  achieves at most `1/4` advantage; the distinguisher `D = id`
-  achieves exactly `1/4`, so the bound is **tight**.
+* Total-variation distance: `|1/4 - 1/2| = 1/4`; every distinguisher
+  achieves at most `1/4` advantage and `D = id` attains it, so the
+  bound is tight.
 
-**Why this is not formalised in Lean.** A clean Lean proof of
-`ObliviousSamplingConcreteHiding concreteHidingBundle
-concreteHidingCombine (1/4)` requires three pieces of PMF
-arithmetic in the pinned Mathlib commit:
-
-1. The pointwise computation `(orbitDist false) true = 1/2`,
-   enumerating the two permutations in `Equiv.Perm Bool` (`1` and
-   `Equiv.swap false true`).
-2. The pointwise computation of the LHS PMF at `true` and `false`,
-   enumerating the four pairs in `Fin 2 × Fin 2`.
-3. A general TV-distance bound for Bool PMFs:
-   `advantage D μ ν ≤ |μ true - ν true|.toReal`,
-   factored through `Fintype.sum_bool` and the PMF sum-to-1
-   identity.
-
-Each step is doable but the chain involves delicate ENNReal/Real
-conversions (≈150 lines of low-level proof) in the pinned Mathlib.
-The precise ε = 1/4 witness is therefore tracked as **research-
-scope follow-up R-12** (audit plan § O), pending cleaner Mathlib
-infrastructure (e.g. a `PMF.bernoulli`-vocabulary TV bound).
-
-**What this module *does* deliver (Workstream I post-audit).** The
-`concreteHidingBundle` + `concreteHidingCombine` definitions above
-are themselves substantive content: they provide a concrete,
-non-degenerate fixture that downstream research can target with a
-tight ε bound. They are distinguished from the removed
-`_zero_witness` (which required the security space to collapse to
-a single element — vacuous in the cryptographic sense). Consumers
-needing a non-vacuity claim at the trivial `ε = 1` bound can
-discharge it directly via `advantage_le_one`; the predicate's
-universal `∀ D, advantage ≤ ε` form makes
-`ObliviousSamplingConcreteHiding _ _ 1` immediate.
-
-**Honest scoreboard.** Workstream I post-audit replaces the pre-
-audit theatrical `_zero_witness` (vacuous on degenerate bundles)
-with an honest non-degenerate fixture plus a research-scope
-disclosure of the precise bound. The honest delivery is the
-fixture + disclosure, not a Lean proof of a tight ε bound.
-
-**Update — R-12 closure (audit 2026-04-29 § 8.1, Workstream D).**
-The research-scope note above is **superseded** by the headline
-theorems `concreteHiding_tight` (the precise ε = 1/4 bound) and
-`concreteHiding_tight_attained` (tightness at `D = id`) below.
-The reasoning runs through `advantage_bool_le_tv`
-(`Probability/Advantage.lean`, R-12 Layer A) plus the four
-pointwise PMF-evaluation lemmas
+The proof runs through `advantage_bool_le_tv` (`Probability/Advantage.lean`)
+plus the four pointwise PMF-evaluation lemmas
 `concreteHidingBundle_orbitDist_apply_true/_false` and
-`concreteHidingLHS_apply_true/_false`. All five new theorems
-depend only on the standard Lean trio.
+`concreteHidingLHS_apply_true/_false`; all depend only on the standard
+Lean trio. This fixture replaced the pre-audit theatrical `_zero_witness`
+(which was vacuous on a degenerate single-element bundle); the present
+content is an honest, non-degenerate fixture with a fully proved tight
+bound. (Historically this precise bound was tracked as research-scope
+R-12 before it landed.)
 -/
 section ConcreteHidingBundleResearchScopeNote
 end ConcreteHidingBundleResearchScopeNote

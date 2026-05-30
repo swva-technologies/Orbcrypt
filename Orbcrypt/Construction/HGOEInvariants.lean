@@ -59,14 +59,22 @@ subgroup G that respects the block partition must select reps with
 matching `blockSum`-vectors (else `hgoe_blockSum_attack` fires).
 Bit-parity is automatic for any `S_n`-subgroup (so any
 non-`S_n`-fixing scheme must select same-parity reps regardless).
-Sorted-bits is the **strongest** `S_n`-invariant: it preserves the
-entire orbit identity, so any `S_n`-respecting scheme that admits
-distinct sorted-bit reps is broken. The
-`OrbitEncScheme.reps_distinct` field already prohibits the same-
-sorted-bits case (sorted-bits = canonical form, and distinct orbits
-have distinct canonical forms), so this connects to the
-deterministic OIA vacuity theorem `det_oia_false_of_distinct_reps`
-in `Crypto/OIA.lean`.
+Sorted-bits is the **strongest** `S_n`-invariant: it is the canonical
+form under the *full* symmetric group `S_n`, so it preserves the entire
+`S_n`-orbit identity. Any scheme whose group `G` respects `S_n`-orbits
+(in particular `G = S_n`) that admits distinct sorted-bit reps is
+therefore broken. Note the precise scope: `OrbitEncScheme.reps_distinct`
+only guarantees distinct **subgroup-`G`** orbits, which is *strictly
+weaker* than distinct `S_n`-orbits — two distinct `G`-orbits can lie in
+the same `S_n`-orbit and so share `sortedBits`. Hence `reps_distinct`
+does **not** in general force distinct sorted-bits; `sortedBits` separates
+exactly the `S_n`-orbit-respecting schemes (see
+`same_sortedBits_not_separating` below for the precise statement). The
+deterministic-OIA vacuity theorem this used to reference
+(`det_oia_false_of_distinct_reps` in the former `Crypto/OIA.lean`) was
+deleted in W6 of the 2026-05-06 structural review; the surviving
+quantitative content is `indCPAAdvantage_invariantAttackAdversary_eq_one`
+(see "Probabilistic upgrade" below).
 
 ## Probabilistic upgrade
 
@@ -319,9 +327,13 @@ multiset). So as a *separating function* on `Bitstring n`,
 attack the same defensive choice (same-Hamming-weight reps). The
 value of `sortedBits` over `hammingWeight` is *expository*: it
 makes the canonical-form structure explicit, connecting HGOE
-invariants to the abstract `CanonicalForm` framework and the
-deterministic-OIA vacuity result `det_oia_false_of_distinct_reps`
-(in `Crypto/OIA.lean`).
+invariants to the abstract `CanonicalForm` framework and to
+`distinct_messages_have_invariant_separator`
+(`Theorems/AdversaryStructural.lean`), which shows every pair of
+distinct messages admits a G-invariant separator (the canonical-form
+indicator). (The former deterministic-OIA vacuity result
+`det_oia_false_of_distinct_reps` in `Crypto/OIA.lean` was deleted in
+W6 of the 2026-05-06 structural review.)
 
 **Cross-orbit application.** For a scheme using a subgroup `G ≤
 S_n` (the typical HGOE deployment), each `G`-orbit is contained in
@@ -329,9 +341,11 @@ an `S_n`-orbit. The `sortedBits` attack fires precisely when
 `reps m₀` and `reps m₁` are in *different `S_n`-orbits* (i.e.
 different Hamming weights). The `reps_distinct` field guarantees
 they're in different `G`-orbits — strictly weaker than different
-`S_n`-orbits. For the unconditional "any non-trivial scheme
-admits an attack" claim, see `det_oia_false_of_distinct_reps`,
-which uses a *non*-G-invariant test instead.
+`S_n`-orbits. For the unconditional "any two distinct messages admit
+a G-invariant separator" claim (the canonical-form indicator, which
+fires on every distinct-rep pair regardless of `S_n`-orbit
+relationships), see `distinct_messages_have_invariant_separator` in
+`Theorems/AdversaryStructural.lean`.
 
 **Implementation.** `noncomputable` because `CanonicalForm.ofLexMin`
 uses `Finset.min'` which requires classical reasoning to establish
@@ -388,11 +402,11 @@ is contained in an `S_n`-orbit. So:
   the sorted-bits attack does NOT fire (their `S_n`-canonical
   forms agree), but other invariants may.
 
-For the strongest statement — "any `S_n`-respecting scheme is
-automatically broken" — see the `det_oia_false_of_distinct_reps`
-companion in `Crypto/OIA.lean`, which uses a *non*-canonical
-G-invariant test that fires on every distinct-rep pair regardless
-of orbit relationships. -/
+For the strongest statement — "any two distinct messages admit a
+G-invariant separator" — see `distinct_messages_have_invariant_separator`
+in `Theorems/AdversaryStructural.lean`, whose canonical-form indicator
+fires on every distinct-rep pair regardless of orbit relationships.
+(It replaces the deleted `det_oia_false_of_distinct_reps`.) -/
 theorem hgoe_sortedBits_attack {M : Type*}
     (G : Subgroup (Equiv.Perm (Fin n)))
     (scheme : OrbitEncScheme (↥G) (Bitstring n) M) (m₀ m₁ : M)

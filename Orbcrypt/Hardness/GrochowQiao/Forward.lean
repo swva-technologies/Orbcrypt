@@ -232,7 +232,7 @@ theorem isPathAlgebraSlot_liftedSigma (m : ℕ)
 Under the GI hypothesis `∀ i j, adj₁ i j = adj₂ (σ i) (σ j)`, the
 *ambient* slot structure constant is preserved by the σ-lift on all
 three indices. Direct since `ambientSlotStructureConstant` is
-`if i = j ∧ j = k then 1 else 0` — a graph-independent function of
+`if i = j ∧ j = k then 2 else 0` — a graph-independent function of
 the index triple — and the σ-lift is an `Equiv` so it preserves
 equality of indices. -/
 theorem ambientSlotStructureConstant_equivariant

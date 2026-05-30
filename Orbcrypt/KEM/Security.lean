@@ -71,7 +71,8 @@ security content.
 
 * docs/dev_history/formalization/PRACTICAL_IMPROVEMENTS_PLAN.md — work units 7.4, 7.5, 7.6
 * Crypto/Security.lean — original AOE security definitions
-* Crypto/OIA.lean — original OIA definition
+* Crypto/CompOIA.lean — probabilistic OIA (`ConcreteOIA`); the deterministic
+  `Crypto/OIA.lean` was deleted in W6 of the 2026-05-06 structural review
 * docs/dev_history/AUDIT_2026-04-21_WORKSTREAM_PLAN.md § 6 (K2) — rationale
   for omitting a `kemoia_implies_secure_distinct` corollary (audit
   finding F-AUDIT-2026-04-21-M1)
