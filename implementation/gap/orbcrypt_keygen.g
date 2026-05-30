@@ -41,6 +41,10 @@ SupportToList := function(support, n)
     local bits, pos;
     bits := ListWithIdenticalEntries(n, 0);
     for pos in support do
+        if pos < 1 or pos > n then
+            Error("SupportToList: support position ", pos,
+                  " is out of range [1..", n, "]");
+        fi;
         bits[pos] := 1;
     od;
     return bits;
@@ -61,6 +65,83 @@ end;;
 #' HammingWeightList(bits) — Compute Hamming weight of a list-form bitstring.
 HammingWeightList := function(bits)
     return Number(bits, b -> b = 1);
+end;;
+
+##############################################################################
+## Cryptographic RNG Seeding
+##############################################################################
+##
+## SECURITY RATIONALE. GAP's GlobalMersenneTwister — the source used by both
+## `Random` (base-point sampling, circulant key material) and, after its first
+## draw, by `PseudoRandom` (the per-encapsulation group element) — is
+## initialised to a FIXED constant at every process start. Without reseeding,
+## two fresh `gap` processes emit byte-identical "random" output, which would
+## make every Orbcrypt secret key and ciphertext predictable to anyone who can
+## run the same script. The key-generation and encapsulation entry points
+## therefore reseed the global RNG from operating-system entropy BY DEFAULT
+## (see `OrbcryptEnsureSeeded`).
+##
+## TRADE-OFF. Because seeding is from OS entropy by default, runs are no longer
+## reproducible across processes: the committed benchmark CSVs and any test
+## that prints concrete random values will differ run-to-run. This is the
+## intended posture (unpredictable keys take precedence over reproducibility).
+## For a reproducible run (e.g. regenerating a fixed benchmark), set
+## `OrbcryptRNGState.seeded := true;` before the first keygen call to suppress
+## reseeding and then `Reset(GlobalMersenneTwister, <fixed-seed>);` manually.
+##############################################################################
+
+#' OrbcryptRNGState — module-level flag tracking whether this GAP process has
+#' already reseeded its global RNG from OS entropy. A mutable record so the
+#' field can be updated without `MakeReadWriteGlobal`.
+OrbcryptRNGState := rec( seeded := false );;
+
+#' OrbcryptSeedFromEntropy() — Reseed GAP's GlobalMersenneTwister from
+#' operating-system entropy and return the integer seed used.
+#'
+#' Harvests 32 bytes (256 bits) from /dev/urandom and folds in the wall-clock
+#' time and runtime as defence-in-depth, so the seed is never zero and never
+#' constant across processes even if the entropy source is unavailable. The
+#' entropy is read through a short shell pipeline into a temporary file rather
+#' than via `InputTextFile`, because a direct read of the /dev/urandom
+#' character device blocks under some GAP builds.
+OrbcryptSeedFromEntropy := function()
+    local seedFile, seedStr, seed, i, dt;
+
+    seedFile := Filename(DirectoryTemporary(), "orbcrypt_entropy");
+    Exec(Concatenation(
+        "head -c 32 /dev/urandom 2>/dev/null | od -An -tx1 | tr -d \" \\n\" > ",
+        seedFile));
+
+    seed := 0;
+    if IsExistingFile(seedFile) then
+        seedStr := StringFile(seedFile);
+        if seedStr <> fail and Length(seedStr) > 0 then
+            seed := IntHexString(seedStr);
+        fi;
+    fi;
+
+    # Defence-in-depth: fold in wall-clock time + runtime so the seed is never
+    # zero and never constant across processes even if /dev/urandom was empty.
+    dt := CurrentDateTimeString();
+    for i in [1..Length(dt)] do
+        seed := seed * 131 + INT_CHAR(dt[i]);
+    od;
+    seed := (seed + Runtime() + 1) * 2654435761;
+
+    Reset(GlobalMersenneTwister, seed);
+    return seed;
+end;;
+
+#' OrbcryptEnsureSeeded() — Reseed the global RNG from OS entropy once per
+#' process. Idempotent: later calls in the same process are no-ops because the
+#' Mersenne Twister state has already advanced unpredictably. Called by the
+#' key-generation and encapsulation entry points so callers get OS-seeded
+#' randomness by default.
+OrbcryptEnsureSeeded := function()
+    if not OrbcryptRNGState.seeded then
+        OrbcryptSeedFromEntropy();
+        OrbcryptRNGState.seeded := true;
+    fi;
 end;;
 
 ##############################################################################
@@ -197,6 +278,19 @@ end;;
 #' enough automorphism groups. Uses cyclic shifts within blocks.
 #' Produces |G| = b^ell >= 2^(3*ell) >= 2^lambda. Acceptable for
 #' benchmarking but NOT cryptographically valid.
+#'
+#' SECURITY WARNING. This group is INTRANSITIVE for ell >= 3: it only links
+#' blocks 1 and 2 (via one block-transposition) while blocks 3..ell are
+#' permuted only within themselves. Consequently the per-block Hamming-weight
+#' vector — e.g. (wt(block1)+wt(block2), wt(block3), ..., wt(block_ell)) — is a
+#' G-invariant that is CONSTANT on every orbit and DIFFERS between orbits. An
+#' adversary who does not know G can compute it in O(n) time and distinguish
+#' ciphertexts, which is exactly the separating-invariant break the scheme is
+#' meant to resist (cf. docs/COUNTEREXAMPLE.md). Test 7 ("weight defense") only
+#' covers TOTAL weight and does not detect this per-block leak; see
+#' `TestPerBlockWeightLeak` in orbcrypt_test.g, which exhibits it. Producing a
+#' transitive/primitive group that kills low-degree invariants is the open
+#' research problem and is out of scope for this fallback.
 HGOEFallbackGroup := function(params)
     local n, b, ell, G, gens, i, cyc, perm_list, groupOrder, log2Order;
 
@@ -247,6 +341,11 @@ end;;
 #' Returns a sorted list of w positions from {1..n} chosen uniformly.
 RandomWeightWSupport := function(n, w)
     local positions, i, j, tmp;
+
+    if w < 0 or w > n then
+        Error("RandomWeightWSupport: weight w=", w,
+              " must satisfy 0 <= w <= n=", n);
+    fi;
 
     # Fisher-Yates partial shuffle
     positions := [1..n];
@@ -304,6 +403,11 @@ end;;
 HGOEKeygen := function(params, numMessages)
     local codeResult, G, harvest, lookupTable, i, sk, pk;
 
+    # Reseed the global RNG from OS entropy so the group/circulant key material
+    # and harvested reps are unpredictable across processes (see the
+    # "Cryptographic RNG Seeding" section above).
+    OrbcryptEnsureSeeded();
+
     # Stages 2-3: Generate code and compute automorphism group
     codeResult := HGOEGenerateCode(params);
     G := codeResult.G;
@@ -316,6 +420,11 @@ HGOEKeygen := function(params, numMessages)
 
     Print("Harvested ", harvest.numFound, " distinct orbits ",
           "from ", harvest.samples, " samples\n");
+
+    if harvest.numFound = 0 then
+        Error("HGOEKeygen: harvested 0 orbit representatives; increase ",
+              "numMessages/maxSamples or check the group G");
+    fi;
 
     # Stage 5: Build lookup table (canonical image -> message index)
     lookupTable := NewDictionary(harvest.canonImages[1], true);
@@ -361,6 +470,10 @@ end;;
 #' HGOEKEMKeygen(params) — Generate a KEM key (single base point).
 HGOEKEMKeygen := function(params)
     local codeResult, G, x, cx;
+
+    # Reseed from OS entropy: the base point `x` is the KEM secret and must be
+    # unpredictable across processes (see "Cryptographic RNG Seeding" above).
+    OrbcryptEnsureSeeded();
 
     codeResult := HGOEGenerateCode(params);
     G := codeResult.G;

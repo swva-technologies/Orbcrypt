@@ -54,6 +54,11 @@ end;;
 HGOEEncaps := function(sk, basePoint)
     local g, c, canon_c, k;
 
+    # Ensure the global RNG was seeded from OS entropy in this process before
+    # drawing the encapsulation group element (no-op if keygen already seeded;
+    # see "Cryptographic RNG Seeding" in orbcrypt_keygen.g).
+    OrbcryptEnsureSeeded();
+
     g := PseudoRandom(sk.G);
     c := PermuteBitstring(basePoint, g);
     canon_c := CanonicalImage(sk.G, c, OnSets);

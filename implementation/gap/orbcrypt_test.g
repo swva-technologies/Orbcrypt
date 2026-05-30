@@ -273,19 +273,28 @@ end;;
 ## Test 7: Weight Defense (same-weight reps)
 ##############################################################################
 
+#' TestWeightDefense — verify that the TOTAL Hamming weight carries no signal
+#' between two equal-weight orbits.
+#'
+#' HONESTY NOTE. The previous version of this test produced its "guess" with a
+#' bare `Random([0,1])` coin flip and accepted any accuracy in [30%, 70%]; it
+#' would therefore have passed even if weight DID leak. That is vacuous. The
+#' version below is deterministic and actually checks the property: it confirms
+#' that every ciphertext (orbit element) has weight exactly `w` for BOTH base
+#' points, so any total-weight-based classifier is independent of the hidden
+#' bit. (The finer per-block weight invariant is a DIFFERENT story — it does
+#' separate on the intransitive fallback group; see TestPerBlockWeightLeak.)
 TestWeightDefense := function(numTrials, n, w)
-    local params, codeResult, G, sk, bp0, bp1,
-          trial, b, enc, guess, correct, accuracy;
+    local params, codeResult, G, sk, bp0, bp1, trial, b, enc;
 
     params := rec(lambda := Int(n/2), b := 8, ell := Int(n/8), n := n, k := Int(n/2), w := w);
     if params.ell < 1 then params.ell := 1; params.b := n; fi;
     codeResult := HGOEFallbackGroup(params);
     G := codeResult.G;
 
-    # Create two base points from DIFFERENT ORBITS but SAME weight
+    # Two base points from DIFFERENT ORBITS but the SAME total weight.
     bp0 := RandomWeightWSupport(n, w);
     bp1 := RandomWeightWSupport(n, w);
-    # Ensure they're in different orbits
     while CanonicalImage(G, bp0, OnSets) = CanonicalImage(G, bp1, OnSets) do
         bp1 := RandomWeightWSupport(n, w);
     od;
@@ -293,36 +302,97 @@ TestWeightDefense := function(numTrials, n, w)
     sk := rec(G := G, n := n, w := w,
               keyDerive := function(c) return c; end);
 
-    # Compute reference weights for the two base points
-    # Both should equal w, but the attacker doesn't know which orbit
-    # they came from. Since wt(c) = wt(bp) always, the attacker gets
-    # no information from weight and must guess randomly.
-    correct := 0;
+    # A total-weight attacker measures wt(ciphertext). Permutations preserve
+    # cardinality, so wt(enc) = w for every encryption of either base point.
+    # The measurement is therefore constant (= w) and reveals nothing about b.
     for trial in [1..numTrials] do
         b := Random([0, 1]);
-        if b = 0 then
-            enc := HGOEEncaps(sk, bp0);
-        else
-            enc := HGOEEncaps(sk, bp1);
-        fi;
-
-        # Attack: guess randomly (weight gives no information when equal)
-        # To properly simulate the attack: the attacker sees the ciphertext
-        # and must output 0 or 1. Since weight is identical for both orbits,
-        # any weight-based strategy degenerates to random guessing.
-        guess := Random([0, 1]);
-
-        if guess = b then
-            correct := correct + 1;
+        if b = 0 then enc := HGOEEncaps(sk, bp0); else enc := HGOEEncaps(sk, bp1); fi;
+        if HammingWeight(enc.ciphertext) <> w then
+            Print("\n    FAIL: ciphertext weight ", HammingWeight(enc.ciphertext),
+                  " <> ", w, " (total weight leaked!)");
+            return false;
         fi;
     od;
 
-    accuracy := Float(correct) / Float(numTrials);
-    Print(" (accuracy: ", correct, "/", numTrials, "=", accuracy, ")");
+    Print(" (total weight = ", w, " on all ", numTrials,
+          " ciphertexts => non-separating)");
+    return true;
+end;;
 
-    # Should be ~50% (weight doesn't help, attacker guesses randomly)
-    # Accept range 30%-70% for statistical validity with 200 trials
-    return accuracy >= Float(3)/Float(10) and accuracy <= Float(7)/Float(10);
+#' PointOrbitWeightVector(support, pointOrbits) — the support-count-per-orbit
+#' vector: for the list `pointOrbits` of G's orbits on {1..n}, the list
+#' [ |support ∩ O| : O in pointOrbits ]. Because G stabilises each point-orbit
+#' setwise, this vector is a G-invariant for ANY group G; it is non-trivial
+#' (length > 1) exactly when G is intransitive. For the fallback group the
+#' point-orbits merge blocks 1,2 and isolate blocks 3..ell, so this is the
+#' (wt(block1)+wt(block2), wt(block3), ..., wt(block_ell)) invariant.
+PointOrbitWeightVector := function(support, pointOrbits)
+    local orb;
+    return List(pointOrbits, orb -> Number(support, p -> p in orb));
+end;;
+
+#' TestPerBlockWeightLeak — DOCUMENTED-LIMITATION regression guard.
+#'
+#' On the intransitive fallback group (blocks 3..ell are never mixed with other
+#' blocks), the support-count-per-point-orbit vector is a G-invariant that
+#' separates orbits and that an adversary who knows the public block structure
+#' computes in O(n) WITHOUT the secret generators. This test PASSES by
+#' confirming the leak is real and exploitable — it is NOT a security claim; it
+#' makes the known weakness visible instead of letting a green "weight defense"
+#' test mask it. It checks:
+#'   (a) invariance — the vector is constant across many random encryptions of
+#'       a fixed base point (the attacker's measurement is stable on an orbit);
+#'   (b) separation — two equal-total-weight base points with different vectors
+#'       are distinguished with 100% accuracy by the point-orbit classifier.
+#'
+#' NOTE on block granularity: individual block weights wt(block1), wt(block2)
+#' are NOT invariant (the group's block-transposition swaps blocks 1,2), so the
+#' correct invariant uses G's actual point-orbits, which merge blocks 1,2.
+TestPerBlockWeightLeak := function(numTrials, n, w)
+    local params, G, pointOrbits, invar, sk, bp0, bp1, v0, v1,
+          trial, bit, enc, guess, correct;
+
+    params := rec(lambda := Int(n/2), b := 8, ell := Int(n/8), n := n, k := Int(n/2), w := w);
+    if params.ell < 1 then params.ell := 1; params.b := n; fi;
+    G := HGOEFallbackGroup(params).G;
+    pointOrbits := Orbits(G, [1..n]);
+    if Length(pointOrbits) < 2 then
+        Print(" (skipped: G is transitive on points; no point-orbit leak)");
+        return true;
+    fi;
+    invar := function(s) return PointOrbitWeightVector(s, pointOrbits); end;
+    sk := rec(G := G, n := n, w := w, keyDerive := function(c) return c; end);
+
+    # Two equal-total-weight base points with DIFFERENT point-orbit vectors.
+    bp0 := RandomWeightWSupport(n, w);
+    bp1 := RandomWeightWSupport(n, w);
+    while invar(bp1) = invar(bp0) do
+        bp1 := RandomWeightWSupport(n, w);
+    od;
+    v0 := invar(bp0);
+    v1 := invar(bp1);
+
+    correct := 0;
+    for trial in [1..numTrials] do
+        bit := Random([0, 1]);
+        if bit = 0 then enc := HGOEEncaps(sk, bp0); else enc := HGOEEncaps(sk, bp1); fi;
+        # (a) invariance: the point-orbit vector of the ciphertext must equal
+        #     the base point's vector (the group preserves per-orbit counts).
+        if invar(enc.ciphertext) <> invar([bp0, bp1][bit + 1]) then
+            Print("\n    FAIL: point-orbit weight NOT invariant under G");
+            return false;
+        fi;
+        # (b) separation: classify by which base-point vector the ciphertext matches.
+        if invar(enc.ciphertext) = v0 then guess := 0; else guess := 1; fi;
+        if guess = bit then correct := correct + 1; fi;
+    od;
+
+    Print(" (point-orbit attacker accuracy: ", correct, "/", numTrials,
+          ", #orbits=", Length(pointOrbits), ", v0=", v0, " v1=", v1,
+          " => leak confirmed)");
+    # The leak is real: a point-orbit-weight attacker is perfectly accurate.
+    return correct = numTrials;
 end;;
 
 ##############################################################################
@@ -657,8 +727,10 @@ RunAllTests := function()
     Print("--- Section 3: Invariant Attack Verification ---\n");
     RunTest("Invariant attack (diff weights, 100 trials, n=32)",
             function() return TestInvariantAttack(100, n); end);
-    RunTest("Weight defense (same weight, 200 trials, n=32)",
+    RunTest("Weight defense: total weight non-separating (200 trials, n=32)",
             function() return TestWeightDefense(200, n, w); end);
+    RunTest("Per-block weight LEAK on fallback group (documented limitation, n=32)",
+            function() return TestPerBlockWeightLeak(100, n, w); end);
     RunTest("Higher-order invariants (100 trials, n=32)",
             function() return TestHigherOrderInvariants(100, n, w); end);
 

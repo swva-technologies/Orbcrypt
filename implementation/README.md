@@ -219,13 +219,38 @@ Phase 14 (Decryption Optimization) for C/C++ implementation.
 
 ## Known Limitations
 
-1. **Group construction:** The default uses block-cyclic wreath products, not
-   QC code automorphism groups. This is sufficient for benchmarking but not
-   cryptographically valid. GUAVA's `AutomorphismGroup` is too slow for n > 20.
+1. **Group construction (cryptographically broken default):** The default uses
+   block-cyclic wreath products, not QC code automorphism groups. This is
+   sufficient for benchmarking but **NOT cryptographically valid**, and the
+   weakness is concrete: for `ell >= 3` the fallback group is **intransitive**
+   (it links only blocks 1 and 2; blocks 3..ell are permuted only within
+   themselves). The support-count-per-point-orbit vector — e.g.
+   `(wt(block1)+wt(block2), wt(block3), ..., wt(block_ell))` — is therefore a
+   **separating G-invariant**: it is constant on each message orbit and differs
+   between orbits, so an adversary computes it in O(n) and distinguishes
+   ciphertexts without the secret group. This is exactly the separating-invariant
+   break of `docs/COUNTEREXAMPLE.md`. The "weight defense" test only covers
+   *total* weight; the per-block leak is now exercised explicitly by
+   `TestPerBlockWeightLeak` in `orbcrypt_test.g` (which passes by *confirming*
+   the leak). Producing a transitive/primitive group that kills low-degree
+   invariants is the open research problem and out of scope for this fallback.
+   GUAVA's `AutomorphismGroup` is too slow for n > 20.
 
-2. **PRNG:** `PseudoRandom(G)` is not cryptographically secure. Acceptable
-   for benchmarking and correctness testing. Production deployment would
-   replace with a CSPRNG-based Product Replacement Algorithm.
+2. **PRNG (now OS-entropy-seeded by default):** Earlier revisions sampled all
+   key material and ciphertext randomness from GAP's `GlobalMersenneTwister`,
+   which is initialised to a **fixed constant** at every process start — so two
+   fresh `gap` processes produced byte-identical keys and ciphertexts. This is
+   now fixed: `OrbcryptEnsureSeeded` (in `orbcrypt_keygen.g`) reseeds the global
+   RNG from `/dev/urandom` (256 bits, mixed with wall-clock time/runtime as a
+   fallback) by default at the start of `HGOEKeygen`, `HGOEKEMKeygen`, and
+   `HGOEEncaps`. **Reproducibility trade-off:** because seeding is from OS
+   entropy by default, runs are no longer reproducible across processes (the
+   committed benchmark CSVs and any value-printing test differ run-to-run). To
+   reproduce a fixed run, set `OrbcryptRNGState.seeded := true;` before the first
+   keygen call and then `Reset(GlobalMersenneTwister, <fixed-seed>);` manually.
+   This is still a GAP reference implementation: `PseudoRandom(G)`'s
+   product-replacement walk is now seeded from OS entropy but a production C/C++
+   port should use a vetted CSPRNG end-to-end.
 
 3. **Canonical image performance:** GAP's `images` package uses pure GAP
    implementation of partition backtracking. A C/C++ implementation (e.g.,
@@ -294,6 +319,14 @@ echo 'Read("implementation/gap/orbcrypt_keygen.g");; Read("implementation/gap/or
 # 7. Run parameter generation
 echo 'Read("implementation/gap/orbcrypt_keygen.g");; Read("implementation/gap/orbcrypt_kem.g");; Read("implementation/gap/orbcrypt_params.g");; RunParameterGeneration();; QUIT;' | gap -q -b
 ```
+
+**Note on determinism.** Key generation and encapsulation reseed the global RNG
+from OS entropy by default (see Known Limitations §2), so keys, ciphertexts, and
+benchmark timings differ from run to run — the committed
+`orbcrypt_benchmarks.csv` will not reproduce bit-for-bit. Correctness results
+(round-trip, the 48/48 GAP↔Lean canonical-image vectors) are deterministic and
+*do* reproduce, since they depend only on `CanonicalImage`, not on the RNG. For
+a fully reproducible run, pin the seed as described in Known Limitations §2.
 
 ## License
 

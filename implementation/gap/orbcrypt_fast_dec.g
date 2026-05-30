@@ -836,7 +836,7 @@ CompareDecryptionMethods := function(params, numCiphertexts)
           ciphertexts, i, enc, refSyndrome,
           slowMean, fastMean, synMean,
           hashDetMean, hashSampled100Mean, hashSampled1000Mean,
-          slowKey, fastCorrect, synCorrect, hashDetCorrect,
+          slowKey, fastCorrect, synCorrect, synValid, hashDetCorrect,
           hashSampled100Correct, hashSampled1000Correct,
           idx, H;
 
@@ -924,8 +924,15 @@ CompareDecryptionMethods := function(params, numCiphertexts)
     # `slowKey`.
     fastCorrect := ForAll([1..numCiphertexts], i ->
         FastDecaps(skFast, ciphertexts[i]) = FastDecaps(skFast, bp));
+    # `synCorrect` only checks orbit-CONSTANCY (all ciphertexts here lie in the
+    # single orbit of `bp`, so any orbit-invariant function trivially agrees).
+    # That is necessary but NOT sufficient to be a valid orbit IDENTIFIER, which
+    # additionally requires DISTINCT orbits to get DISTINCT syndromes. We measure
+    # that separately so the all-ones placeholder's degeneracy is visible rather
+    # than masked by a bare `correct=true`.
     synCorrect := ForAll([1..numCiphertexts], i ->
         SyndromeDecaps(skSyn, ciphertexts[i]) = refSyndrome);
+    synValid := ValidateSyndromeUniqueness(skSyn, sk.G, params.n, params.w, 16);
     hashDetCorrect := ForAll([1..Minimum(numCiphertexts, 5)], i ->
         OrbitHashDecaps(skHashDet, ciphertexts[i]) =
         OrbitHashDecaps(skHashDet, bp));
@@ -953,7 +960,10 @@ CompareDecryptionMethods := function(params, numCiphertexts)
                         reductionRatio := skFast.fastDec.reductionRatio,
                         containsCyclic := skFast.fastDec.containsCyclic),
         syndrome := rec(method := "Syndrome (1×n parity)",
-                        meanMs := synMean, correct := synCorrect),
+                        meanMs := synMean, orbitConstant := synCorrect,
+                        distinguishesOrbits := synValid.unique,
+                        distinctSyndromes := synValid.distinctSyndromes,
+                        numOrbits := synValid.numOrbits),
         hashDet  := rec(method := "Orbit hash (deterministic)",
                         meanMs := hashDetMean,
                         correct := hashDetCorrect),
@@ -983,8 +993,11 @@ PrintDecryptionComparison := function(cmp)
           ", containsCyc=", cmp.twoPhase.containsCyclic,
           ", correct=",   cmp.twoPhase.correct, ")\n");
     Print("  Syndrome (1×n)    :  ", cmp.syndrome.meanMs, " ms   ",
-          "(KEM-correct=", cmp.syndrome.correct,
-          "; placeholder H, orbit-invariant by weight parity)\n");
+          "(orbit-constant=", cmp.syndrome.orbitConstant,
+          ", distinguishes-orbits=", cmp.syndrome.distinguishesOrbits,
+          " [", cmp.syndrome.distinctSyndromes, "/", cmp.syndrome.numOrbits,
+          " distinct]; placeholder all-ones H = weight parity, ",
+          "NOT a valid orbit identifier)\n");
     Print("  Orbit hash (det.) :  ", cmp.hashDet.meanMs, " ms   ",
           "(KEM-correct=", cmp.hashDet.correct, ", full orbit)\n");
     Print("  Sampled hash 100  :  ", cmp.hash100.meanMs, " ms   ",
@@ -1028,8 +1041,12 @@ WritePhase15CSV := function(comparisons, filename)
                                "|containsCyc=",
                                String(cmp.twoPhase.containsCyclic)));
         writeRow(cmp.lambda, cmp.n, "syndrome",
-                 cmp.syndrome.meanMs, cmp.syndrome.correct,
-                 "placeholder_H_1xn_all_ones");
+                 cmp.syndrome.meanMs, cmp.syndrome.distinguishesOrbits,
+                 Concatenation("placeholder_H_1xn_all_ones|orbitConstant=",
+                               String(cmp.syndrome.orbitConstant),
+                               "|distinctSyndromes=",
+                               String(cmp.syndrome.distinctSyndromes),
+                               "/", String(cmp.syndrome.numOrbits)));
         writeRow(cmp.lambda, cmp.n, "orbit_hash_deterministic",
                  cmp.hashDet.meanMs, cmp.hashDet.correct,
                  "full_orbit_enumeration");
