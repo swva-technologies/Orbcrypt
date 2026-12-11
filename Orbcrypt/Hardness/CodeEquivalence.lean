@@ -13,6 +13,7 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Sets
 import Mathlib.Algebra.Group.Subgroup.Defs
 import Mathlib.Data.Fintype.Perm
+import Mathlib.Combinatorics.SimpleGraph.Maps
 
 /-!
 # Orbcrypt.Hardness.CodeEquivalence
@@ -32,11 +33,9 @@ linear codes (subspaces); see
 * `Orbcrypt.ArePermEquivalent` — permutation equivalence of codeword sets
 * `Orbcrypt.PAut` / `Orbcrypt.PAutSubgroup` — permutation automorphism group
 * `Orbcrypt.arePermEquivalent_setoid` — the equivalence relation at fixed size
-* `Orbcrypt.GIReducesToCE` — statement of a many-one reduction from
-  directed-graph isomorphism to codeword-set equivalence. The Petrank–Roth
-  encoder in `Orbcrypt/Hardness/PetrankRoth.lean` does **not** satisfy this
-  statement (it ignores self-loops and edge orientation); the statement is
-  restated over simple graphs in Phase 1A of the plan.
+* `Orbcrypt.GIReducesToCodewordSetEquiv` — statement of a many-one
+  reduction from simple-graph isomorphism to codeword-set equivalence,
+  proved in `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`.
 
 ## Main results
 
@@ -265,33 +264,28 @@ end CodeEquivalenceDefinitions
 
 section ReductionStatement
 
-/-- **Many-one reduction from directed-graph isomorphism to codeword-set
+/-- **Many-one reduction from simple-graph isomorphism to codeword-set
     permutation equivalence.**
 
     There exist a length function `dim`, a size function `codeSize` and an
-    encoder such that every encoded code has the same positive size
-    `codeSize m`, and two adjacency relations on `Fin m` are isomorphic
-    (as directed graphs, self-loops included) iff their encodings are
+    encoder from simple graphs on `Fin m` to codes of length `dim m`, such
+    that every encoded code has the same positive size `codeSize m`, and two
+    simple graphs are isomorphic iff their encodings are
     permutation-equivalent codeword sets.
 
     The size fields exclude degenerate encoders such as `encode _ _ := ∅`.
 
-    **Status: statement only.** The Petrank–Roth encoder `prEncode` does not
-    satisfy this statement, because it ignores self-loops and loses edge
-    orientation; the statement is replaced by a simple-graph version in
-    Phase 1A of `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`. -/
-def GIReducesToCE : Prop :=
+    Inhabited by `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` in
+    `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`. The target is equivalence
+    of codeword sets, not of linear codes; a linear-code version is Phase 1D
+    of `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`. -/
+def GIReducesToCodewordSetEquiv : Prop :=
   ∃ (dim : ℕ → ℕ) (codeSize : ℕ → ℕ)
-    (encode : (m : ℕ) → (Fin m → Fin m → Bool) →
-              Finset (Fin (dim m) → Bool)),
-    -- Non-degeneracy: codes have positive, uniform cardinality
-    -- determined by the graph size; rules out `encode _ _ := ∅`.
+    (encode : (m : ℕ) → SimpleGraph (Fin m) → Finset (Fin (dim m) → Bool)),
     (∀ m, 0 < codeSize m) ∧
-    (∀ m adj, (encode m adj).card = codeSize m) ∧
-    -- The Karp reduction itself.
-    (∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
-      (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) ↔
-      ArePermEquivalent (encode m adj₁) (encode m adj₂))
+    (∀ m G, (encode m G).card = codeSize m) ∧
+    (∀ (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)),
+      Nonempty (G₁ ≃g G₂) ↔ ArePermEquivalent (encode m G₁) (encode m G₂))
 
 end ReductionStatement
 

@@ -43,12 +43,13 @@ The encoder is the structure tensor of `B(adj)` in a fixed slot order.
   `0` on padding. This recovers the digraph up to isolated vertices, which
   are matched by counting.
 
-**Petrank–Roth style (codeword sets).** For a simple graph `G`, a
-permutation mapping `prEncode m G` onto `prEncode m G'` preserves word
-weights and column weights. Incidence columns have column weight 1 and
-non-isolated vertex columns `1 + 2·deg ≥ 3`, so each weight-3 word (a
-present edge) maps to a present edge with vertex columns going to vertex
-columns. Isolated vertices are matched by counting.
+**Petrank–Roth style (codeword sets), proved.** For simple graphs, a
+permutation mapping `prEncode m G` into `prEncode m G'` maps it onto it and
+preserves column weights. A present-edge word has three true coordinates,
+so its image is a present-edge word; incidence columns have weight 1 and
+endpoint vertex columns weight at least 2, so vertex columns go to vertex
+columns along edges. Isolated vertices are matched by
+`Equiv.extendSubtype`. See `docs/REDUCTIONS.md` § 2.
 
 **Linear codes.** Open design item: an encoder whose minimum-weight (or
 fixed-weight) codewords are characterised, so that a coordinate permutation

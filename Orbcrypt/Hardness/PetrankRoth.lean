@@ -10,11 +10,10 @@
 Petrank–Roth (1997) style reduction from graph isomorphism to codeword-set
 permutation equivalence: encoder and forward direction.
 
-The reverse direction is not proved. As written, `GIReducesToCE` asks for
-directed graphs with self-loops, and `prEncode` cannot satisfy that (see
-"Faithfulness" below). Phase 1A of
-`docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md` restates the
-target over simple graphs and proves the reverse direction there.
+The encoder forgets self-loops and edge orientation (see "Faithfulness"
+below), so the reverse direction holds only for simple graphs. It is proved
+in `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`, which also inhabits
+`GIReducesToCodewordSetEquiv`.
 -/
 
 import Mathlib.Data.Finset.Basic
@@ -65,9 +64,9 @@ orientation carried only by which incidence column is used. Consequently:
   transposition of the incidence columns of `(2,0)` and `(0,2)`, yet the
   graphs are not isomorphic.
 
-So `prEncode` does not satisfy `GIReducesToCE` as stated. For simple
-(symmetric, loopless) graphs the encoding is faithful, and that is the
-statement Phase 1A proves.
+So `prEncode` gives no reduction for directed graphs with loops. For simple
+(symmetric, loopless) graphs it is faithful: see `prEncode_reverse` in
+`PetrankRoth/Reverse.lean`.
 
 **What `prEncode_forward` proves.** Given `σ : Equiv.Perm (Fin m)` with
 `∀ i j, adj₁ i j = adj₂ (σ i) (σ j)`, the lifted permutation

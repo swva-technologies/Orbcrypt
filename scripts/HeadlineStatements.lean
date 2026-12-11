@@ -14,8 +14,9 @@ import Orbcrypt
 Each `example` below restates a headline theorem and proves it by the
 theorem itself. Propositions are written out in full, never through a named
 `Prop` alias, so that weakening the alias also breaks this file. If a pull
-request changes what a headline theorem claims, this file stops compiling, and the edit to this file is the place
-where reviewers see the change of claim. Run with
+request changes what a headline theorem claims, this file stops
+compiling, and the edit to this file is where reviewers see the change of
+claim. Run with
 `lake env lean scripts/HeadlineStatements.lean` (CI does).
 
 Every theorem listed here is **Proved** (no hypotheses beyond its
@@ -34,6 +35,37 @@ example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
 example (m : ℕ) (adj : Fin m → Fin m → Bool) :
     (PetrankRoth.prEncode m adj).card = PetrankRoth.codeSizePR m :=
   PetrankRoth.prEncode_card m adj
+
+-- Petrank–Roth: simple-graph isomorphism reduces to codeword-set
+-- permutation equivalence (both directions).
+example : ∃ (dim : ℕ → ℕ) (codeSize : ℕ → ℕ)
+    (encode : (m : ℕ) → SimpleGraph (Fin m) → Finset (Fin (dim m) → Bool)),
+    (∀ m, 0 < codeSize m) ∧
+    (∀ m G, (encode m G).card = codeSize m) ∧
+    (∀ (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)),
+      Nonempty (G₁ ≃g G₂) ↔ ArePermEquivalent (encode m G₁) (encode m G₂)) :=
+  PetrankRoth.petrankRoth_reducesToCodewordSetEquiv
+
+-- Petrank–Roth on simple graphs: isomorphism iff equivalent encodings.
+example (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)) :
+    Nonempty (G₁ ≃g G₂) ↔
+      ArePermEquivalent (PetrankRoth.prEncodeGraph m G₁) (PetrankRoth.prEncodeGraph m G₂) :=
+  PetrankRoth.prEncodeGraph_iff G₁ G₂
+
+-- Petrank–Roth on Boolean matrices: the reverse direction needs symmetric,
+-- loopless matrices.
+example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+    (h₁ : PetrankRoth.IsSimpleAdj adj₁) (h₂ : PetrankRoth.IsSimpleAdj adj₂)
+    (h : ArePermEquivalent (PetrankRoth.prEncode m adj₁) (PetrankRoth.prEncode m adj₂)) :
+    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
+  PetrankRoth.prEncode_reverse h₁ h₂ h
+
+-- Petrank–Roth: the encoder forgets self-loops, so no reverse direction
+-- holds for directed graphs with loops.
+example : ¬ ∀ adj₁ adj₂ : Fin 1 → Fin 1 → Bool,
+    ArePermEquivalent (PetrankRoth.prEncode 1 adj₁) (PetrankRoth.prEncode 1 adj₂) →
+      ∃ σ : Equiv.Perm (Fin 1), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
+  PetrankRoth.prEncode_not_faithful_on_loops
 
 -- Grochow–Qiao encoder: forward direction at the GL³ level. The
 -- proposition is spelled out, so a change to `GrochowQiaoForwardObligation`
