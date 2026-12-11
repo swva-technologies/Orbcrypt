@@ -108,9 +108,11 @@ complete and specially sound, has an HVZK simulator with error
 $\zeta$, and every commitment the simulator produces has probability at most
 $\beta$. Let $\mathcal{A}$ be a forger that makes at most $q_S$ signing
 queries and $q_H$ hash queries and succeeds with probability $\varepsilon$.
-Put $\varepsilon' = \varepsilon - q_S\zeta - q_S(q_S + q_H)\beta$. Then
+All quantities live in $[0,\infty]$ (Lean's \lean{ENNReal}), where
+subtraction is truncated: $a \mathbin{\dot{-}} b = \max(a - b, 0)$. Put
+$\varepsilon' = \varepsilon \mathbin{\dot{-}} q_S\zeta \mathbin{\dot{-}} q_S(q_S + q_H)\beta$. Then
 \[
-  \varepsilon' \cdot \Bigl(\frac{\varepsilon'}{q_H + 1} - \frac{1}{|C|}\Bigr)
+  \varepsilon' \cdot \Bigl(\frac{\varepsilon'}{q_H + 1} \mathbin{\dot{-}} \frac{1}{|C|}\Bigr)
   \;\le\; \Pr[\mathcal{B}^{\mathcal{A}} \text{ finds a witness}],
 \]
 where $C$ is the challenge set and $\mathcal{B}$ is an explicit reduction
