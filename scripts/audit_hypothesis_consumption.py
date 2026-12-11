@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Orbcrypt  - mechanised isomorphism reductions
+# Torsor  - mechanised isomorphism reductions
 # Copyright (C) 2026  Adam Hall
 # This program comes with ABSOLUTELY NO WARRANTY.
 # This is free software, and you are welcome to redistribute it
@@ -18,7 +18,7 @@ of the post-Path-B Discharge.lean — and each recurrence has been caught
 only by a deep-audit pass *after* landing. This gate catches the
 regression pre-merge.
 
-Strategy: regex-parse Lean theorem/lemma declarations under `Orbcrypt/`,
+Strategy: regex-parse Lean theorem/lemma declarations under `TorsorLib/`,
 extract their parameter lists, and check whether each non-underscored
 hypothesis name appears as a token in the proof body. Tactics that
 consume hypotheses by type (`omega`, `simp`, `simp_all`, `assumption`,
@@ -47,7 +47,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ORBCRYPT = ROOT / "Orbcrypt"
+SOURCE_DIR = ROOT / "TorsorLib"
 
 # Tactics that consume hypotheses by type (not by name). When any of these
 # appears in the proof body, we cannot reliably detect unused hypotheses
@@ -437,13 +437,13 @@ def audit_file(path: Path) -> list[tuple[int, str, str]]:
 
 
 def main() -> int:
-    if not ORBCRYPT.is_dir():
+    if not SOURCE_DIR.is_dir():
         print(
-            f"error: Orbcrypt source directory not found at {ORBCRYPT}",
+            f"error: TorsorLib source directory not found at {SOURCE_DIR}",
             file=sys.stderr,
         )
         return 2
-    files = sorted(ORBCRYPT.rglob("*.lean"))
+    files = sorted(SOURCE_DIR.rglob("*.lean"))
     total = 0
     for f in files:
         for line, thm, hyp in audit_file(f):

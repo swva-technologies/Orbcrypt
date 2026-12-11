@@ -1,12 +1,12 @@
 /-
-  Orbcrypt  - mechanised isomorphism reductions
+  Torsor  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Orbcrypt
+import TorsorLib
 
 /-!
 # Headline statement freeze
@@ -23,7 +23,7 @@ Every theorem listed here is **Proved** (no hypotheses beyond its
 arguments), in the status vocabulary of `docs/API_SURFACE.md`.
 -/
 
-open Orbcrypt
+open TorsorLib
 
 -- Petrank–Roth style encoder: forward direction, for arbitrary adjacency.
 example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)

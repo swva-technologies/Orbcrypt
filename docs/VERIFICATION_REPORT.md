@@ -5,7 +5,7 @@
 | Build | `lake build` (CI, warnings fail the build only where linters are configured) | success |
 | No `sorry` | comment-aware grep in CI; `sorryAx` in the axiom audit | none |
 | No custom axioms | `grep '^axiom'` in CI | none |
-| Axiom dependencies | `lake env lean scripts/AxiomAudit.lean` | every `Orbcrypt.*` constant depends only on `propext`, `Classical.choice`, `Quot.sound` |
+| Axiom dependencies | `lake env lean scripts/AxiomAudit.lean` | every `TorsorLib.*` constant depends only on `propext`, `Classical.choice`, `Quot.sound` |
 | Headline statements | `lake env lean scripts/HeadlineStatements.lean` | compiles |
 | Hypothesis consumption | `python3 scripts/audit_hypothesis_consumption.py` | zero violations |
 | Manifest drift | CI step | `lakefile.lean` and `lake-manifest.json` agree |

@@ -1,16 +1,18 @@
 <!--
-  Orbcrypt  - mechanised isomorphism reductions
+  Torsor  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -->
 
-# Orbcrypt
+# Torsor
 
 **Mechanised isomorphism reductions and verified group-action cryptography in Lean 4.**
 
-This repository is a Lean 4 / Mathlib development with two goals:
+Torsor (formerly Orbcrypt) is a Lean 4 / Mathlib development with two goals.
+Its Lean library is `TorsorLib`, because Mathlib already defines a `Torsor`
+class.
 
 1. **Isomorphism reductions.** Machine-checked many-one reductions from
    graph isomorphism (GI) to tensor isomorphism (TI, via Grochow–Qiao) and
@@ -86,7 +88,7 @@ this repository should be used to encrypt anything.
 source ~/.elan/env
 lake exe cache get                     # Mathlib build cache
 lake build                             # whole library
-lake build Orbcrypt.Hardness.PetrankRoth   # one module
+lake build TorsorLib.Hardness.PetrankRoth   # one module
 lake env lean scripts/AxiomAudit.lean      # axiom audit
 lake env lean scripts/HeadlineStatements.lean  # statement freeze
 ```
@@ -97,8 +99,8 @@ VCVio uses.
 ## Layout
 
 ```
-Orbcrypt/GroupAction/      orbits, stabilisers, canonical forms, invariants
-Orbcrypt/Hardness/         codeword-set equivalence, GL³ tensor action,
+TorsorLib/GroupAction/      orbits, stabilisers, canonical forms, invariants
+TorsorLib/Hardness/         codeword-set equivalence, GL³ tensor action,
                            Petrank–Roth and Grochow–Qiao encoders and proofs
 scripts/                   environment setup, axiom audit, statement freeze,
                            hypothesis-consumption gate
