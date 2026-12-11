@@ -23,6 +23,14 @@ This repository is a Lean 4 / Mathlib development with two goals:
    the random-oracle model, canonical-form compression, and a
    code-equivalence instance.
 
+**Structure.** This repository is the core library: the group-action
+interface and assumptions, the generic Σ-protocol and Fiat–Shamir results,
+and the isomorphism reductions. Applications go in downstream repositories
+that depend on it. LESS/MEDS specification checking starts here as a separate
+`lean_lib` and moves to its own repository once the core interfaces are
+stable. Isogeny protocols (CSIDH key exchange, CSI-FiSh, threshold and ring
+signatures) will be built in a separate repository against a tagged release.
+
 The plan, with milestones, module structure and risks, is
 [`docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`](docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md).
 
