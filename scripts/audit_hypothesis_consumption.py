@@ -47,7 +47,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIRS = [ROOT / "TorsorLib", ROOT / "TorsorSig"]
+SOURCE_DIRS = [ROOT / "TorsorLib", ROOT / "TorsorSig", ROOT / "LESS"]
 
 # Tactics that consume hypotheses by type (not by name). When any of these
 # appears in the proof body, we cannot reliably detect unused hypotheses
