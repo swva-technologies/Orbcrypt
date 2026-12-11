@@ -1,0 +1,191 @@
+/-
+  Torsor  - mechanised isomorphism reductions
+  Copyright (C) 2026  Adam Hall
+  This program comes with ABSOLUTELY NO WARRANTY.
+  This is free software, and you are welcome to redistribute it
+  under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
+-/
+
+module
+public import TorsorLib.Hardness.LinearCode
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+/-!
+# The monomial group acting on generator matrices
+
+LESS works with `k × n` generator matrices over a finite field `F`. Two
+groups act on them:
+
+* the monomial group `Monomial ι F` (a permutation `π` of the `n`
+  coordinates with a unit scalar `d i` per coordinate) acts on every row by
+  `TorsorLib.monoCode π d`;
+* the general linear group `GL (Fin k) F` acts by left multiplication
+  (Mathlib's action), which changes the basis of the row space.
+
+The two actions commute (`smulCommClass_monomial_gl`). The row space of
+`g • M` is the image of the row space of `M` under `monoCode` and the row
+space of `A • M` is that of `M` (`rowSpace_monomial_smul`, `rowSpace_gl_smul`),
+so a monomial element carrying `M₀` into the `GL`-orbit of `M₁` is a
+monomial equivalence of the codes they generate
+(`areMonomialEquivalentLinear_of_mem_orbit`).
+-/
+
+@[expose] public section
+
+open TorsorLib
+
+namespace LESS
+
+/-- The monomial group on coordinates `ι`: a permutation of the coordinates
+and a unit scalar for each. As a group it is the semidirect product
+`(ι → Fˣ) ⋊ Perm ι`; `(π, d)` acts on vectors by `monoCode π d`. -/
+def Monomial (ι F : Type) [Field F] : Type := Equiv.Perm ι × (ι → Fˣ)
+
+variable {ι F : Type} [Field F]
+
+namespace Monomial
+
+/-- Build a monomial element from its permutation and scalars. -/
+def mk (π : Equiv.Perm ι) (d : ι → Fˣ) : Monomial ι F := (π, d)
+
+/-- The permutation part. -/
+def perm (g : Monomial ι F) : Equiv.Perm ι := Prod.fst g
+
+/-- The scalar part. -/
+def scale (g : Monomial ι F) : ι → Fˣ := Prod.snd g
+
+@[ext] theorem ext {g h : Monomial ι F} (hp : g.perm = h.perm) (hs : g.scale = h.scale) :
+    g = h := Prod.ext hp hs
+
+@[simp] theorem perm_mk (π : Equiv.Perm ι) (d : ι → Fˣ) : (mk π d : Monomial ι F).perm = π :=
+  rfl
+
+@[simp] theorem scale_mk (π : Equiv.Perm ι) (d : ι → Fˣ) : (mk π d : Monomial ι F).scale = d :=
+  rfl
+
+/-- Composition, matching `monoCode_comp`. -/
+instance : Mul (Monomial ι F) :=
+  ⟨fun g h => mk (g.perm * h.perm) fun i => g.scale i * h.scale (g.perm.symm i)⟩
+
+instance : One (Monomial ι F) := ⟨mk 1 1⟩
+
+/-- Inverse, matching `monoCode_inv_comp`. -/
+instance : Inv (Monomial ι F) := ⟨fun g => mk g.perm⁻¹ fun i => (g.scale (g.perm i))⁻¹⟩
+
+@[simp] theorem perm_mul (g h : Monomial ι F) : (g * h).perm = g.perm * h.perm := rfl
+
+@[simp] theorem scale_mul (g h : Monomial ι F) (i : ι) :
+    (g * h).scale i = g.scale i * h.scale (g.perm.symm i) := rfl
+
+@[simp] theorem perm_one : (1 : Monomial ι F).perm = 1 := rfl
+
+@[simp] theorem scale_one (i : ι) : (1 : Monomial ι F).scale i = 1 := rfl
+
+@[simp] theorem perm_inv (g : Monomial ι F) : g⁻¹.perm = g.perm⁻¹ := rfl
+
+@[simp] theorem scale_inv (g : Monomial ι F) (i : ι) : g⁻¹.scale i = (g.scale (g.perm i))⁻¹ :=
+  rfl
+
+instance : Group (Monomial ι F) where
+  mul_assoc a b c := by
+    ext i
+    · simp [mul_assoc]
+    · simp [mul_assoc, Equiv.Perm.mul_def]
+  one_mul a := by
+    ext i
+    · simp
+    · simp only [scale_mul, perm_one, scale_one, one_mul]; rfl
+  mul_one a := by ext i <;> simp
+  inv_mul_cancel a := by
+    ext i
+    · simp
+    · simp only [scale_mul, scale_inv, perm_inv, scale_one]
+      have h : (a.perm⁻¹).symm i = a.perm i := rfl
+      rw [h, inv_mul_cancel]
+
+instance [Fintype ι] [DecidableEq ι] [Fintype F] [DecidableEq F] :
+    Fintype (Monomial ι F) :=
+  inferInstanceAs (Fintype (Equiv.Perm ι × (ι → Fˣ)))
+
+end Monomial
+
+/-! ## The two actions on generator matrices -/
+
+variable {κ : Type}
+
+/-- The monomial group acts on every row of a generator matrix. -/
+instance : SMul (Monomial ι F) (Matrix κ ι F) :=
+  ⟨fun g M => Matrix.of fun r => monoCode g.perm g.scale (M r)⟩
+
+/-- Entry `(r, i)` of `g • M` is `d i * M r (π⁻¹ i)`. -/
+@[simp] theorem monomial_smul_apply (g : Monomial ι F) (M : Matrix κ ι F) (r : κ) (i : ι) :
+    (g • M) r i = (g.scale i : F) * M r (g.perm.symm i) := rfl
+
+instance : MulAction (Monomial ι F) (Matrix κ ι F) where
+  one_smul M := by
+    ext r i
+    simp only [monomial_smul_apply, Monomial.perm_one, Monomial.scale_one, Units.val_one, one_mul]
+    rfl
+  mul_smul g h M := by
+    ext r i
+    simp [Equiv.Perm.mul_def, mul_assoc]
+
+/-- The monomial action on columns commutes with the action of `GL κ F` on
+rows. -/
+instance smulCommClass_monomial_gl [Fintype κ] [DecidableEq κ] :
+    SMulCommClass (Monomial ι F) (GL κ F) (Matrix κ ι F) where
+  smul_comm g A M := by
+    ext r i
+    simp only [Matrix.GeneralLinearGroup.smul_def, monomial_smul_apply, Matrix.mul_apply,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+
+/-- The code generated by a matrix: the span of its rows. -/
+def rowSpace (M : Matrix κ ι F) : Submodule F (ι → F) := Submodule.span F (Set.range M)
+
+/-- The row space of `g • M` is the image of the row space of `M` under the
+monomial map of `g`. -/
+theorem rowSpace_monomial_smul (g : Monomial ι F) (M : Matrix κ ι F) :
+    rowSpace (g • M) = (rowSpace M).map (monoCode g.perm g.scale) := by
+  rw [rowSpace, rowSpace, Submodule.map_span]
+  congr 1
+  ext v
+  constructor
+  · rintro ⟨r, rfl⟩
+    exact ⟨M r, ⟨r, rfl⟩, rfl⟩
+  · rintro ⟨_, ⟨r, rfl⟩, rfl⟩
+    exact ⟨r, rfl⟩
+
+/-- The rows of `B * M` are combinations of the rows of `M`. -/
+theorem rowSpace_mul_le [Fintype κ] (B : Matrix κ κ F) (M : Matrix κ ι F) :
+    rowSpace (B * M) ≤ rowSpace M := by
+  rw [rowSpace, Submodule.span_le]
+  rintro _ ⟨r, rfl⟩
+  have hrow : (B * M) r = ∑ j, B r j • M j := by
+    ext i
+    simp [Matrix.mul_apply, Finset.sum_apply]
+  rw [hrow]
+  exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+
+/-- A change of basis does not change the code. -/
+theorem rowSpace_gl_smul [Fintype κ] [DecidableEq κ] (A : GL κ F) (M : Matrix κ ι F) :
+    rowSpace (A • M) = rowSpace M := by
+  refine le_antisymm (rowSpace_mul_le _ M) ?_
+  have hM : M = ((A⁻¹ : GL κ F) : Matrix κ κ F) * (A • M) := by
+    rw [Matrix.GeneralLinearGroup.smul_def, ← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, Matrix.one_mul]
+  conv_lhs => rw [hM]
+  exact rowSpace_mul_le _ _
+
+/-- If `g • M₀` is a change of basis of `M₁`, the codes generated by `M₀` and
+`M₁` are monomially equivalent. -/
+theorem areMonomialEquivalentLinear_of_mem_orbit [Fintype κ] [DecidableEq κ]
+    {M₀ M₁ : Matrix κ ι F} {g : Monomial ι F}
+    (h : g • M₀ ∈ MulAction.orbit (GL κ F) M₁) :
+    AreMonomialEquivalentLinear (rowSpace M₀) (rowSpace M₁) := by
+  obtain ⟨A, hA⟩ := h
+  refine ⟨g.perm, g.scale, ?_⟩
+  rw [← rowSpace_monomial_smul, ← hA, rowSpace_gl_smul]
+
+end LESS

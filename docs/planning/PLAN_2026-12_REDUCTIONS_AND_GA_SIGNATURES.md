@@ -604,7 +604,7 @@ TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
 TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
 TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant (done, one key)
 TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
-TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation
+TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation (in LESS/Monomial.lean, LESS/Instance.lean; action and relation done, RREF to come)
 TorsorSig/Instances/Toy.lean       S_n on Fin n → Bool; executable sign/verify at toy sizes (tests only; insecure by design)
 ```
 
@@ -656,8 +656,16 @@ canonical-form variant (2E): `canonSigma` with its four properties and the
 special-HVZK pair, and `canonSignature` / `canonSignatureFixedWeight` with
 their EUF-CMA bounds in `TorsorSig/Signature.lean`. The predictability bound
 takes `k ≥ |{g | g • x ∈ H • x}|` for every `x`. The `s`-key canonical
-variant (the full LESS shape) goes with the linear-code instance (2F). Next:
-2F.
+variant (the full LESS shape) goes with the linear-code instance (2F).
+
+2F has started in the separate `lean_lib LESS`: `LESS/Monomial.lean` defines
+the monomial group `(ι → Fˣ) ⋊ Perm ι`, its action on generator matrices, the
+commuting `GL k` action and row spaces; `LESS/Instance.lean` instantiates the
+one-key canonical-form signatures (`lessSignature_euf_cma_bound`) and shows
+that a key-recovery witness is a monomial code equivalence. The canonical form
+is a parameter (`CanonicalForm.ofOrbitRep` gives a noncomputable one). Still
+in 2F: the RREF canonical form, the converse relation for full-rank matrices,
+and `s` keys.
 
 ### 7.4 Milestones
 
@@ -668,7 +676,7 @@ variant (the full LESS shape) goes with the linear-code instance (2F). Next:
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant (done, one key; `s` keys with 2F) | 1–2 weeks |
-| 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |
+| 2F | Linear-code instance (monomial action and one-key instance done; RREF canonical form, `s` keys) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
 | 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
 

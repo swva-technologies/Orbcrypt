@@ -140,8 +140,18 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   LESS, the automorphism group of the code). `canonSignature` and
   `canonSignatureFixedWeight` carry the one-key bounds over.
 
-Still to come (plan § 7): the canonical-form variant with `s` keys (the full
-LESS shape), with the linear-code instance (2F).
+- the LESS instance (`lean_lib LESS`, `LESS/Monomial.lean`,
+  `LESS/Instance.lean`): `Monomial ι F` is the group `(ι → Fˣ) ⋊ Perm ι`
+  acting on the rows of `k × n` generator matrices by `monoCode`, commuting
+  with `GL k F` acting on the left. `rowSpace (g • M)` is the `monoCode` image
+  of `rowSpace M` and `rowSpace (A • M) = rowSpace M`, so a key-recovery
+  witness for `canonSigma` on this action is a monomial equivalence of the two
+  codes (`areMonomialEquivalentLinear_of_canonRel`). The scheme takes the
+  canonical form as a parameter; `CanonicalForm.ofOrbitRep` shows one exists.
+
+Still to come (plan § 7): the reduced row echelon form as the canonical form,
+the converse of `areMonomialEquivalentLinear_of_canonRel` for full-rank
+matrices, and the canonical-form variant with `s` keys (the full LESS shape).
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen

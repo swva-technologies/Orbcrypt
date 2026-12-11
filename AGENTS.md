@@ -64,7 +64,7 @@ For state, see:
 ./scripts/setup_lean_env.sh     # elan, Lean toolchain, SHA-256 verified
 source ~/.elan/env
 lake exe cache get              # Mathlib build cache (blocked in some cloud sessions)
-lake build                      # both libraries (TorsorLib, TorsorSig)
+lake build                      # all libraries (TorsorLib, TorsorSig, LESS)
 lake build TorsorLib            # reductions only, without VCVio
 lake build TorsorLib.Hardness.PetrankRoth   # one module
 lake env lean scripts/AxiomAudit.lean
@@ -85,7 +85,7 @@ from source; CI on GitHub Actions is the source of truth for merges.
 
 Before committing any `.lean` file, build that module:
 `lake build <Module.Path>`. `lake build` alone only covers modules reachable
-from `TorsorLib.lean` and `TorsorSig.lean`. `TorsorSig` imports VCVio;
+from `TorsorLib.lean`, `TorsorSig.lean` and `LESS.lean`. `TorsorSig` imports VCVio;
 `TorsorLib` must never import VCVio or `TorsorSig`.
 
 ## Source layout
@@ -123,6 +123,10 @@ TorsorSig/
   Sigma/Canonical.lean              Protocol modulo a commuting action H: canonical-form commitments
   Signature.lean                    One-key, multi-key and canonical-form signatures, EUF-CMA bounds
   MultiTarget.lean                  Random self-reduction: two-key problem ≤ multi-target problem
+LESS.lean                            Root import file of the LESS instance (separate lean_lib, later extracted)
+LESS/
+  Monomial.lean                     Monomial group, its action on generator matrices, GL_k action, row spaces
+  Instance.lean                     One-key LESS signatures; key recovery is monomial code equivalence
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
@@ -394,13 +398,13 @@ speed.
 
 CI (`.github/workflows/lean4-build.yml`) runs:
 
-1. `lake build TorsorLib TorsorSig`.
+1. `lake build TorsorLib TorsorSig LESS`.
 2. Comment-aware no-`sorry` grep.
 3. No `axiom` declarations.
 4. `lake-manifest.json` drift check.
 5. Hypothesis-consumption gate (`scripts/audit_hypothesis_consumption.py`).
-6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `TorsorLib.*`
-   and `TorsorSig.*` constant depends only on `propext`, `Classical.choice`,
+6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `TorsorLib.*`,
+   `TorsorSig.*` and `LESS.*` constant depends only on `propext`, `Classical.choice`,
    `Quot.sound`.
 7. Headline statement freeze (`lake env lean scripts/HeadlineStatements.lean`).
 8. Naming rule on declarations added by the pull request.
