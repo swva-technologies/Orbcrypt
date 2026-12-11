@@ -65,25 +65,40 @@ uses only that the map moves supports along a permutation, so it also covers
 monomial maps: `AreMonomialEquivalentLinear` (the LESS problem) is reduced
 from GI by the same encoder. See `docs/REDUCTIONS.md` § 3.
 
-## 3. Group-action signatures (design)
+## 3. Group-action signatures
 
-For `[Group G] [Fintype G] [MulAction G X] [DecidableEq X]`:
+The signature library is the Lean library `TorsorSig`, separate from
+`TorsorLib` so that the reductions build without VCVio.
 
-- relation `rel (x₀, x₁) g := decide (g • x₀ = x₁)`;
-- commit `h • x₀` for uniform `h`; challenge `c ∈ {0,1}`; respond `h` or
-  `h * g⁻¹`; verify `r • x_c = commit`;
-- special soundness: two accepting transcripts give `r₁⁻¹ * r₀`;
-- perfect HVZK: sample `c`, `r` uniform, output `(r • x_c, c, r)`;
-- commitment predictability `β = |Stab(x₀)| / |G|`;
-- canonical-form variant: a second action `H` with `[SMulCommClass G H X]`
-  and `cf : CanonicalForm H X`; compare `cf.canon (r • x_c)` with the
-  commitment.
+For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
+(`TorsorSig/Sigma/Basic.lean`, `TorsorSig/Signature.lean`):
 
-VCVio's `FiatShamir.euf_cma_bound` turns special soundness, HVZK and `β`
-into an EUF-CMA bound against a hard relation. Security of any concrete
-instance is **Proved under assumption**: the assumption that the
-group-action relation is hard on average for the chosen key distribution.
-The worst-case reductions of § 2 are not evidence for that assumption.
+- relation `gaRel (x₀, x₁) g := decide (g • x₀ = x₁)`;
+- `gaSigma`: commit `h • x₀` for uniform `h`; challenge `c : Bool`; respond
+  `h` or `h * g⁻¹`; verify `r • x_c = commit`;
+- special soundness: two accepting transcripts with different challenges
+  give `r₂⁻¹ * r₁` (or `r₁⁻¹ * r₂`);
+- perfect HVZK: `gaSimTranscript` samples `c`, `r` uniform and outputs
+  `(r • x_c, c, r)`;
+- commitment predictability `β = k / |G|`, where `k` bounds the size of every
+  stabiliser (`k = 1` for a free action). VCVio's predictability property
+  quantifies over every statement, not only valid ones, so the bound is
+  stated for all points rather than for `x₀` alone;
+- key generation `gaGenerable base`: `x₀ ← base`, `g ← G`, public key
+  `(x₀, g • x₀)`;
+- `gaSignature_euf_cma_bound`: VCVio's `FiatShamir.euf_cma_bound` with
+  `ζ_zk = 0` and `β = k / |G|`.
+
+Still to come (plan § 7): parallel repetition and fixed-weight challenges,
+which make the bound meaningful (one bit gives soundness error `1/2`), the
+multi-key variant, and the canonical-form variant, where a second action `H`
+with `[SMulCommClass G H X]` and `cf : CanonicalForm H X` is quotiented out
+by comparing `cf.canon (r • x_c)` with the commitment.
+
+Security of any concrete instance is **Proved under assumption**: the
+assumption that the group-action relation is hard on average for the chosen
+key distribution. The worst-case reductions of § 2 are not evidence for that
+assumption.
 
 ## 4. Conventions
 

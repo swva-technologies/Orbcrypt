@@ -54,4 +54,22 @@ same diff.
 | `tensorAction`, `AreTensorIsomorphic`, `areTensorIsomorphic_{refl,symm}` | `Hardness/TensorAction.lean` | Proved |
 | `CanonicalForm`, `CanonicalForm.ofLexMin` | `GroupAction/Canonical.lean`, `GroupAction/CanonicalLexMin.lean` | Proved |
 
+## Signatures (`TorsorSig`, on VCVio)
+
+Paths are relative to `TorsorSig/`. The EUF-CMA theorem is an unconditional
+bound: forgery probability is bounded by the success probability of an
+explicit key-recovery algorithm. Citing it as *security* of a scheme needs
+the assumption that key recovery is hard for the key distribution, and the
+one-bit challenge space makes the bound useless until parallel repetition is
+added.
+
+| Declaration | Module | Status |
+|-------------|--------|--------|
+| `TorsorSig.gaSigma_perfectlyComplete` | `Sigma/Basic.lean` | Proved |
+| `TorsorSig.gaSigma_speciallySound` | `Sigma/Basic.lean` | Proved |
+| `TorsorSig.gaSigma_perfectHVZK` (simulator `gaSimTranscript`) | `Sigma/Basic.lean` | Proved |
+| `TorsorSig.gaSigma_simCommitPredictability` (`β = k / \|G\|` when every stabiliser has at most `k` elements) | `Sigma/Basic.lean` | Proved |
+| `TorsorSig.gaSignature_perfectlyComplete` | `Signature.lean` | Proved |
+| `TorsorSig.gaSignature_euf_cma_bound` | `Signature.lean` | Proved (a bound; see above) |
+
 No declaration listed here is Statement only.

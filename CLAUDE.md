@@ -40,8 +40,9 @@ simple graphs. GI ≤ TI is proved in both directions over `ℚ`
 (`GrochowQiao.grochowQiao_reducesToTI`). GI ≤ permutation equivalence of
 linear codes, and to their monomial equivalence (the LESS problem), is proved
 over every field (`GraphCode.graphCode_reducesToLinearCE`,
-`GraphCode.graphCode_reducesToMonomialCE`). The signature library is
-not started. Read the plan before starting work:
+`GraphCode.graphCode_reducesToMonomialCE`). The signature library
+`TorsorSig` (on VCVio) has the one-round group-action Σ-protocol with its four
+properties and the Fiat–Shamir EUF-CMA bound; parallel repetition is next. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
 For state, see:
@@ -56,7 +57,8 @@ For state, see:
 ./scripts/setup_lean_env.sh     # elan, Lean toolchain, SHA-256 verified
 source ~/.elan/env
 lake exe cache get              # Mathlib build cache (blocked in some cloud sessions)
-lake build                      # whole library
+lake build                      # both libraries (TorsorLib, TorsorSig)
+lake build TorsorLib            # reductions only, without VCVio
 lake build TorsorLib.Hardness.PetrankRoth   # one module
 lake env lean scripts/AxiomAudit.lean
 lake env lean scripts/HeadlineStatements.lean
@@ -74,7 +76,8 @@ from source; CI on GitHub Actions is the source of truth for merges.
 
 Before committing any `.lean` file, build that module:
 `lake build <Module.Path>`. `lake build` alone only covers modules reachable
-from `TorsorLib.lean`.
+from `TorsorLib.lean` and `TorsorSig.lean`. `TorsorSig` imports VCVio;
+`TorsorLib` must never import VCVio or `TorsorSig`.
 
 ## Source layout
 
@@ -101,9 +104,13 @@ TorsorLib/
     GrochowQiao.lean                Grochow–Qiao top level: both directions, grochowQiao_reducesToTI, SimpleGraph form
     GrochowQiao/                    Path algebra, structure tensor, permutation matrices,
                                     encoder algebra ℚ[Q]/J² × ℚ^p and its reverse direction
+TorsorSig.lean                       Root import file of the signature library (requires VCVio)
+TorsorSig/
+  Sigma/Basic.lean                  Group-action Σ-protocol: completeness, special soundness, HVZK, β
+  Signature.lean                    Fiat–Shamir signature, EUF-CMA bound via VCVio
 scripts/
   setup_lean_env.sh                 Lean environment setup
-  AxiomAudit.lean                   Axiom audit over every TorsorLib.* constant
+  AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
   HeadlineStatements.lean           Headline statement freeze
   audit_hypothesis_consumption.py   Hypothesis-consumption gate
 docs/
@@ -372,13 +379,14 @@ speed.
 
 CI (`.github/workflows/lean4-build.yml`) runs:
 
-1. `lake build TorsorLib`.
+1. `lake build TorsorLib TorsorSig`.
 2. Comment-aware no-`sorry` grep.
 3. No `axiom` declarations.
 4. `lake-manifest.json` drift check.
 5. Hypothesis-consumption gate (`scripts/audit_hypothesis_consumption.py`).
 6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `TorsorLib.*`
-   constant depends only on `propext`, `Classical.choice`, `Quot.sound`.
+   and `TorsorSig.*` constant depends only on `propext`, `Classical.choice`,
+   `Quot.sound`.
 7. Headline statement freeze (`lake env lean scripts/HeadlineStatements.lean`).
 8. Naming rule on declarations added by the pull request.
 

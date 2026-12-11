@@ -23,6 +23,11 @@ package "torsor" where
 -- The `from git <url>` form avoids a Reservoir lookup during `lake update`.
 require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
+-- VCVio (oracle computations, Σ-protocols, Fiat–Shamir) for the signature
+-- library. Pinned to a commit and bumped deliberately; its Lean and Mathlib
+-- pins must equal ours. Only `TorsorSig` imports it.
+require VCVio from git "https://github.com/Verified-zkEVM/VCV-io" @ "38a4f70a0d2f0f92a83ef0856d75130474ca5f18"
+
 -- The explicit `andSubmodules` glob bounds the default target to the root
 -- module `TorsorLib` and every `TorsorLib.*` submodule, so stray files outside
 -- `TorsorLib/` are never built.
@@ -31,4 +36,13 @@ lean_lib TorsorLib where
   srcDir := "."
   globs := #[
     .andSubmodules `TorsorLib
+  ]
+
+-- Group-action identification and signature schemes on VCVio. Kept apart from
+-- `TorsorLib` so the reductions build without VCVio.
+@[default_target]
+lean_lib TorsorSig where
+  srcDir := "."
+  globs := #[
+    .andSubmodules `TorsorSig
   ]

@@ -18,7 +18,7 @@ of the post-Path-B Discharge.lean — and each recurrence has been caught
 only by a deep-audit pass *after* landing. This gate catches the
 regression pre-merge.
 
-Strategy: regex-parse Lean theorem/lemma declarations under `TorsorLib/`,
+Strategy: regex-parse Lean theorem/lemma declarations under `TorsorLib/` and `TorsorSig/`,
 extract their parameter lists, and check whether each non-underscored
 hypothesis name appears as a token in the proof body. Tactics that
 consume hypotheses by type (`omega`, `simp`, `simp_all`, `assumption`,
@@ -47,7 +47,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIR = ROOT / "TorsorLib"
+SOURCE_DIRS = [ROOT / "TorsorLib", ROOT / "TorsorSig"]
 
 # Tactics that consume hypotheses by type (not by name). When any of these
 # appears in the proof body, we cannot reliably detect unused hypotheses
@@ -437,13 +437,14 @@ def audit_file(path: Path) -> list[tuple[int, str, str]]:
 
 
 def main() -> int:
-    if not SOURCE_DIR.is_dir():
-        print(
-            f"error: TorsorLib source directory not found at {SOURCE_DIR}",
-            file=sys.stderr,
-        )
-        return 2
-    files = sorted(SOURCE_DIR.rglob("*.lean"))
+    for source_dir in SOURCE_DIRS:
+        if not source_dir.is_dir():
+            print(
+                f"error: source directory not found at {source_dir}",
+                file=sys.stderr,
+            )
+            return 2
+    files = sorted(f for d in SOURCE_DIRS for f in d.rglob("*.lean"))
     total = 0
     for f in files:
         for line, thm, hyp in audit_file(f):

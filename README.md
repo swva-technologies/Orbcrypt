@@ -60,7 +60,8 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 | GI ≤ TI, reverse direction | `GrochowQiao.grochowQiaoEncode_reverse` | Proved |
 | GI ≤ TI over `ℚ` (digraphs with self-loops), both directions | `GrochowQiao.grochowQiao_reducesToTI` | Proved |
 | GI ≤ TI over `ℚ` for Mathlib simple graphs | `GrochowQiao.grochowQiaoEncode_simpleGraph_iff` | Proved |
-| Group-action signatures | — | Not started (Phase 2) |
+| Group-action Σ-protocol (one-bit challenge): completeness, special soundness, perfect HVZK, commitment predictability `k / \|G\|` | `TorsorSig.gaSigma_perfectlyComplete`, `gaSigma_speciallySound`, `gaSigma_perfectHVZK`, `gaSigma_simCommitPredictability` | Proved |
+| Group-action Fiat–Shamir signature: VCVio's EUF-CMA bound in the random-oracle model | `TorsorSig.gaSignature_euf_cma_bound` | Proved; it bounds forgery by key recovery, so security is under the assumption that key recovery is hard for the key distribution. With one-bit challenges the bound is not yet useful; parallel repetition is next |
 
 "Proved" means no hypotheses beyond the theorem's arguments. "Statement
 only" means a `Prop` with no inhabitant yet; it is never cited as a result.
