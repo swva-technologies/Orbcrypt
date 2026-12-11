@@ -11,9 +11,10 @@ import Orbcrypt
 /-!
 # Headline statement freeze
 
-Each `example` below restates a headline theorem verbatim and proves it by
-the theorem itself. If a pull request changes what a headline theorem
-claims, this file stops compiling, and the edit to this file is the place
+Each `example` below restates a headline theorem and proves it by the
+theorem itself. Propositions are written out in full, never through a named
+`Prop` alias, so that weakening the alias also breaks this file. If a pull
+request changes what a headline theorem claims, this file stops compiling, and the edit to this file is the place
 where reviewers see the change of claim. Run with
 `lake env lean scripts/HeadlineStatements.lean` (CI does).
 
@@ -34,8 +35,13 @@ example (m : ℕ) (adj : Fin m → Fin m → Bool) :
     (PetrankRoth.prEncode m adj).card = PetrankRoth.codeSizePR m :=
   PetrankRoth.prEncode_card m adj
 
--- Grochow–Qiao encoder: forward direction at the GL³ level.
-example : GrochowQiao.GrochowQiaoForwardObligation :=
+-- Grochow–Qiao encoder: forward direction at the GL³ level. The
+-- proposition is spelled out, so a change to `GrochowQiaoForwardObligation`
+-- breaks this file.
+example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
+    (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) →
+    AreTensorIsomorphic
+      (GrochowQiao.grochowQiaoEncode m adj₁) (GrochowQiao.grochowQiaoEncode m adj₂) :=
   GrochowQiao.grochowQiao_forwardObligation
 
 -- Grochow–Qiao encoder: non-zero on non-empty graphs.
@@ -45,7 +51,11 @@ example (m : ℕ) (h_m : 1 ≤ m) (adj : Fin m → Fin m → Bool) :
 
 -- Grochow–Qiao: an algebra isomorphism of path-only subalgebras yields a
 -- digraph isomorphism.
-example : ∀ m : ℕ, GrochowQiao.Discharge.PathOnlySubalgebraGraphIsoObligation m :=
+-- (Spelled out for the same reason.)
+example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
+    Nonempty (↥(GrochowQiao.pathOnlyAlgebraSubalgebra m adj₁) ≃ₐ[ℚ]
+              ↥(GrochowQiao.pathOnlyAlgebraSubalgebra m adj₂)) →
+    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
   GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge
 
 -- Codeword-set equivalence: the set of witnesses is a PAut coset.
