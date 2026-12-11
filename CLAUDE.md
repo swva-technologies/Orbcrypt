@@ -22,6 +22,11 @@ Orbcrypt is a Lean 4 / Mathlib development with two goals:
 2. **Verified group-action signatures**: LESS-style identification and
    Fiat–Shamir signatures on group actions, built on VCVio.
 
+This repository is the core library. LESS/MEDS specification checking is
+developed here in a separate `lean_lib` and later extracted; isogeny protocols
+go in a downstream repository (plan § 0.1). Core modules never import those
+libraries.
+
 Orbcrypt began as a symmetric cipher (HGOE). **The cipher is broken** and its
 code was removed in December 2026; see `docs/CIPHER_RETROSPECTIVE.md`. Do not
 reintroduce cipher code or describe the project as an encryption scheme.
