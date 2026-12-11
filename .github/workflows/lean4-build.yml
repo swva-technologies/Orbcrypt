@@ -46,8 +46,10 @@ jobs:
           path: |
             ~/.elan/toolchains
             .lake
+          # Exact key only: restoring a `.lake` from another Mathlib pin
+          # leaves package checkouts that `lake` cannot move to the new
+          # revision ("untracked working tree files would be overwritten").
           key: mathlib-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}
-          restore-keys: mathlib-
 
       - name: Fetch Mathlib cache
         run: lake exe cache get || true
