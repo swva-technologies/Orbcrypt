@@ -40,8 +40,12 @@ which is exactly what Stage 4 (T-API-7 AlgEquiv lift) and Stage 5
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 3 T-API-4.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.RankInvariance
-import Orbcrypt.Hardness.GrochowQiao.VertexPermDescent
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.RankInvariance
+public import Orbcrypt.Hardness.GrochowQiao.VertexPermDescent
+
+@[expose] public section
 
 /-!
 # Block decomposition under GL³

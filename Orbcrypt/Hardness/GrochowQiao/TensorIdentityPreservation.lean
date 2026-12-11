@@ -36,9 +36,13 @@ See `docs/planning/R_TI_RESEARCH_SCOPE_DISCHARGE_PLAN.md`
 plan's original work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.TensorAction
-import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Orbcrypt.Hardness.TensorAction
+public import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 /-!
 # Associativity polynomial identity for 3-tensors (Sub-task A.2)

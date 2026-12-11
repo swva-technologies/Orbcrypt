@@ -31,10 +31,14 @@ Composition chain:
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 5 T-API-10.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
-import Orbcrypt.Hardness.GrochowQiao.BlockDecomp
-import Orbcrypt.Hardness.GrochowQiao.WMSigmaExtraction
-import Orbcrypt.Hardness.GrochowQiao.Reverse
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
+public import Orbcrypt.Hardness.GrochowQiao.BlockDecomp
+public import Orbcrypt.Hardness.GrochowQiao.WMSigmaExtraction
+public import Orbcrypt.Hardness.GrochowQiao.Reverse
+
+@[expose] public section
 
 /-!
 # Final rigidity composition

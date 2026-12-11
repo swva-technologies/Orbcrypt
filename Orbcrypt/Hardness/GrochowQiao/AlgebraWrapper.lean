@@ -23,16 +23,20 @@ dimensional associative ℚ-algebra with vertex idempotents and
 arrow basis elements.
 -/
 
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Algebra.Algebra.Pi
-import Mathlib.Algebra.Ring.Idempotent
-import Mathlib.RingTheory.Idempotents
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+module
+
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.Algebra.Pi
+public import Mathlib.Algebra.Ring.Idempotent
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+
+@[expose] public section
 
 /-!
 # Path-algebra Mathlib `Algebra ℚ` instance (Layer T4.8)

@@ -18,11 +18,15 @@ See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` for
 the workstream plan and design discussion.
 -/
 
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Logic.Equiv.Basic
+
+@[expose] public section
 
 /-!
 # Petrank–Roth bit-layout primitives (Layer 0)

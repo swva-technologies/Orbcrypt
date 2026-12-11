@@ -24,7 +24,11 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 paddingRankInvariant".
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+
+@[expose] public section
 
 /-!
 # Padding rigidity (Sub-task A.3.1 + A.3.2)

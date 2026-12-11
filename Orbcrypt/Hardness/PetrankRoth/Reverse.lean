@@ -6,9 +6,13 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Logic.Equiv.Fintype
-import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Logic.Equiv.Fintype
+public import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
+
+@[expose] public section
 
 /-!
 # Petrank–Roth reverse direction for simple graphs

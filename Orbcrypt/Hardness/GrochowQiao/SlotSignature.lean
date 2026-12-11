@@ -27,7 +27,11 @@ T-API-4) consumes for slot classification.
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 2 T-API-3.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+
+@[expose] public section
 
 /-!
 # Slot signature classification

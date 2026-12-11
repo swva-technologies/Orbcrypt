@@ -13,10 +13,14 @@ radical-2 truncated path algebra `F[Q_G] / J²`.
 Layer 6b of the 2026-04-26 implementation plan.
 -/
 
-import Mathlib.LinearAlgebra.Span.Defs
-import Mathlib.Algebra.Algebra.Equiv
-import Mathlib.Tactic.NoncommRing
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+module
+
+public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.Algebra.Algebra.Equiv
+public import Mathlib.Tactic.NoncommRing
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+
+@[expose] public section
 
 namespace Orbcrypt
 namespace GrochowQiao

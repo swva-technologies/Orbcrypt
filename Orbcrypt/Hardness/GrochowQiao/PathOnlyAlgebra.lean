@@ -29,13 +29,17 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 + "A.6.2 — Lift AlgEquiv".
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
-import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
-import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
-import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
-import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+public import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
+public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
+public import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
+public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+
+@[expose] public section
 
 /-!
 # Path-only Subalgebra (Sub-tasks A.5.5 + A.6.1 + A.6.2)
@@ -245,7 +249,7 @@ noncomputable def pathOnlyAlgebraSubalgebra
 /-- **Helper:** convert a present-arrow `a : QuiverArrow m` to its
 `Fin (pathSlotIndices m adj).card`-index via `slotOfArrow` +
 `equivFin` enumeration. -/
-private noncomputable def arrowToPathSlotIdx
+noncomputable def arrowToPathSlotIdx
     (m : ℕ) (adj : Fin m → Fin m → Bool)
     {a : QuiverArrow m} (ha : a ∈ presentArrows m adj) :
     Fin (pathSlotIndices m adj).card :=

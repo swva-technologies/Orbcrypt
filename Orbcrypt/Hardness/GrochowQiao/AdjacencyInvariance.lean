@@ -32,9 +32,13 @@ Specifically:
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 5 T-API-9.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
-import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+public import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+
+@[expose] public section
 
 /-!
 # Adjacency invariance

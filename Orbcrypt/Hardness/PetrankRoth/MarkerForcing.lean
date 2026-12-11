@@ -14,7 +14,11 @@ surjectivity bridge. Used by the simple-graph reverse direction in
 `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`.
 -/
 
-import Orbcrypt.Hardness.PetrankRoth
+module
+
+public import Orbcrypt.Hardness.PetrankRoth
+
+@[expose] public section
 
 /-!
 # Column-weight invariant for the Petrank–Roth encoder (Layer 3)

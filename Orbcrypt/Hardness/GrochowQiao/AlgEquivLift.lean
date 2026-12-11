@@ -29,7 +29,11 @@ equivariance from `PathAlgebra.lean`).
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 4 T-API-7.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+
+@[expose] public section
 
 /-!
 # σ-induced AlgEquiv on the path algebra
