@@ -9,6 +9,7 @@
 module
 public import LESS.Monomial
 public import LESS.RREF
+public import LESS.Gauss
 public import LESS.Instance
 
 /-!

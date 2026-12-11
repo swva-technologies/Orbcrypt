@@ -530,6 +530,10 @@ example (F : Type) [Field F] (k n : ℕ) (M : LESS.FullRank F k n) :
       (LESS.FullRank F k n)).canon M).1 :=
   LESS.isRREF_rref M
 
+example (F : Type) [Field F] [DecidableEq F] (k n : ℕ) (M : LESS.FullRank F k n) :
+    M.gaussJordan = LESS.rref M :=
+  LESS.FullRank.gaussJordan_eq_rref M
+
 example (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
     (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
     {M₀ M₁ : LESS.FullRank F k n} {g : LESS.Monomial (Fin n) F}
