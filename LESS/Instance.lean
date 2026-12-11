@@ -23,8 +23,8 @@ one public key or several:
 * `G := Monomial (Fin n) F` acts on the columns (`LESS.Monomial`);
 * `H := GL (Fin k) F` changes the basis, and commitments are canonical forms
   under it: `cf : CanonicalForm (GL (Fin k) F) (FullRank F k n)`.
-  The scheme takes `cf` as a parameter. `CanonicalForm.ofOrbitRep` shows one
-  exists; LESS uses the reduced row echelon form.
+  The scheme takes `cf` as a parameter; LESS uses the reduced row echelon
+  form, `LESS.rrefCanonicalForm` (`LESS.RREF`).
 
 ## Main results
 

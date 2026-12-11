@@ -147,7 +147,7 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   of `rowSpace M` and `rowSpace (A • M) = rowSpace M`, so a key-recovery
   witness for `canonSigma` on this action is a monomial equivalence of the two
   codes (`areMonomialEquivalentLinear_of_canonRel`). The scheme takes the
-  canonical form as a parameter; `CanonicalForm.ofOrbitRep` shows one exists.
+  canonical form as a parameter; `LESS/RREF.lean` supplies the RREF.
   The space is `FullRank F k n` (row space of dimension `k`), which both
   actions preserve: over all matrices the predictability hypothesis would be
   vacuous, since the zero matrix is fixed by every monomial element. On full
@@ -171,7 +171,16 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   exactly "two of the public codes are monomially equivalent", and
   `lessSignatureMultiKey_euf_cma_bound` is the multi-key LESS bound.
 
-Still to come (plan § 7): the reduced row echelon form as the canonical form.
+- the reduced row echelon form (`LESS/RREF.lean`): `IsRREFWith R p` (strictly
+  increasing pivots `p`, unit pivot columns, zeros before each pivot). The
+  pivots are the leading columns of the code (`leadSet_rowSpace`), so two RREF
+  matrices with the same row space are equal (`eq_of_rowSpace_eq`); every
+  `k`-dimensional code has one, built from the restriction of the code to its
+  leading columns, which is an isomorphism (`exists_isRREFWith_rowSpace_eq`).
+  `rrefCanonicalForm` is the resulting canonical form. It is defined by
+  choice; `rref_eq_of_isRREF` says any algorithm whose output is in RREF with
+  the right row space computes it, which is how a verified Gaussian
+  elimination will plug in.
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen

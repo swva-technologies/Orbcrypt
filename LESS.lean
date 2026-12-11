@@ -8,6 +8,7 @@
 
 module
 public import LESS.Monomial
+public import LESS.RREF
 public import LESS.Instance
 
 /-!

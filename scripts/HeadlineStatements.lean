@@ -513,9 +513,22 @@ end Canonical
 
 section LESSInstance
 
-example (F : Type) [Field F] (k n : ℕ) :
-    Nonempty (TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n)) :=
-  ⟨TorsorLib.CanonicalForm.ofOrbitRep⟩
+example (F : Type) [Field F] {k n : ℕ} {R R' : Matrix (Fin k) (Fin n) F}
+    (hR : LESS.IsRREF R) (hR' : LESS.IsRREF R') (h : LESS.rowSpace R = LESS.rowSpace R') :
+    R = R' := by
+  obtain ⟨p, hp⟩ := hR
+  obtain ⟨p', hp'⟩ := hR'
+  exact hp.eq_of_rowSpace_eq hp' h
+
+example (F : Type) [Field F] (k n : ℕ) (V : Submodule F (Fin n → F))
+    (hV : Module.finrank F V = k) :
+    ∃ R : Matrix (Fin k) (Fin n) F, ∃ p, LESS.IsRREFWith R p ∧ LESS.rowSpace R = V :=
+  LESS.exists_isRREFWith_rowSpace_eq V hV
+
+example (F : Type) [Field F] (k n : ℕ) (M : LESS.FullRank F k n) :
+    LESS.IsRREF ((LESS.rrefCanonicalForm : TorsorLib.CanonicalForm (GL (Fin k) F)
+      (LESS.FullRank F k n)).canon M).1 :=
+  LESS.isRREF_rref M
 
 example (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
     (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))

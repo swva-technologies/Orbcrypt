@@ -117,32 +117,4 @@ theorem canon_idem (can : CanonicalForm G X) (x : X) :
 
 end CanonicalIdempotence
 
--- ============================================================================
--- A canonical form for every action
--- ============================================================================
-
-section OrbitRep
-
-variable [Group G] [MulAction G X]
-
-/-- A canonical form for any action: send `x` to the chosen representative
-(`Quotient.out`) of its orbit. It is noncomputable; it shows that a canonical
-form always exists, and concrete ones (lex-min, reduced row echelon form) can
-replace it. -/
-noncomputable def CanonicalForm.ofOrbitRep : CanonicalForm G X where
-  canon x := (Quotient.mk (MulAction.orbitRel G X) x).out
-  mem_orbit x := Quotient.mk_out (s := MulAction.orbitRel G X) x
-  orbit_iff x y := by
-    constructor
-    · intro h
-      have hx := MulAction.orbit_eq_iff.mpr (Quotient.mk_out (s := MulAction.orbitRel G X) x)
-      have hy := MulAction.orbit_eq_iff.mpr (Quotient.mk_out (s := MulAction.orbitRel G X) y)
-      rw [← hx, ← hy, h]
-    · intro h
-      have hq : (Quotient.mk (MulAction.orbitRel G X) x) = Quotient.mk _ y :=
-        Quotient.sound (MulAction.orbit_eq_iff.mp h)
-      rw [hq]
-
-end OrbitRep
-
 end TorsorLib

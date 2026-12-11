@@ -129,6 +129,7 @@ TorsorSig/
 LESS.lean                            Root import file of the LESS instance (separate lean_lib, later extracted)
 LESS/
   Monomial.lean                     Monomial group, its action on generator matrices, GL_k action, row spaces, full rank
+  RREF.lean                         Reduced row echelon form: uniqueness, existence, canonical form for GL_k
   Instance.lean                     LESS signatures, one key and several; key recovery is monomial code equivalence
 scripts/
   setup_lean_env.sh                 Lean environment setup

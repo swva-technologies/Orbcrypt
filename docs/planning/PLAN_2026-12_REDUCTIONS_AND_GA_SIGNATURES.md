@@ -663,7 +663,7 @@ the monomial group `(ι → Fˣ) ⋊ Perm ι`, its action on generator matrices,
 commuting `GL k` action and row spaces; `LESS/Instance.lean` instantiates the
 one-key canonical-form signatures (`lessSignature_euf_cma_bound`) and shows
 that a key-recovery witness is a monomial code equivalence. The canonical form
-is a parameter (`CanonicalForm.ofOrbitRep` gives a noncomputable one). The
+is a parameter. The
 instance is on full-rank generator matrices (`FullRank`); over all matrices the
 predictability hypothesis is vacuous. For full rank, key recovery is exactly
 monomial code equivalence (`exists_canonRel_iff_areMonomialEquivalentLinear`).
@@ -672,8 +672,11 @@ The `s`-key canonical variant is `TorsorSig/Sigma/CanonicalMultiKey.lean`
 `mkCanonSignatureSparse_euf_cma_bound` (the LESS shape) in
 `TorsorSig/Signature.lean` and `lessSignatureMultiKey_euf_cma_bound` plus
 `exists_mkCanonCollision_iff` (multi-target relation ⇔ two public codes are
-monomially equivalent) in `LESS/Instance.lean`. Still in 2F: the RREF
-canonical form.
+monomially equivalent) in `LESS/Instance.lean`. `LESS/RREF.lean` proves the
+RREF is a canonical form for `GL k` on full-rank matrices (uniqueness and
+existence; `rrefCanonicalForm`, defined by choice). This completes 2F. A
+computable Gaussian elimination, proved to output an RREF, is left for the
+specification work (it plugs in through `rref_eq_of_isRREF`).
 
 ### 7.4 Milestones
 
@@ -684,7 +687,7 @@ canonical form.
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant (done, one key and `s` keys) | 1–2 weeks |
-| 2F | Linear-code instance (monomial action, one-key and `s`-key instances and the code-equivalence iffs done; RREF canonical form) | 2–4 weeks |
+| 2F | Linear-code instance (done: monomial action, one-key and `s`-key instances, the code-equivalence iffs, RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
 | 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
 
