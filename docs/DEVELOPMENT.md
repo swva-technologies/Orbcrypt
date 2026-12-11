@@ -111,7 +111,7 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   whole family (`mkHonest`). VCVio's `FiatShamir.euf_cma_bound` takes one
   relation for both, so the bound uses `euf_cma_bound_of_hvzkOn`, which assumes
   HVZK only on generated keys; that theorem is in a patch proposed upstream to
-  VCVio, and the multi-key results build against it. `sigmaRelabel` regards a
+  VCVio, and Torsor pins VCVio to a fork with the patch until it merges. `sigmaRelabel` regards a
   protocol as one for another relation, so the parallel-repetition and
   special-HVZK results apply on `mkHonest`;
 - `mkSignature` (`t` rounds, challenge term `s⁻ᵗ`) and `mkSignatureSparse`

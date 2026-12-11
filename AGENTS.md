@@ -46,7 +46,8 @@ properties, generic parallel repetition, special HVZK for restricted
 challenge sets, and EUF-CMA bounds for the `t`-round and fixed-weight
 Fiat–Shamir signatures, with one key or `s` keys (the LESS shape). The
 multi-key bounds need a VCVio patch (HVZK on generated keys only) that is
-proposed upstream. Read the plan before starting work:
+proposed upstream; until it merges, VCVio is pinned to the
+`swva-technologies/VCVio` fork, which carries it. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
 For state, see:
@@ -69,7 +70,9 @@ lake env lean scripts/HeadlineStatements.lean
 ```
 
 **Toolchain.** Lean `v4.36.0`, Mathlib `fc4f59e` (tag `v4.36.0`), the pin
-VCVio uses (see `lean-toolchain`, `lakefile.lean`).
+VCVio uses (see `lean-toolchain`, `lakefile.lean`). VCVio itself is pinned to
+the `swva-technologies/VCVio` fork (upstream main plus the generated-key HVZK
+patch) until that patch merges upstream.
 
 **Cloud agent sessions.** The Mathlib cache host and
 `reservoir.lean-lang.org` may be blocked by the session's network policy.
