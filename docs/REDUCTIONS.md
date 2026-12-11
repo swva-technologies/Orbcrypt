@@ -13,6 +13,7 @@ Statement only).
 | Graph isomorphism (GI) | `G₁ G₂ : SimpleGraph (Fin m)` | `Nonempty (G₁ ≃g G₂)` | Mathlib `≃g`; `digraphIso_adjBool_iff` links it to `DigraphIso` |
 | Codeword-set permutation equivalence | `C₁ C₂ : Finset (Fin n → F)` | `∃ σ, ∀ c ∈ C₁, σ • c ∈ C₂` | `ArePermEquivalent` |
 | Permutation code equivalence (PCE) | linear codes `C₁ C₂ ≤ F^n` | `∃ σ, σ • C₁ = C₂` | `ArePermEquivalentLinear` |
+| Monomial (linear) code equivalence (LCE, the LESS problem) | linear codes `C₁ C₂ ≤ F^n` | `∃ σ D, D σ • C₁ = C₂`, `D` diagonal invertible | `AreMonomialEquivalentLinear` |
 | Tensor isomorphism (TI) | `T₁ T₂ : Tensor3 n F` | `∃ (A,B,C) ∈ GL(n,F)³, (A,B,C) • T₁ = T₂` | `AreTensorIsomorphic` |
 
 Codeword-set equivalence is weaker than PCE: two sets of words can be
@@ -79,6 +80,7 @@ vertex rows added.
 | `arePermEquivalentLinear_of_iso`: graph isomorphism ⇒ permutation-equivalent codes | Proved |
 | `nonempty_iso_of_arePermEquivalentLinear`: the converse | Proved |
 | `code_iff`, `graphCode_reducesToLinearCE`: GI ≤ PCE over every field | Proved |
+| `nonempty_iso_of_areMonomialEquivalentLinear`, `code_iff_monomial`, `graphCode_reducesToMonomialCE`: GI ≤ LCE (monomial equivalence) over every field | Proved |
 
 **Proof of the reverse direction.** Two rows with non-zero coefficients
 give six non-zero private coordinates, so a codeword of weight at most 5 is
@@ -91,6 +93,14 @@ edges. The same argument for `π⁻¹` gives `τ'` with `τ' ∘ τ = id` (verte
 rows have distinct supports), so `τ` is a graph isomorphism. Unlike the
 codeword-set proof there are no column-weight or isolated-vertex cases: the
 vertex rows identify every vertex, isolated or not.
+
+The argument only uses that the map sends `code G₁` into `code G₂` and moves
+supports along `π` (`exists_vertex_map` takes any such linear map). A
+monomial map (permute, then scale each coordinate by a unit) has this
+property (`support_monoCode`), so the same encoder also reduces GI to
+monomial code equivalence, the problem LESS assumes hard. This is a
+worst-case statement and says nothing about LESS's average-case
+assumption.
 
 ## 4. Grochow–Qiao encoder (`TorsorLib/Hardness/GrochowQiao*`)
 

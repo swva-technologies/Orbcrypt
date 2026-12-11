@@ -50,6 +50,7 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 | GI ≤ codeword-set equivalence for simple graphs, both directions | `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` | Proved |
 | The same encoder on directed graphs with loops | `PetrankRoth.prEncode_not_faithful_on_loops` | Proved that no reverse direction holds (loops are forgotten) |
 | GI ≤ permutation equivalence of linear codes, over every field | `GraphCode.graphCode_reducesToLinearCE` | Proved |
+| GI ≤ monomial equivalence of linear codes (the LESS problem), over every field | `GraphCode.graphCode_reducesToMonomialCE` | Proved |
 | GI ≤ TI, forward direction at the `GL³` level | `GrochowQiao.grochowQiaoEncode_forward` | Proved |
 | `GL³`-isomorphic structure tensors ⇒ isomorphic unital algebras (via Albert's isotopy theorem) | `nonempty_algEquiv_of_areTensorIsomorphic` | Proved |
 | GI ≤ TI, reverse direction | `GrochowQiao.grochowQiaoEncode_reverse` | Proved |

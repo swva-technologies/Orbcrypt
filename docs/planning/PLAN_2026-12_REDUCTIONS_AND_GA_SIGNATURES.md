@@ -542,6 +542,11 @@ remove the column-weight and isolated-vertex case analysis of 1A. The
 headline is `GraphCode.graphCode_reducesToLinearCE : GIReducesToLinearCE F`.
 By D4 the ITP 2027 target stands.
 
+A follow-up generalised `exists_vertex_map` to any linear map that moves
+supports along a permutation. Monomial maps qualify, so the same encoder
+proves `GIReducesToMonomialCE F` (`graphCode_reducesToMonomialCE`): GI reduces
+to the code equivalence problem of LESS, over every field, worst case only.
+
 ### 6.5 Phase 1E — paper
 
 - Venue: **ITP 2027** if Phase 1D lands by the ITP deadline (historically
