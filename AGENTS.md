@@ -27,8 +27,10 @@ code was removed in December 2026; see `docs/CIPHER_RETROSPECTIVE.md`. Do not
 reintroduce cipher code or describe the project as an encryption scheme.
 
 **Status.** GI ≤ codeword-set equivalence is proved in both directions for
-simple graphs. GI ≤ TI has its forward direction proved and its reverse
-direction open (Phase 1B); GI ≤ linear code equivalence is Phase 1D. The signature library is
+simple graphs. GI ≤ TI is proved in both directions over `ℚ`
+(`GrochowQiao.grochowQiao_reducesToTI`); the conditional research-scope
+infrastructure it replaces is to be pruned (Phase 1C). GI ≤ linear code
+equivalence is Phase 1D. The signature library is
 not started. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
@@ -79,10 +81,11 @@ Orbcrypt/
     TensorAction.lean               Tensor3, GL³ MulAction, AreTensorIsomorphic, GIReducesToTI statement
     Isotopy.lean                    Isotopy of algebras; Albert: isotopic unital algebras are isomorphic
     TensorIsotopy.lean              GL³-isomorphic structure tensors ⇒ isotopy ⇒ algebra isomorphism
+    SquareZeroSplitting.lean        Algebra isomorphisms of radical-square-zero algebras preserve the quiver
     PetrankRoth.lean                Petrank–Roth style encoder, forward direction
     PetrankRoth/                    BitLayout, MarkerForcing (column weights),
                                     Reverse (simple-graph reverse direction, iff)
-    GrochowQiao.lean                Grochow–Qiao top level: forward direction, conditional inhabitant
+    GrochowQiao.lean                Grochow–Qiao top level: both directions, grochowQiao_reducesToTI
     GrochowQiao/                    Path algebra, structure tensor, permutation matrices,
                                     algebra-isomorphism σ-extraction, research-scope Props
 scripts/

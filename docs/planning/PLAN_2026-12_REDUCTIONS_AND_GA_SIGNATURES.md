@@ -432,6 +432,21 @@ planned is 1 (bridging `Tensor3`/`Fin (dimGQ m)` indexing to a Mathlib
 `isotopy_of_tensorIso` in isolation. They are field-generic, short, and
 de-risk the whole route. If they go through, commit to 1B as planned.
 
+**Outcome (2026-12-11).** Done in about 1,000 lines rather than 2–3k.
+`Hardness/Isotopy.lean` and `Hardness/TensorIsotopy.lean` give the isotopy
+and Albert steps (PR #95). `Hardness/SquareZeroSplitting.lean` proves steps
+1–4 abstractly for any algebra split by orthogonal idempotents over a
+square-zero ideal, without quotient algebras and with "corner non-zero" in
+place of corner rank. It characterises `J` as `{x | ∀ a, (ax)² = 0}`.
+`Hardness/GrochowQiao/EncoderAlgebra.lean` builds `B(adj)` as
+`pathOnlyAlgebraSubalgebra × (padding slots → ℚ)`. It proves
+`structureTensor_encoderBasis`, computes the link relation, and does
+step 6 with `Equiv.extendSubtype`. The headlines are
+`grochowQiaoEncode_reverse`, `grochowQiaoRigidity_holds`,
+`grochowQiaoEncode_iff_areTensorIsomorphic` and `grochowQiao_reducesToTI`.
+The `SimpleGraph` corollary and the rename to a digraph-named `Prop` are
+left to Phase 1C.
+
 ### 6.3 Phase 1C — prune the GrochowQiao subtree
 
 After 1B, run the dead-declaration tool (§ 9.2) with roots = the Phase 1

@@ -16,6 +16,7 @@ public import Orbcrypt.Hardness.CodeEquivalence
 public import Orbcrypt.Hardness.TensorAction
 public import Orbcrypt.Hardness.Isotopy
 public import Orbcrypt.Hardness.TensorIsotopy
+public import Orbcrypt.Hardness.SquareZeroSplitting
 public import Orbcrypt.Hardness.PetrankRoth.BitLayout
 public import Orbcrypt.Hardness.PetrankRoth
 public import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
@@ -51,6 +52,7 @@ public import Orbcrypt.Hardness.GrochowQiao.PaddingInvariant
 public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
 public import Orbcrypt.Hardness.GrochowQiao.Discharge
 public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgEquivSigma
+public import Orbcrypt.Hardness.GrochowQiao.EncoderAlgebra
 public import Orbcrypt.Hardness.GrochowQiao
 
 /-!
@@ -66,9 +68,12 @@ Root import file. The library contains:
   the statements of the reductions from graph isomorphism.
 * `Orbcrypt.Hardness.PetrankRoth*` — the Petrank–Roth style encoder, both
   directions for simple graphs, and `petrankRoth_reducesToCodewordSetEquiv`.
+* `Orbcrypt.Hardness.Isotopy`, `Orbcrypt.Hardness.TensorIsotopy`,
+  `Orbcrypt.Hardness.SquareZeroSplitting` — tensor isomorphism of structure
+  tensors gives an algebra isomorphism, and algebra isomorphisms of
+  radical-square-zero algebras preserve the quiver.
 * `Orbcrypt.Hardness.GrochowQiao*` — the Grochow–Qiao path-algebra encoder,
-  its forward direction at the `GL³` level, and the reverse-direction
-  infrastructure (conditional on `GrochowQiaoRigidity`).
+  both directions, and `grochowQiao_reducesToTI` (GI ≤ TI over `ℚ`).
 
 Orbcrypt was originally a symmetric encryption scheme (HGOE). That scheme is
 broken and its code has been removed; see `docs/CIPHER_RETROSPECTIVE.md`.
