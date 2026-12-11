@@ -86,12 +86,17 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   stated for all points rather than for `x₀` alone;
 - key generation `gaGenerable base`: `x₀ ← base`, `g ← G`, public key
   `(x₀, g • x₀)`;
-- `gaSignature_euf_cma_bound`: VCVio's `FiatShamir.euf_cma_bound` with
-  `ζ_zk = 0` and `β = k / |G|`.
+- `sigmaParallel σ t` (`TorsorSig/Sigma/Parallel.lean`): `t` copies of any
+  VCVio Σ-protocol, indexed by `Fin t`, built by recursion from the trivial
+  protocol `sigmaUnit`, side-by-side composition `sigmaProd` and renaming
+  `sigmaMap` along `Fin.consEquiv`. Completeness, special soundness and
+  perfect HVZK are preserved; predictability `β` becomes `β ^ t`;
+- `gaSignature base M t`: Fiat–Shamir of `sigmaParallel (gaSigma G X) t`;
+  `gaSignature_euf_cma_bound` is VCVio's `FiatShamir.euf_cma_bound` with
+  `ζ_zk = 0`, `β = (k / |G|) ^ t` and challenge term `2⁻ᵗ`.
 
-Still to come (plan § 7): parallel repetition and fixed-weight challenges,
-which make the bound meaningful (one bit gives soundness error `1/2`), the
-multi-key variant, and the canonical-form variant, where a second action `H`
+Still to come (plan § 7): fixed-weight challenges over `s` keys as LESS uses
+them, the multi-key variant, and the canonical-form variant, where a second action `H`
 with `[SMulCommClass G H X]` and `cf : CanonicalForm H X` is quotiented out
 by comparing `cf.canon (r • x_c)` with the commitment.
 

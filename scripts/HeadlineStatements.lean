@@ -185,18 +185,49 @@ example [Fintype G] (k : ℕ) (hk : ∀ x : X, Nat.card (MulAction.stabilizer G 
 
 example [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
-    (base : ProbComp X) (M : Type) [DecidableEq M]
-    (adv : SignatureAlg.UnforgeableAdversary (TorsorSig.gaSignature G X base M))
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (TorsorSig.gaSignature G X base M t))
     (qS qH : ℕ)
-    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := X) (Chal := Bool)
-      (S' := X × G) (oa := adv.main pk) qS qH) :
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := Fin t → Bool) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
     let eps :=
-      SignatureAlg.unforgeableAdvantage (FiatShamir.runtime (Commit := X) (Chal := Bool) M) adv -
-        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G)
-    eps * (eps / (qH + 1 : ℝ≥0∞) - FiatShamir.challengeSpaceInv Bool) ≤
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.gaGenerable G X base)
-          (FiatShamir.cmaReduction (TorsorSig.gaSigma G X) (TorsorSig.gaGenerable G X base) M
-            (TorsorSig.gaSimTranscript G X) adv qH)}[b = true] :=
-  TorsorSig.gaSignature_euf_cma_bound G X k hk base M adv qS qH hQ
+          (FiatShamir.cmaReduction (TorsorSig.sigmaParallel (TorsorSig.gaSigma G X) t)
+            (TorsorSig.gaGenerable G X base) M
+            (TorsorSig.parallelSimTranscript (TorsorSig.gaSimTranscript G X) t) adv qH)}[
+        b = true] :=
+  TorsorSig.gaSignature_euf_cma_bound G X k hk base M t adv qS qH hQ
 
 end Signatures
+
+-- Parallel repetition of an arbitrary Σ-protocol preserves all four properties.
+section Parallel
+
+open OracleSpec OracleComp
+open scoped ENNReal
+
+variable {Stmt Wit C P Ch R : Type} {rel : Stmt → Wit → Bool} [SampleableType Wit]
+  [DecidableEq Ch] {σ : SigmaProtocol ProbComp Stmt Wit C P Ch R rel}
+
+example (h : σ.PerfectlyComplete) (t : ℕ) : (TorsorSig.sigmaParallel σ t).PerfectlyComplete :=
+  TorsorSig.sigmaParallel_perfectlyComplete h t
+
+example (h : SigmaProtocol.SpeciallySound σ) (t : ℕ) :
+    SigmaProtocol.SpeciallySound (TorsorSig.sigmaParallel σ t) :=
+  TorsorSig.sigmaParallel_speciallySound h t
+
+example [SampleableType Ch] {S : Stmt → ProbComp (C × Ch × R)} (h : σ.PerfectHVZK S) (t : ℕ) :
+    (TorsorSig.sigmaParallel σ t).PerfectHVZK (TorsorSig.parallelSimTranscript S t) :=
+  TorsorSig.sigmaParallel_perfectHVZK h t
+
+example {S : Stmt → ProbComp (C × Ch × R)} {β : ℝ≥0∞} (h : σ.simCommitPredictability S β)
+    (t : ℕ) :
+    (TorsorSig.sigmaParallel σ t).simCommitPredictability
+      (TorsorSig.parallelSimTranscript S t) (β ^ t) :=
+  TorsorSig.sigmaParallel_simCommitPredictability h t
+
+end Parallel

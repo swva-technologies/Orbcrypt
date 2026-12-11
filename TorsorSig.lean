@@ -8,6 +8,7 @@
 
 module
 public import TorsorSig.Sigma.Basic
+public import TorsorSig.Sigma.Parallel
 public import TorsorSig.Signature
 
 /-!
@@ -17,5 +18,8 @@ Group-action identification and signature schemes on VCVio. Kept apart from
 `TorsorLib`, so that the isomorphism reductions build without VCVio.
 
 * `TorsorSig.Sigma.Basic` — the group-action Σ-protocol and its properties.
-* `TorsorSig.Signature` — the Fiat–Shamir signature and its EUF-CMA bound.
+* `TorsorSig.Sigma.Parallel` — generic product, renaming and `t`-fold parallel
+  repetition of Σ-protocols, preserving all four properties.
+* `TorsorSig.Signature` — the `t`-round Fiat–Shamir signature and its EUF-CMA
+  bound.
 -/

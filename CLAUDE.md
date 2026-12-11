@@ -41,8 +41,9 @@ simple graphs. GI ≤ TI is proved in both directions over `ℚ`
 linear codes, and to their monomial equivalence (the LESS problem), is proved
 over every field (`GraphCode.graphCode_reducesToLinearCE`,
 `GraphCode.graphCode_reducesToMonomialCE`). The signature library
-`TorsorSig` (on VCVio) has the one-round group-action Σ-protocol with its four
-properties and the Fiat–Shamir EUF-CMA bound; parallel repetition is next. Read the plan before starting work:
+`TorsorSig` (on VCVio) has the group-action Σ-protocol with its four
+properties, generic parallel repetition, and the `t`-round Fiat–Shamir
+EUF-CMA bound; fixed-weight challenges are next. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
 For state, see:
@@ -107,7 +108,8 @@ TorsorLib/
 TorsorSig.lean                       Root import file of the signature library (requires VCVio)
 TorsorSig/
   Sigma/Basic.lean                  Group-action Σ-protocol: completeness, special soundness, HVZK, β
-  Signature.lean                    Fiat–Shamir signature, EUF-CMA bound via VCVio
+  Sigma/Parallel.lean               Product, renaming, t-fold parallel repetition of any Σ-protocol
+  Signature.lean                    t-round Fiat–Shamir signature, EUF-CMA bound via VCVio
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
