@@ -23,8 +23,12 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.5.2 — Basis-change formula" for the work-unit specification.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+public import Mathlib.Data.Matrix.Basic
+
+@[expose] public section
 
 /-!
 # Basis-change relation for structure tensors (Sub-task A.5.2)
@@ -155,7 +159,7 @@ theorem IsBasisChangeRelated.id (T : I → I → I → F) :
     simp only [Matrix.one_apply, ite_mul, mul_ite, one_mul, mul_one,
                zero_mul, mul_zero,
                Finset.sum_ite_eq, Finset.sum_ite_eq',
-               Finset.mem_univ, if_true]
+               Finset.mem_univ, ite_true]
 
 end Manin
 end GrochowQiao

@@ -6,10 +6,14 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Orbcrypt.GroupAction.Canonical
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Sets
+module
+
+public import Orbcrypt.GroupAction.Canonical
+public import Mathlib.Data.Set.Finite.Range
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Sets
+
+@[expose] public section
 
 /-!
 # Orbcrypt.GroupAction.CanonicalLexMin

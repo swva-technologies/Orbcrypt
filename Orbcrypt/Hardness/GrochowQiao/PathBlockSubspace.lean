@@ -22,12 +22,16 @@ Path-block linear restriction (parametric in π)" for the work-unit
 decomposition.
 -/
 
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Algebra.Module.Equiv.Basic
-import Orbcrypt.Hardness.GrochowQiao.PermMatrix
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
-import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+module
+
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Orbcrypt.Hardness.GrochowQiao.PermMatrix
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+
+@[expose] public section
 
 /-!
 # Path-block subspace, path-block matrix, and bridge to `pathAlgebraQuotient`
@@ -429,7 +433,7 @@ theorem pathBlockMatrix_apply_eq_g_at_pi (m : ℕ)
     -- π⁻¹ (π j) = j ⇒ if-condition is true.
     have h_inv : π⁻¹ (π j) = j := by
       rw [Equiv.Perm.inv_def, Equiv.symm_apply_apply]
-    rw [if_pos h_inv, mul_one]
+    rw [ite_eq_left h_inv, mul_one]
   · -- For a ≠ π j, the indicator is 0.
     intro a _ ha
     rw [permMatrixOf_apply]
@@ -439,7 +443,7 @@ theorem pathBlockMatrix_apply_eq_g_at_pi (m : ℕ)
       have : π (π⁻¹ a) = π j := congrArg π h_eq
       rwa [show π (π⁻¹ a) = a from by
         rw [Equiv.Perm.inv_def, Equiv.apply_symm_apply]] at this
-    rw [if_neg h_ne, mul_zero]
+    rw [ite_eq_right h_ne, mul_zero]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- **`pathBlockMatrix` at the identity slot permutation reduces to `g.1.val`.** -/
@@ -624,7 +628,7 @@ noncomputable def pathBlockEquivOfInverse (m : ℕ)
     (h_left : M' * M = 1)
     (h_right : M * M' = 1) :
     pathBlockSubspace m adj₁ ≃ₗ[ℚ] pathBlockSubspace m adj₂ :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     (pathBlockRestrict m adj₁ adj₂ M h_block)
     (pathBlockRestrict m adj₂ adj₁ M' h_block_inv)
     (by
@@ -846,16 +850,16 @@ theorem presentArrowsToPathBlockFun_pathBlockToPresentArrowsFun
     -- at slotToArrow (slotEquiv i) — which is in presentArrows (helper) —
     -- equals v (slotOfArrow (slotToArrow (slotEquiv i))).
     -- And slotOfArrow ∘ slotToArrow ∘ slotEquiv = id (at path slots, by symm).
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
     have h_pres := slotToArrow_mem_presentArrows_of_path m adj i hi
-    rw [if_pos h_pres]
+    rw [ite_eq_left h_pres]
     -- slotOfArrow m (slotToArrow m (slotEquiv m i)) = i.
     have h_round : slotOfArrow m (slotToArrow m (slotEquiv m i)) = i := by
       unfold slotOfArrow
       rw [arrowToSlot_slotToArrow, Equiv.symm_apply_apply]
     rw [h_round]
   · -- i is not a path slot. Then both sides are 0 by support of v.
-    rw [if_neg hi]
+    rw [ite_eq_right hi]
     exact (h_v i hi).symm
 
 /-- **Round-trip identity (reverse → forward).**
@@ -870,12 +874,12 @@ theorem pathBlockToPresentArrowsFun_presentArrowsToPathBlockFun
   funext a
   unfold pathBlockToPresentArrowsFun presentArrowsToPathBlockFun
   by_cases ha : a ∈ presentArrows m adj
-  · rw [if_pos ha]
+  · rw [ite_eq_left ha]
     have h_path := slotOfArrow_mem_pathSlotIndices_of_present m adj a ha
-    rw [if_pos h_path]
+    rw [ite_eq_left h_path]
     -- slotToArrow (slotEquiv (slotOfArrow a)) = a (round-trip in EncoderSlabEval).
     rw [slotToArrow_slotEquiv_slotOfArrow]
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     exact (h_f a ha).symm
 
 /-- **The bridge as a `LinearEquiv`** between the path-block subspace and

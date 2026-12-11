@@ -79,8 +79,8 @@ lake env lean scripts/AxiomAudit.lean      # axiom audit
 lake env lean scripts/HeadlineStatements.lean  # statement freeze
 ```
 
-Toolchain: Lean `v4.30.0-rc1`, Mathlib `fa6418a8`. The roadmap moves to
-VCVio's pin (Lean `v4.36.0`, Mathlib `fc4f59e`).
+Toolchain: Lean `v4.36.0`, Mathlib `fc4f59e` (tag `v4.36.0`), the pin
+VCVio uses.
 
 ## Layout
 

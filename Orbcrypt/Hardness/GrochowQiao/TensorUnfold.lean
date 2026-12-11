@@ -25,9 +25,13 @@ See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 1 for the
 overall design.
 -/
 
-import Orbcrypt.Hardness.TensorAction
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Orbcrypt.Hardness.TensorAction
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Data.Matrix.Basic
+
+@[expose] public section
 
 /-!
 # 3-tensor matrix unfoldings

@@ -27,7 +27,11 @@ T-API-4) consumes for slot classification.
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 2 T-API-3.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+
+@[expose] public section
 
 /-!
 # Slot signature classification
@@ -125,8 +129,8 @@ def pathSlotIndices (m : ℕ) (adj : Fin m → Fin m → Bool) :
 /-- `i ∈ vertexSlotIndices m` iff `slotEquiv m i` is a vertex slot. -/
 theorem mem_vertexSlotIndices_iff (m : ℕ) (i : Fin (dimGQ m)) :
     i ∈ vertexSlotIndices m ↔ ∃ v : Fin m, slotEquiv m i = .vertex v := by
-  simp only [vertexSlotIndices, Finset.mem_filter, Finset.mem_univ, true_and,
-    isVertexSlot]
+  rw [vertexSlotIndices, Finset.mem_filter, isVertexSlot]
+  simp only [Finset.mem_univ, true_and]
   cases h : slotEquiv m i with
   | vertex v =>
     constructor
@@ -143,8 +147,8 @@ theorem mem_presentArrowSlotIndices_iff
     (m : ℕ) (adj : Fin m → Fin m → Bool) (i : Fin (dimGQ m)) :
     i ∈ presentArrowSlotIndices m adj ↔
     ∃ u v : Fin m, slotEquiv m i = .arrow u v ∧ adj u v = true := by
-  simp only [presentArrowSlotIndices, Finset.mem_filter, Finset.mem_univ, true_and,
-    isPresentArrowSlot]
+  rw [presentArrowSlotIndices, Finset.mem_filter, isPresentArrowSlot]
+  simp only [Finset.mem_univ, true_and]
   cases h : slotEquiv m i with
   | vertex v =>
     constructor
@@ -164,8 +168,8 @@ theorem mem_paddingSlotIndices_iff
     (m : ℕ) (adj : Fin m → Fin m → Bool) (i : Fin (dimGQ m)) :
     i ∈ paddingSlotIndices m adj ↔
     ∃ u v : Fin m, slotEquiv m i = .arrow u v ∧ adj u v = false := by
-  simp only [paddingSlotIndices, Finset.mem_filter, Finset.mem_univ, true_and,
-    isPaddingSlot]
+  rw [paddingSlotIndices, Finset.mem_filter, isPaddingSlot]
+  simp only [Finset.mem_univ, true_and]
   cases h : slotEquiv m i with
   | vertex v =>
     constructor

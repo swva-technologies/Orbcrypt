@@ -16,14 +16,18 @@ in `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`, which also inhabits
 `GIReducesToCodewordSetEquiv`.
 -/
 
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Fintype.Prod
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Tactic.Ring
-import Orbcrypt.Hardness.PetrankRoth.BitLayout
-import Orbcrypt.Hardness.CodeEquivalence
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Tactic.Ring
+public import Orbcrypt.Hardness.PetrankRoth.BitLayout
+public import Orbcrypt.Hardness.CodeEquivalence
+
+@[expose] public section
 
 /-!
 # Petrank–Roth (1997) Karp reduction GI ≤ CE — encoder, forward direction, iff

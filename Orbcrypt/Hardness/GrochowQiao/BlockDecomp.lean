@@ -40,8 +40,12 @@ which is exactly what Stage 4 (T-API-7 AlgEquiv lift) and Stage 5
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 3 T-API-4.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.RankInvariance
-import Orbcrypt.Hardness.GrochowQiao.VertexPermDescent
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.RankInvariance
+public import Orbcrypt.Hardness.GrochowQiao.VertexPermDescent
+
+@[expose] public section
 
 /-!
 # Block decomposition under GL³
@@ -275,7 +279,7 @@ theorem partitionPreservingFwd_presentArrow (m : ℕ)
   have h_not_v : i ∉ vertexSlotIndices m := fun h_v =>
     Finset.disjoint_left.mp
       (vertexSlotIndices_disjoint_presentArrowSlotIndices m adj₁) h_v hi
-  rw [dif_neg h_not_v, dif_pos hi]
+  rw [dite_eq_right h_not_v, dite_eq_left hi]
   exact ((presentArrowSlotEquiv m adj₁ adj₂ h) ⟨i, hi⟩).property
 
 /-- The forward function of `partitionPreservingFwd` maps padding slots of
@@ -294,7 +298,7 @@ theorem partitionPreservingFwd_padding (m : ℕ)
   have h_not_p : i ∉ presentArrowSlotIndices m adj₁ := fun h_p =>
     Finset.disjoint_left.mp
       (presentArrowSlotIndices_disjoint_paddingSlotIndices m adj₁) h_p hi
-  rw [dif_neg h_not_v, dif_neg h_not_p, dif_pos hi]
+  rw [dite_eq_right h_not_v, dite_eq_right h_not_p, dite_eq_left hi]
   exact ((paddingSlotEquiv m adj₁ adj₂
     (padding_card_eq_of_present_card_eq m adj₁ adj₂ h)) ⟨i, hi⟩).property
 
@@ -307,7 +311,7 @@ theorem partitionPreservingFwd_vertex (m : ℕ)
     partitionPreservingFwd m adj₁ adj₂ h i = i := by
   classical
   unfold partitionPreservingFwd
-  rw [dif_pos hi]
+  rw [dite_eq_left hi]
 
 /-- Symmetric: the inverse function fixes vertex slots. -/
 theorem partitionPreservingInv_vertex (m : ℕ)
@@ -318,7 +322,7 @@ theorem partitionPreservingInv_vertex (m : ℕ)
     partitionPreservingInv m adj₁ adj₂ h i = i := by
   classical
   unfold partitionPreservingInv
-  rw [dif_pos hi]
+  rw [dite_eq_left hi]
 
 -- ============================================================================
 -- Round-trip identities (fwd ∘ inv = id and inv ∘ fwd = id).
@@ -337,7 +341,7 @@ theorem partitionPreservingFwd_apply_presentArrow (m : ℕ)
   have h_not_v : i ∉ vertexSlotIndices m := fun h_v =>
     Finset.disjoint_left.mp
       (vertexSlotIndices_disjoint_presentArrowSlotIndices m adj₁) h_v hi
-  rw [dif_neg h_not_v, dif_pos hi]
+  rw [dite_eq_right h_not_v, dite_eq_left hi]
 
 /-- The forward function unfolds at padding slots. -/
 theorem partitionPreservingFwd_apply_padding (m : ℕ)
@@ -357,7 +361,7 @@ theorem partitionPreservingFwd_apply_padding (m : ℕ)
   have h_not_p : i ∉ presentArrowSlotIndices m adj₁ := fun h_p =>
     Finset.disjoint_left.mp
       (presentArrowSlotIndices_disjoint_paddingSlotIndices m adj₁) h_p hi
-  rw [dif_neg h_not_v, dif_neg h_not_p, dif_pos hi]
+  rw [dite_eq_right h_not_v, dite_eq_right h_not_p, dite_eq_left hi]
 
 /-- The inverse function unfolds at present-arrow slots. -/
 theorem partitionPreservingInv_apply_presentArrow (m : ℕ)
@@ -372,7 +376,7 @@ theorem partitionPreservingInv_apply_presentArrow (m : ℕ)
   have h_not_v : i ∉ vertexSlotIndices m := fun h_v =>
     Finset.disjoint_left.mp
       (vertexSlotIndices_disjoint_presentArrowSlotIndices m adj₂) h_v hi
-  rw [dif_neg h_not_v, dif_pos hi]
+  rw [dite_eq_right h_not_v, dite_eq_left hi]
 
 /-- The inverse function unfolds at padding slots. -/
 theorem partitionPreservingInv_apply_padding (m : ℕ)
@@ -392,7 +396,7 @@ theorem partitionPreservingInv_apply_padding (m : ℕ)
   have h_not_p : i ∉ presentArrowSlotIndices m adj₂ := fun h_p =>
     Finset.disjoint_left.mp
       (presentArrowSlotIndices_disjoint_paddingSlotIndices m adj₂) h_p hi
-  rw [dif_neg h_not_v, dif_neg h_not_p, dif_pos hi]
+  rw [dite_eq_right h_not_v, dite_eq_right h_not_p, dite_eq_left hi]
 
 -- ============================================================================
 -- Inverse-pair identity: partitionPreservingInv ∘ partitionPreservingFwd = id.

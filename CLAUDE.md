@@ -50,8 +50,8 @@ lake env lean scripts/AxiomAudit.lean
 lake env lean scripts/HeadlineStatements.lean
 ```
 
-**Toolchain.** Lean `v4.30.0-rc1`, Mathlib `fa6418a8` (see
-`lean-toolchain`, `lakefile.lean`).
+**Toolchain.** Lean `v4.36.0`, Mathlib `fc4f59e` (tag `v4.36.0`), the pin
+VCVio uses (see `lean-toolchain`, `lakefile.lean`).
 
 **Cloud agent sessions.** The Mathlib cache host and
 `reservoir.lean-lang.org` may be blocked by the session's network policy.
@@ -107,8 +107,14 @@ docs/
 - **Maximal Mathlib reuse.** Never redefine what Mathlib provides. Import
   only the Mathlib modules needed, never `import Mathlib`.
 - **Import discipline.** Use full project paths
-  (`import Orbcrypt.GroupAction.Basic`) and add new modules to
+  (`public import Orbcrypt.GroupAction.Basic`) and add new modules to
   `Orbcrypt.lean`.
+- **Module system.** Every file under `Orbcrypt/` starts (after the licence
+  comment) with `module`, imports its API with `public import` (proof-only
+  tactics such as `Mathlib.Tactic.Ring` with plain `import`), and opens
+  `@[expose] public section` after the imports. A `private` declaration
+  cannot be used in the body of an exposed definition; make it public
+  instead. `scripts/*.lean` are not modules.
 - **Git practices.** One commit per completed work unit; every commit builds.
 - **No `axiom` / no `sorry`.** Hardness and cryptographic assumptions are
   `Prop`-valued hypotheses, never `axiom`s.
@@ -395,9 +401,8 @@ Familiarity with these definitions is essential.
 
 **Version strategy.** Pin a specific Mathlib commit in `lakefile.lean` and
 `lake-manifest.json`. The current pin is
-`leanprover-community/mathlib4 @ fa6418a8` with Lean `v4.30.0-rc1`. The
-roadmap moves to VCVio's pin (Lean `v4.36.0`, Mathlib `fc4f59e`) and then
-follows VCVio, never ahead of it.
+`leanprover-community/mathlib4 @ fc4f59e` with Lean `v4.36.0`, which is
+VCVio's pin. Follow VCVio's pin, never ahead of it.
 
 ## Mathematical context
 

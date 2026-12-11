@@ -29,13 +29,17 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 + "A.6.2 — Lift AlgEquiv".
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
-import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
-import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
-import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
-import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+public import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
+public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
+public import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
+public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+
+@[expose] public section
 
 /-!
 # Path-only Subalgebra (Sub-tasks A.5.5 + A.6.1 + A.6.2)
@@ -182,7 +186,7 @@ theorem presentArrowsSubspace_mul_mem
   -- Case-split on whether `pathMul a b = some c`.
   by_cases h_eq : pathMul m a b = some c
   · -- Indicator = 1; need f a = 0 or g b = 0.
-    rw [if_pos h_eq, mul_one]
+    rw [ite_eq_left h_eq, mul_one]
     -- If both a, b ∈ presentArrows, then c ∈ presentArrows by helper —
     -- contradicting hc.
     by_cases ha : a ∈ presentArrows m adj
@@ -192,7 +196,7 @@ theorem presentArrowsSubspace_mul_mem
       · rw [hg b hb, mul_zero]
     · rw [hf a ha, zero_mul]
   · -- Indicator = 0.
-    rw [if_neg h_eq, mul_zero]
+    rw [ite_eq_right h_eq, mul_zero]
 
 -- ============================================================================
 -- A.5.5.3 — Unit membership: `1 ∈ presentArrowsSubspace`.
@@ -245,7 +249,7 @@ noncomputable def pathOnlyAlgebraSubalgebra
 /-- **Helper:** convert a present-arrow `a : QuiverArrow m` to its
 `Fin (pathSlotIndices m adj).card`-index via `slotOfArrow` +
 `equivFin` enumeration. -/
-private noncomputable def arrowToPathSlotIdx
+noncomputable def arrowToPathSlotIdx
     (m : ℕ) (adj : Fin m → Fin m → Bool)
     {a : QuiverArrow m} (ha : a ∈ presentArrows m adj) :
     Fin (pathSlotIndices m adj).card :=
@@ -291,7 +295,7 @@ noncomputable def pathOnlyAlgebraEquivFun
      by
        intro a ha
        show (if h : a ∈ presentArrows m adj then _ else (0 : ℚ)) = 0
-       rw [dif_neg ha]⟩
+       rw [dite_eq_right ha]⟩
   left_inv f := by
     -- Forward then backward should give back f.
     apply Subtype.ext
@@ -304,8 +308,8 @@ noncomputable def pathOnlyAlgebraEquivFun
                 (arrowToPathSlotIdx m adj h)).val))
           else 0) = f.val a
     by_cases ha : a ∈ presentArrows m adj
-    · rw [dif_pos ha, slotToArrow_slotEquiv_arrowToPathSlotIdx m adj ha]
-    · rw [dif_neg ha]
+    · rw [dite_eq_left ha, slotToArrow_slotEquiv_arrowToPathSlotIdx m adj ha]
+    · rw [dite_eq_right ha]
       -- f.val a = 0 because f ∈ subalgebra and a ∉ presentArrows.
       have hf := f.property
       rw [mem_pathOnlyAlgebraSubalgebra_iff] at hf
@@ -325,7 +329,7 @@ noncomputable def pathOnlyAlgebraEquivFun
       ((pathSlotIndices m adj).equivFin.symm i).property
     have h_present := slotToArrow_mem_presentArrows_of_path m adj
         ((pathSlotIndices m adj).equivFin.symm i).val h_path
-    rw [dif_pos h_present]
+    rw [dite_eq_left h_present]
     -- Now need: c (arrowToPathSlotIdx m adj h_present) = c i.
     congr 1
     -- Goal: arrowToPathSlotIdx m adj h_present = i.
@@ -434,8 +438,8 @@ theorem pathOnlyAlgebraBasis_apply_underlying
     rw [← h_lhs_eq, h_basis_eq]
     -- Finsupp.single i 1 j = if j = i then 1 else 0.
     by_cases h_j : j = i
-    · subst h_j; rw [Finsupp.single_eq_same, if_pos rfl]
-    · rw [Finsupp.single_eq_of_ne h_j, if_neg h_j]
+    · subst h_j; rw [Finsupp.single_eq_same, ite_eq_left rfl]
+    · rw [Finsupp.single_eq_of_ne h_j, ite_eq_right h_j]
   -- Now case-split on `a ∈ presentArrows m adj`.
   by_cases ha : a ∈ presentArrows m adj
   · -- a is a present arrow.  Rewrite `a = slotToArrow (slotEquiv s_j.val)`
@@ -456,11 +460,11 @@ theorem pathOnlyAlgebraBasis_apply_underlying
     · -- LHS = 1.  RHS: slotToArrow (slotEquiv s_idx.val) =
       --   slotToArrow (slotEquiv s_i.val); under h_eq, s_idx = s_i, so
       --   the slots agree.
-      rw [if_pos h_eq, if_pos]
+      rw [ite_eq_left h_eq, ite_eq_left]
       rw [h_eq]
     · -- LHS = 0.  RHS: slot_idx ≠ i ⇒ s_idx ≠ s_i ⇒ slotToArrow ≠
       --   slotToArrow.
-      rw [if_neg h_eq, if_neg]
+      rw [ite_eq_right h_eq, ite_eq_right]
       intro h_arr_eq
       apply h_eq
       -- slotToArrow (slotEquiv s_idx.val) = slotToArrow (slotEquiv s_i.val)
@@ -496,7 +500,7 @@ theorem pathOnlyAlgebraBasis_apply_underlying
       apply ha
       rw [h_eq]
       exact h_arr_present
-    rw [if_neg h_a_ne]
+    rw [ite_eq_right h_a_ne]
 
 -- ============================================================================
 -- A.6.1 — Bridge between Manin.structureTensor and pathOnlyStructureTensor.
@@ -543,17 +547,17 @@ theorem pathOnlyAlgebraBasis_mul_underlying
       (slotToArrow m
         (slotEquiv m ((pathSlotIndices m adj).equivFin.symm j).val))]
     · -- Single term: both indicators fire.
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       ring
     · -- Off arrow_j: middle indicator vanishes.
       intro b _ h_b_ne
-      rw [if_neg h_b_ne]
+      rw [ite_eq_right h_b_ne]
       ring
     · intro h_not_mem
       exact absurd (Finset.mem_univ _) h_not_mem
   · -- Off arrow_i: outer indicator vanishes.
     intro a _ h_a_ne
-    rw [if_neg h_a_ne]
+    rw [ite_eq_right h_a_ne]
     apply Finset.sum_eq_zero
     intro b _
     ring
@@ -648,9 +652,9 @@ theorem pathOnlyAlgebraBasis_structureTensor_eq_pathOnlyStructureTensor
     simp only [h_pm]
     by_cases h_d_eq : d = slotToArrow m (slotEquiv m
                       ((pathSlotIndices m adj).equivFin.symm k).val)
-    · rw [if_pos h_d_eq, if_pos]
+    · rw [ite_eq_left h_d_eq, ite_eq_left]
       rw [h_d_eq]
-    · rw [if_neg h_d_eq, if_neg]
+    · rw [ite_eq_right h_d_eq, ite_eq_right]
       intro h_eq
       apply h_d_eq
       rw [Option.some.injEq] at h_eq
@@ -705,7 +709,7 @@ theorem pathOnlyAlgebraBasis_unitCompatible_self
   rw [Finset.sum_eq_single k]
   · simp
   · intro v _ h_v_ne
-    rw [if_neg h_v_ne, mul_zero]
+    rw [ite_eq_right h_v_ne, mul_zero]
   · intro h_not_mem
     exact absurd (Finset.mem_univ k) h_not_mem
 

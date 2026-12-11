@@ -27,8 +27,12 @@ The proof technique is:
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 1 T-API-2.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.TensorUnfold
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.TensorUnfold
+public import Mathlib.LinearAlgebra.Matrix.Rank
+
+@[expose] public section
 
 /-!
 # GL³ rank invariance for 3-tensor unfoldings

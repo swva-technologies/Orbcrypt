@@ -21,14 +21,18 @@ See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` § "R-TI
 Layer T6" for the work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Forward
-import Orbcrypt.Hardness.GrochowQiao.PermMatrix
-import Orbcrypt.Hardness.GrochowQiao.Reverse
-import Orbcrypt.Hardness.GrochowQiao.Rigidity
-import Orbcrypt.Hardness.GrochowQiao.Discharge
-import Orbcrypt.Hardness.TensorAction
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Forward
+public import Orbcrypt.Hardness.GrochowQiao.PermMatrix
+public import Orbcrypt.Hardness.GrochowQiao.Reverse
+public import Orbcrypt.Hardness.GrochowQiao.Rigidity
+public import Orbcrypt.Hardness.GrochowQiao.Discharge
+public import Orbcrypt.Hardness.TensorAction
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao GI ≤ TI Karp reduction (top-level module)

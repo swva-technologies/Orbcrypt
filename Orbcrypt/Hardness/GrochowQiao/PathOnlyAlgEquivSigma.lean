@@ -35,10 +35,14 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.6.4 — Subalgebra σ-extraction" for the work-unit specification.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
-import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
-import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
-import Orbcrypt.Hardness.GrochowQiao.Discharge
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+public import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
+public import Orbcrypt.Hardness.GrochowQiao.Discharge
+
+@[expose] public section
 
 /-!
 # Subalgebra σ-extraction for path-only AlgEquivs
@@ -140,7 +144,7 @@ theorem vertexIdempotentSubalgebra_completeOrthogonalIdempotents
     -- ∑ v, vertexIdempotentSubalgebra m adj v = (1 : ↥sub_adj).
     apply Subtype.ext
     -- After Subtype.ext: (∑ v, ...).val = (1 : ↥sub_adj).val = (1 : pathAlgebraQuotient m).
-    rw [AddSubmonoidClass.coe_finset_sum]
+    rw [AddSubmonoidClass.coe_finsetSum]
     -- Goal: ∑ v, (vertexIdempotentSubalgebra m adj v).val = ↑1 = 1.
     show ∑ v : Fin m, vertexIdempotent m v = (1 : pathAlgebraQuotient m)
     exact (vertexIdempotent_completeOrthogonalIdempotents m).complete
@@ -232,8 +236,8 @@ theorem algEquivLifted_completeOrthogonalIdempotents
     -- Take .val of both sides.
     have h := congrArg Subtype.val h_complete
     -- h : (∑ v, ϕ ...).val = (1 : ↥sub_adj₂).val = 1 (in pathAlgebraQuotient m).
-    -- (∑ v, ϕ ...).val = ∑ v, (ϕ ...).val by coe_finset_sum.
-    rw [AddSubmonoidClass.coe_finset_sum] at h
+    -- (∑ v, ϕ ...).val = ∑ v, (ϕ ...).val by coe_finsetSum.
+    rw [AddSubmonoidClass.coe_finsetSum] at h
     exact h
 
 /-- Each lifted element is non-zero. -/
@@ -398,8 +402,8 @@ theorem innerAut_sandwich_radical
         show pathAlgebraMul m (vertexIdempotent m w) (arrowElement m u v) ∈ _
         rw [vertexIdempotent_mul_arrowElement]
         by_cases h : w = u
-        · rw [if_pos h]; exact arrowElement_mem_pathAlgebraRadical m u v
-        · rw [if_neg h]; exact Submodule.zero_mem _
+        · rw [ite_eq_left h]; exact arrowElement_mem_pathAlgebraRadical m u v
+        · rw [ite_eq_right h]; exact Submodule.zero_mem _
       · -- arrowPart * α(u, v): arrow * arrow = 0.
         rw [Finset.sum_mul]
         apply Submodule.sum_mem
@@ -608,12 +612,12 @@ theorem radical_sandwich_eq_arrow_scalar
     rw [mul_vertexIdempotent_apply_id]
     -- Goal: (if y = z then (e_x * A) (.id z) else 0) = 0.
     by_cases hyz : y = z
-    · rw [if_pos hyz]
+    · rw [ite_eq_left hyz]
       rw [vertexIdempotent_mul_apply_id]
       -- Goal: (if x = z then A(.id z) else 0) = 0.
       have h_id : A (.id z) = 0 := radical_apply_id_eq_zero m h_A z
       split_ifs <;> [exact h_id; rfl]
-    · rw [if_neg hyz]
+    · rw [ite_eq_right hyz]
   | edge u w =>
     -- LHS: (e_x * A * e_y) (.edge u w) — apply
     -- `mul_vertexIdempotent_apply_edge` then `vertexIdempotent_mul_apply_edge`.
@@ -626,17 +630,17 @@ theorem radical_sandwich_eq_arrow_scalar
     by_cases hxu : x = u
     · by_cases hyw : y = w
       · -- Both match.
-        rw [if_pos hyw, vertexIdempotent_mul_apply_edge, if_pos hxu,
-            if_pos ⟨hxu, hyw⟩, mul_one]
+        rw [ite_eq_left hyw, vertexIdempotent_mul_apply_edge, ite_eq_left hxu,
+            ite_eq_left ⟨hxu, hyw⟩, mul_one]
         -- Goal: A(.edge u w) = A(.edge x y).  Substitute via hxu, hyw.
         rw [hxu, hyw]
       · -- y ≠ w.
-        rw [if_neg hyw, if_neg (fun h => hyw h.2), mul_zero]
+        rw [ite_eq_right hyw, ite_eq_right (fun h => hyw h.2), mul_zero]
     · -- x ≠ u.
       by_cases hyw : y = w
-      · rw [if_pos hyw, vertexIdempotent_mul_apply_edge, if_neg hxu,
-            if_neg (fun h => hxu h.1), mul_zero]
-      · rw [if_neg hyw, if_neg (fun h => hxu h.1), mul_zero]
+      · rw [ite_eq_left hyw, vertexIdempotent_mul_apply_edge, ite_eq_right hxu,
+            ite_eq_right (fun h => hxu h.1), mul_zero]
+      · rw [ite_eq_right hyw, ite_eq_right (fun h => hxu h.1), mul_zero]
 
 -- ============================================================================
 -- A.6.4.13 — ϕ-image of an arrow is a scalar multiple of an arrow.
@@ -908,7 +912,7 @@ theorem pathOnlySubalgebraGraphIsoObligation_discharge :
 
 If `σ : Equiv.Perm (Fin m)` satisfies `∀ i j, adj₁ i j = adj₂ (σ i) (σ j)`,
 then σ⁻¹ satisfies `∀ i j, adj₂ i j = adj₁ (σ⁻¹ i) (σ⁻¹ j)`. -/
-private theorem graph_iso_inv (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+theorem graph_iso_inv (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
     (σ : Equiv.Perm (Fin m))
     (h_iso : ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
     ∀ i j, adj₂ i j = adj₁ (σ⁻¹ i) (σ⁻¹ j) := by

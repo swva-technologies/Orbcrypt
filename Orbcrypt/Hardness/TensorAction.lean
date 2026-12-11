@@ -6,8 +6,12 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Data.Matrix.Basic
+
+@[expose] public section
 
 /-!
 # Orbcrypt.Hardness.TensorAction
@@ -296,7 +300,7 @@ theorem areTensorIsomorphic_symm {T₁ T₂ : Tensor3 n F}
     **Status: statement only** until `GrochowQiaoRigidity` is proved; the
     Grochow–Qiao encoder inhabits it conditionally
     (`grochowQiao_isInhabitedKarpReduction_under_rigidity`). -/
-def GIReducesToTI [Field F] : Prop :=
+def GIReducesToTI : Prop :=
   ∃ (dim : ℕ → ℕ)
     (encode : (m : ℕ) → (Fin m → Fin m → Bool) → Tensor3 (dim m) F),
     -- Non-degeneracy: for non-empty graphs (m ≥ 1), the encoder

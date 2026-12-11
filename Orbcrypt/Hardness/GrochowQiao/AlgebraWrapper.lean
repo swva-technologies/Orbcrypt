@@ -23,16 +23,20 @@ dimensional associative ℚ-algebra with vertex idempotents and
 arrow basis elements.
 -/
 
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Algebra.Algebra.Pi
-import Mathlib.Algebra.Ring.Idempotent
-import Mathlib.RingTheory.Idempotents
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+module
+
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.Algebra.Pi
+public import Mathlib.Algebra.Ring.Idempotent
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+
+@[expose] public section
 
 /-!
 # Path-algebra Mathlib `Algebra ℚ` instance (Layer T4.8)
@@ -212,7 +216,7 @@ private lemma pathMul_indicator_collapse (m : ℕ)
       have h_ne : ¬ (some a₀ : Option (QuiverArrow m)) = some a := by
         intro h_eq
         exact ha (Option.some.inj h_eq).symm
-      rw [if_neg h_ne, zero_mul]
+      rw [ite_eq_right h_ne, zero_mul]
     · intro h_not; exact absurd (Finset.mem_univ a₀) h_not
 
 /-- **Right-variant indicator collapse.**
@@ -245,7 +249,7 @@ private lemma pathMul_indicator_collapse_right (m : ℕ)
       have h_ne : ¬ (some β₀ : Option (QuiverArrow m)) = some β := by
         intro h_eq
         exact hβ (Option.some.inj h_eq).symm
-      rw [if_neg h_ne, zero_mul]
+      rw [ite_eq_right h_ne, zero_mul]
     · intro h_not; exact absurd (Finset.mem_univ β₀) h_not
 
 -- ============================================================================
@@ -476,7 +480,7 @@ private lemma vertexIdempotent_mul_apply_outer_collapse (m : ℕ) (v : Fin m)
   · -- a = .id v: vertexIdempotent v (.id v) = 1.
     apply Finset.sum_congr rfl
     intros b _
-    rw [vertexIdempotent_apply_id, if_pos rfl, one_mul]
+    rw [vertexIdempotent_apply_id, ite_eq_left rfl, one_mul]
   · -- a ≠ .id v: vertexIdempotent v a = 0 in both constructor cases.
     intros a _ ha
     apply Finset.sum_eq_zero
@@ -497,7 +501,7 @@ private lemma vertexIdempotent_mul_inner_id (m : ℕ) (v z : Fin m)
     (if v = z then f (.id z) else 0) := by
   by_cases h_vz : v = z
   · subst h_vz
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rw [Finset.sum_eq_single (.id v)]
     · simp [pathMul_id_id]
     · intros b _ hb
@@ -510,17 +514,17 @@ private lemma vertexIdempotent_mul_inner_id (m : ℕ) (v z : Fin m)
             -- pathMul (.id v) (.id v) = some (.id v); but b = .id v contradicts hb.
             intro _
             exact hb rfl
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u' w' =>
         have h_pm : pathMul m (.id v) (.edge u' w') ≠ some (.id v) := by
           rw [pathMul_id_edge]
           by_cases h : v = u'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
-  · rw [if_neg h_vz]
+  · rw [ite_eq_right h_vz]
     apply Finset.sum_eq_zero
     intros b _
     cases b with
@@ -529,21 +533,21 @@ private lemma vertexIdempotent_mul_inner_id (m : ℕ) (v z : Fin m)
         rw [pathMul_id_id]
         by_cases h : v = w'
         · subst h
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           intro h_eq
           -- h_eq : some (.id v) = some (.id z), so v = z, contradicts h_vz.
           have h_inj := Option.some.inj h_eq
           injection h_inj with h_v_eq_z
           exact h_vz h_v_eq_z
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
     | edge u' w' =>
       have h_pm : pathMul m (.id v) (.edge u' w') ≠ some (.id z) := by
         rw [pathMul_id_edge]
         by_cases h : v = u'
         · subst h; simp
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
 
 /-- **Helper: inner sum at `c = .edge u w` collapses based on `v = u`.** -/
 private lemma vertexIdempotent_mul_inner_edge (m : ℕ) (v u w : Fin m)
@@ -553,7 +557,7 @@ private lemma vertexIdempotent_mul_inner_edge (m : ℕ) (v u w : Fin m)
     (if v = u then f (.edge u w) else 0) := by
   by_cases h_vu : v = u
   · subst h_vu
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rw [Finset.sum_eq_single (.edge v w)]
     · simp [pathMul_id_edge]
     · intros b _ hb
@@ -563,23 +567,23 @@ private lemma vertexIdempotent_mul_inner_edge (m : ℕ) (v u w : Fin m)
           rw [pathMul_id_id]
           by_cases h : v = w'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u' w' =>
         have h_pm : pathMul m (.id v) (.edge u' w') ≠ some (.edge v w) := by
           rw [pathMul_id_edge]
           by_cases h : v = u'
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro h_eq
             -- h_eq : some (.edge v w' : QuiverArrow m) = some (.edge v w)
             have h_inj := Option.some.inj h_eq
             injection h_inj with h_u_eq h_w_eq
             exact hb (by rw [h_w_eq])
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
-  · rw [if_neg h_vu]
+  · rw [ite_eq_right h_vu]
     apply Finset.sum_eq_zero
     intros b _
     cases b with
@@ -588,20 +592,20 @@ private lemma vertexIdempotent_mul_inner_edge (m : ℕ) (v u w : Fin m)
         rw [pathMul_id_id]
         by_cases h : v = w'
         · subst h; simp
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
     | edge u' w' =>
       have h_pm : pathMul m (.id v) (.edge u' w') ≠ some (.edge u w) := by
         rw [pathMul_id_edge]
         by_cases h : v = u'
         · subst h
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           intro h_eq
           have h_inj := Option.some.inj h_eq
           injection h_inj with h_u_eq h_w_eq
           exact h_vu h_u_eq
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
 
 /-- **Bilinear formula for `e_v * f` evaluated at any output index** (Layer 1.5). -/
 theorem vertexIdempotent_mul_apply_id (m : ℕ) (v z : Fin m)
@@ -640,7 +644,7 @@ private lemma mul_vertexIdempotent_apply_outer_collapse (m : ℕ)
   intros a _
   rw [Finset.sum_eq_single (.id v)]
   · -- b = .id v
-    rw [vertexIdempotent_apply_id, if_pos rfl, mul_one]
+    rw [vertexIdempotent_apply_id, ite_eq_left rfl, mul_one]
   · -- b ≠ .id v
     intros b _ hb
     cases b with
@@ -659,7 +663,7 @@ private lemma mul_vertexIdempotent_inner_id (m : ℕ)
     (if v = z then f (.id z) else 0) := by
   by_cases h_vz : v = z
   · subst h_vz
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rw [Finset.sum_eq_single (.id v)]
     · simp [pathMul_id_id]
     · intros a _ ha
@@ -669,20 +673,20 @@ private lemma mul_vertexIdempotent_inner_id (m : ℕ)
           rw [pathMul_id_id]
           by_cases h : v' = v
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro _
             exact ha rfl
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u' w' =>
         have h_pm : pathMul m (.edge u' w') (.id v) ≠ some (.id v) := by
           rw [pathMul_edge_id]
           by_cases h : w' = v
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
-  · rw [if_neg h_vz]
+  · rw [ite_eq_right h_vz]
     apply Finset.sum_eq_zero
     intros a _
     cases a with
@@ -691,20 +695,20 @@ private lemma mul_vertexIdempotent_inner_id (m : ℕ)
         rw [pathMul_id_id]
         by_cases h : v' = v
         · subst h
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           intro h_eq
           have h_inj := Option.some.inj h_eq
           injection h_inj with h_v_eq_z
           exact h_vz h_v_eq_z
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
     | edge u' w' =>
       have h_pm : pathMul m (.edge u' w') (.id v) ≠ some (.id z) := by
         rw [pathMul_edge_id]
         by_cases h : w' = v
         · subst h; simp
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
 
 /-- **Helper: inner sum at `c = .edge u w` (right-multiplication case).** -/
 private lemma mul_vertexIdempotent_inner_edge (m : ℕ)
@@ -714,7 +718,7 @@ private lemma mul_vertexIdempotent_inner_edge (m : ℕ)
     (if v = w then f (.edge u w) else 0) := by
   by_cases h_vw : v = w
   · subst h_vw
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rw [Finset.sum_eq_single (.edge u v)]
     · simp [pathMul_edge_id]
     · intros a _ ha
@@ -724,14 +728,14 @@ private lemma mul_vertexIdempotent_inner_edge (m : ℕ)
           rw [pathMul_id_id]
           by_cases h : v' = v
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u' w' =>
         have h_pm : pathMul m (.edge u' w') (.id v) ≠ some (.edge u v) := by
           rw [pathMul_edge_id]
           by_cases h : w' = v
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro h_eq
             have h_inj := Option.some.inj h_eq
             injection h_inj with h_u_eq h_w_eq
@@ -739,10 +743,10 @@ private lemma mul_vertexIdempotent_inner_edge (m : ℕ)
             -- Hence ha : .edge u' v ≠ .edge u v becomes .edge u v ≠ .edge u v.
             apply ha
             rw [h_u_eq]
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
-  · rw [if_neg h_vw]
+  · rw [ite_eq_right h_vw]
     apply Finset.sum_eq_zero
     intros a _
     cases a with
@@ -751,20 +755,20 @@ private lemma mul_vertexIdempotent_inner_edge (m : ℕ)
         rw [pathMul_id_id]
         by_cases h : v' = v
         · subst h; simp
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
     | edge u' w' =>
       have h_pm : pathMul m (.edge u' w') (.id v) ≠ some (.edge u w) := by
         rw [pathMul_edge_id]
         by_cases h : w' = v
-        · rw [if_pos h]
+        · rw [ite_eq_left h]
           intro h_eq
           have h_inj := Option.some.inj h_eq
           injection h_inj with h_u_eq h_w_eq
           -- h : w' = v, h_w_eq : w' = w. So v = w by transitivity.
           exact h_vw (h.symm.trans h_w_eq)
-        · rw [if_neg h]; simp
-      rw [if_neg h_pm, mul_zero]
+        · rw [ite_eq_right h]; simp
+      rw [ite_eq_right h_pm, mul_zero]
 
 /-- **Bilinear formula for `f * e_v` evaluated at `c = .id z`.** -/
 theorem mul_vertexIdempotent_apply_id (m : ℕ) (f : pathAlgebraQuotient m)
@@ -1007,16 +1011,16 @@ theorem pathAlgebra_one_mul (m : ℕ) (f : pathAlgebraQuotient m) :
     -- ∑_v (e_v * f) (.id z) = ∑_v (if v = z then f(.id z) else 0) = f(.id z)
     simp_rw [vertexIdempotent_mul_apply_id]
     rw [Finset.sum_eq_single z]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
     · intros v _ hv
-      rw [if_neg hv]
+      rw [ite_eq_right hv]
     · intro h; exact absurd (Finset.mem_univ _) h
   | edge u w =>
     simp_rw [vertexIdempotent_mul_apply_edge]
     rw [Finset.sum_eq_single u]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
     · intros v _ hv
-      rw [if_neg hv]
+      rw [ite_eq_right hv]
     · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- **`f * 1 = f` in the path algebra** (Layer 3.2). -/
@@ -1031,18 +1035,18 @@ theorem pathAlgebra_mul_one (m : ℕ) (f : pathAlgebraQuotient m) :
     -- ∑_v (f * e_v) (.id z) = ∑_v (if v = z then f(.id z) else 0) = f(.id z)
     simp_rw [mul_vertexIdempotent_apply_id]
     rw [Finset.sum_eq_single z]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
     · intros v _ hv
-      rw [if_neg hv]
+      rw [ite_eq_right hv]
     · intro h; exact absurd (Finset.mem_univ _) h
   | edge u w =>
     -- For c = .edge u w: f * e_v at .edge u w = (if v = w then f(.edge u w) else 0).
     -- Sum over v: only v = w contributes f(.edge u w).
     simp_rw [mul_vertexIdempotent_apply_edge]
     rw [Finset.sum_eq_single w]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
     · intros v _ hv
-      rw [if_neg hv]
+      rw [ite_eq_right hv]
     · intro h; exact absurd (Finset.mem_univ _) h
 
 -- ============================================================================
@@ -1163,11 +1167,11 @@ theorem pathAlgebra_decompose (m : ℕ) (f : pathAlgebraQuotient m) :
     rw [Finset.sum_eq_single z]
     · show f (.id z) = (f (.id z) • vertexIdempotent m z) (.id z)
       show f (.id z) = f (.id z) * vertexIdempotent m z (.id z)
-      rw [vertexIdempotent_apply_id, if_pos rfl, mul_one]
+      rw [vertexIdempotent_apply_id, ite_eq_left rfl, mul_one]
     · intros v _ hv
       show (f (.id v) • vertexIdempotent m v) (.id z) = 0
       show f (.id v) * vertexIdempotent m v (.id z) = 0
-      rw [vertexIdempotent_apply_id, if_neg hv]
+      rw [vertexIdempotent_apply_id, ite_eq_right hv]
       ring
     · intro h; exact absurd (Finset.mem_univ _) h
   | edge u w =>
@@ -1186,7 +1190,7 @@ theorem pathAlgebra_decompose (m : ℕ) (f : pathAlgebraQuotient m) :
           Finset.sum_apply _ _ _]
     rw [Finset.sum_eq_single (u, w)]
     · show f (.edge u w) = f (.edge u w) * arrowElement m u w (.edge u w)
-      rw [arrowElement_apply_edge, if_pos ⟨rfl, rfl⟩, mul_one]
+      rw [arrowElement_apply_edge, ite_eq_left ⟨rfl, rfl⟩, mul_one]
     · rintro ⟨u', w'⟩ _ hp
       show f (.edge u' w') * arrowElement m u' w' (.edge u w) = 0
       rw [arrowElement_apply_edge]
@@ -1194,7 +1198,7 @@ theorem pathAlgebra_decompose (m : ℕ) (f : pathAlgebraQuotient m) :
       · obtain ⟨h_u, h_w⟩ := h
         subst h_u; subst h_w
         exact absurd rfl hp
-      · rw [if_neg h]; ring
+      · rw [ite_eq_right h]; ring
     · intro h; exact absurd (Finset.mem_univ _) h
 
 -- ============================================================================
@@ -1227,18 +1231,18 @@ theorem pathAlgebraMul_apply_id (m : ℕ) (f g : pathAlgebraQuotient m)
           rw [pathMul_id_id]
           by_cases h : z = w'
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro _
             exact hb rfl
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u' w' =>
         have h_pm : pathMul m (.id z) (.edge u' w') ≠ some (.id z) := by
           rw [pathMul_id_edge]
           by_cases h : z = u'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
   · intros a _ ha
     apply Finset.sum_eq_zero
@@ -1252,20 +1256,20 @@ theorem pathAlgebraMul_apply_id (m : ℕ) (f g : pathAlgebraQuotient m)
           rw [pathMul_id_id]
           by_cases h : v' = w'
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro h_eq
             have h_inj := Option.some.inj h_eq
             injection h_inj with h_eq2
             exact h_ne h_eq2
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u' w' =>
         have h_pm : pathMul m (.id v') (.edge u' w') ≠ some (.id z) := by
           rw [pathMul_id_edge]
           by_cases h : v' = u'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     | edge u' v' =>
       cases b with
       | id w' =>
@@ -1273,8 +1277,8 @@ theorem pathAlgebraMul_apply_id (m : ℕ) (f g : pathAlgebraQuotient m)
           rw [pathMul_edge_id]
           by_cases h : v' = w'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u'' w'' =>
         rw [pathMul_edge_edge_none]; simp
   · intro h; exact absurd (Finset.mem_univ _) h
@@ -1327,19 +1331,19 @@ theorem pathAlgebraMul_apply_edge (m : ℕ) (f g : pathAlgebraQuotient m)
         have h_pm : pathMul m (.id u) (.id w') ≠ some (.edge u v) := by
           rw [pathMul_id_id]; by_cases h : u = w'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u'' w'' =>
         have h_pm : pathMul m (.id u) (.edge u'' w'') ≠ some (.edge u v) := by
           rw [pathMul_id_edge]; by_cases h : u = u''
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro h_eq
             have h_inj := Option.some.inj h_eq
             injection h_inj with h_u_eq h_w_eq
             exact hb (by rw [h_w_eq])
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h]
   rw [show (∑ b, f (.edge u v) * g b *
             (if pathMul m (.edge u v) b = some (.edge u v) then (1:ℚ) else 0)) =
@@ -1352,11 +1356,11 @@ theorem pathAlgebraMul_apply_edge (m : ℕ) (f g : pathAlgebraQuotient m)
         have h_pm : pathMul m (.edge u v) (.id w') ≠ some (.edge u v) := by
           rw [pathMul_edge_id]; by_cases h : v = w'
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro _
             exact hb rfl
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u'' w'' =>
         rw [pathMul_edge_edge_none]; simp
     · intro h; exact absurd (Finset.mem_univ _) h]
@@ -1381,19 +1385,19 @@ theorem pathAlgebraMul_apply_edge (m : ℕ) (f g : pathAlgebraQuotient m)
         have h_pm : pathMul m (.id v') (.id w') ≠ some (.edge u v) := by
           rw [pathMul_id_id]; by_cases h : v' = w'
           · subst h; simp
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u'' w'' =>
         have h_pm : pathMul m (.id v') (.edge u'' w'') ≠ some (.edge u v) := by
           rw [pathMul_id_edge]; by_cases h : v' = u''
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro h_eq
             have h_inj := Option.some.inj h_eq
             injection h_inj with h_uu h_ww
             exact h_v_ne_u h_uu
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
     | edge u' w' =>
       have h_ne_uv : ¬ (u' = u ∧ w' = v) := fun h => by
         obtain ⟨h_u, h_w⟩ := h
@@ -1404,13 +1408,13 @@ theorem pathAlgebraMul_apply_edge (m : ℕ) (f g : pathAlgebraQuotient m)
         have h_pm : pathMul m (.edge u' w') (.id w'') ≠ some (.edge u v) := by
           rw [pathMul_edge_id]; by_cases h : w' = w''
           · subst h
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             intro h_eq
             have h_inj := Option.some.inj h_eq
             injection h_inj with h_u_eq h_w_eq
             exact h_ne_uv ⟨h_u_eq, h_w_eq⟩
-          · rw [if_neg h]; simp
-        rw [if_neg h_pm, mul_zero]
+          · rw [ite_eq_right h]; simp
+        rw [ite_eq_right h_pm, mul_zero]
       | edge u'' w'' =>
         rw [pathMul_edge_edge_none]; simp]
   ring
@@ -1508,14 +1512,14 @@ theorem vertexIdempotent_isIdempotentElem (m : ℕ) (v : Fin m) :
   unfold IsIdempotentElem
   show pathAlgebraMul m (vertexIdempotent m v) (vertexIdempotent m v) =
        vertexIdempotent m v
-  rw [vertexIdempotent_mul_vertexIdempotent, if_pos rfl]
+  rw [vertexIdempotent_mul_vertexIdempotent, ite_eq_left rfl]
 
 /-- **Vertex idempotent is non-zero.** -/
 theorem vertexIdempotent_ne_zero (m : ℕ) (v : Fin m) :
     vertexIdempotent m v ≠ 0 := by
   intro h_eq
   have h_at_v := congrFun h_eq (.id v)
-  rw [vertexIdempotent_apply_id, if_pos rfl] at h_at_v
+  rw [vertexIdempotent_apply_id, ite_eq_left rfl] at h_at_v
   -- h_at_v : 1 = (0 : pathAlgebraQuotient m) (.id v)
   -- (0 : pathAlgebraQuotient m) (.id v) = 0
   show False
@@ -1582,7 +1586,7 @@ private lemma vertexIdempotent_decomp_lambda_at_v (m : ℕ) (v : Fin m)
   -- And λ_1 ∈ {0, 1} from b₁ idempotent.
   have h_sum_v : b₁ (.id v) + b₂ (.id v) = 1 := by
     have h := congrFun h_sum (.id v)
-    rw [vertexIdempotent_apply_id, if_pos rfl] at h
+    rw [vertexIdempotent_apply_id, ite_eq_left rfl] at h
     show b₁ (.id v) + b₂ (.id v) = 1
     show b₁ (.id v) + b₂ (.id v) = 1
     have h_pi : (b₁ + b₂) (.id v) = b₁ (.id v) + b₂ (.id v) := rfl
@@ -1620,7 +1624,7 @@ private lemma vertexIdempotent_decomp_lambda_off_v (m : ℕ) (v : Fin m)
   -- Combined with idempotency b₁(.id w) ∈ {0, 1}, b₁ * b₂ = 0 ⇒ both must be 0.
   have h_sum_w : b₁ (.id w) + b₂ (.id w) = 0 := by
     have h := congrFun h_sum (.id w)
-    rw [vertexIdempotent_apply_id, if_neg (Ne.symm h_w_ne)] at h
+    rw [vertexIdempotent_apply_id, ite_eq_right (Ne.symm h_w_ne)] at h
     have h_pi : (b₁ + b₂) (.id w) = b₁ (.id w) + b₂ (.id w) := rfl
     rw [h_pi] at h
     linarith
@@ -1808,9 +1812,9 @@ theorem exists_nonVertex_idempotent (m : ℕ) (h_m : 2 ≤ m) :
     rw [pathAlgebra_left_distrib, pathAlgebra_right_distrib,
         pathAlgebra_right_distrib]
     -- = e_v * e_v + α(v,w) * e_v + e_v * α(v,w) + α(v,w) * α(v,w)
-    rw [vertexIdempotent_mul_vertexIdempotent, if_pos rfl]
-    rw [arrowElement_mul_vertexIdempotent, if_neg h_vw.symm]
-    rw [vertexIdempotent_mul_arrowElement, if_pos rfl]
+    rw [vertexIdempotent_mul_vertexIdempotent, ite_eq_left rfl]
+    rw [arrowElement_mul_vertexIdempotent, ite_eq_right h_vw.symm]
+    rw [vertexIdempotent_mul_arrowElement, ite_eq_left rfl]
     rw [arrowElement_mul_arrowElement_eq_zero]
     -- e_v + 0 + α(v,w) + 0 = e_v + α(v,w)
     simp [add_zero]
@@ -1822,7 +1826,7 @@ theorem exists_nonVertex_idempotent (m : ℕ) (h_m : 2 ≤ m) :
     have h_lhs : (vertexIdempotent m v + arrowElement m v w) (.edge v w) = 1 := by
       show vertexIdempotent m v (.edge v w) + arrowElement m v w (.edge v w) = 1
       rw [vertexIdempotent_apply_edge, arrowElement_apply_edge,
-          if_pos ⟨rfl, rfl⟩]
+          ite_eq_left ⟨rfl, rfl⟩]
       ring
     have h_rhs : vertexIdempotent m v' (.edge v w) = 0 :=
       vertexIdempotent_apply_edge m v' v w
@@ -1853,7 +1857,7 @@ theorem vertexIdempotent_completeOrthogonalIdempotents (m : ℕ) :
   ortho := by
     intro v w h_ne
     show pathAlgebraMul m (vertexIdempotent m v) (vertexIdempotent m w) = 0
-    rw [vertexIdempotent_mul_vertexIdempotent, if_neg h_ne]
+    rw [vertexIdempotent_mul_vertexIdempotent, ite_eq_right h_ne]
   complete := by
     -- Goal: ∑ v : Fin m, vertexIdempotent m v = 1.
     -- `1 = pathAlgebraOne m = ∑ v, vertexIdempotent m v` is `rfl` by the

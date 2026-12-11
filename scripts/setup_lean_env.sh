@@ -40,24 +40,24 @@ ELAN_HOME_DEFAULT="${HOME}/.elan"
 ELAN_HOME_DIR="${ELAN_HOME:-$ELAN_HOME_DEFAULT}"
 ELAN_ENV_FILE="${ELAN_HOME_DIR}/env"
 LEAN_TOOLCHAIN_FILE="${ROOT_DIR}/lean-toolchain"
-ELAN_INSTALLER_URL="https://raw.githubusercontent.com/leanprover/elan/87f5ec2f5627dd3df16b346733147412c3ddeef1/elan-init.sh"
-ELAN_INSTALLER_SHA256="4bacca9502cb89736fe63d2685abc2947cfbf34dc87673504f1bb4c43eda9264"
+ELAN_INSTALLER_URL="https://raw.githubusercontent.com/leanprover/elan/36ddaff586712bd1b667caf5ee2a55137eb5a89a/elan-init.sh"
+ELAN_INSTALLER_SHA256="a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53"
 
 # Pin elan binary release version for direct download path.
-ELAN_BINARY_VERSION="v4.2.1"
-ELAN_BINARY_SHA256_X86="4e717523217af592fa2d7b9c479410a31816c065d66ccbf0c2149337cfec0f5c"
-ELAN_BINARY_SHA256_ARM="bb78726ace6a912c7122a389018bcd69d9122ce04659800101392f7db380d3b3"
+ELAN_BINARY_VERSION="v4.5.0"
+ELAN_BINARY_SHA256_X86="797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4"
+ELAN_BINARY_SHA256_ARM="bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695"
 
-# SHA-256 hashes for the Lean toolchain archives (v4.30.0-rc1).
+# SHA-256 hashes for the Lean toolchain archives (v4.36.0).
 # To regenerate after version bump:
-#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.30.0-rc1/lean-4.30.0-rc1-linux.tar.zst" | sha256sum
-#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.30.0-rc1/lean-4.30.0-rc1-linux_aarch64.tar.zst" | sha256sum
-#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.30.0-rc1/lean-4.30.0-rc1-linux.zip" | sha256sum
-#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.30.0-rc1/lean-4.30.0-rc1-linux_aarch64.zip" | sha256sum
-LEAN_TOOLCHAIN_SHA256_ZST_X86="37c2913cf41b49f33ab2eebc449d12394081817315c9f915af1ff43f1642de42"
-LEAN_TOOLCHAIN_SHA256_ZST_ARM="66593bc683fbf6acd889353b37704f6ba088b07e1224bc560d01e291f6e57502"
-LEAN_TOOLCHAIN_SHA256_ZIP_X86="b2293b2003350c456aec8f954f75e0743a1cf0b63e3127e0c90d7c430e7dec49"
-LEAN_TOOLCHAIN_SHA256_ZIP_ARM="a70829d2f2ea1b1752b6b805b2b2acb76b3e38be4ee71e6717d5ed8f9d8467e1"
+#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst" | sha256sum
+#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux_aarch64.tar.zst" | sha256sum
+#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.zip" | sha256sum
+#   curl -fsSL "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux_aarch64.zip" | sha256sum
+LEAN_TOOLCHAIN_SHA256_ZST_X86="2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+LEAN_TOOLCHAIN_SHA256_ZST_ARM="35471998152191ef809418ce5bf61f8fc5f209e5e3be05b48bdc4949fdb3e726"
+LEAN_TOOLCHAIN_SHA256_ZIP_X86="92a996be487b48e1c2f2985be6b150490475c94d02f5a5e26665a9dab780902a"
+LEAN_TOOLCHAIN_SHA256_ZIP_ARM="3f738f79418929e215b69661c7cc34dba193ee1db648cb9b5020efbd9118bab6"
 
 # -------- Parse toolchain spec early (needed by fast-path) --------
 if [ ! -f "${LEAN_TOOLCHAIN_FILE}" ]; then

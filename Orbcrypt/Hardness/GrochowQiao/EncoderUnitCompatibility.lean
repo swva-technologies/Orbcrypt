@@ -27,7 +27,11 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.1.5 — Encoder unit-compatibility" for the work-unit specification.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+
+@[expose] public section
 
 /-!
 # Encoder unit-compatibility identity (Sub-task A.1.5)
@@ -104,7 +108,7 @@ private theorem encoder_vertex_vertex_eq
                 hsk]
           -- Goal: 1 = if v = v ∧ SlotKind.vertex v = SlotKind.vertex v then 1 else 0
           -- Both conjuncts are rfl, so the if returns 1.
-          rw [if_pos ⟨rfl, rfl⟩]
+          rw [ite_eq_left ⟨rfl, rfl⟩]
         · -- v ≠ w': encoder = 0; condition `SlotKind.vertex w' = SlotKind.vertex v` is false.
           have h_ne :
               pathMul m
@@ -126,7 +130,7 @@ private theorem encoder_vertex_vertex_eq
                 hk h_ne]
           -- Goal: 0 = if v = v ∧ SlotKind.vertex w' = SlotKind.vertex v then 1 else 0
           -- The second conjunct fails: SlotKind.vertex w' = SlotKind.vertex v ↔ w' = v ↔ False (hvw').
-          exact (if_neg (fun ⟨_, h⟩ => hvw' (SlotKind.vertex.inj h).symm)).symm
+          exact (ite_eq_right (fun ⟨_, h⟩ => hvw' (SlotKind.vertex.inj h).symm)).symm
     | arrow u' w' =>
         -- pathMul (id v) (id v) = some (id v); but slot_k = arrow u' w' ≠ id v.
         have h_ne :
@@ -148,7 +152,7 @@ private theorem encoder_vertex_vertex_eq
               hk h_ne]
         -- Goal: 0 = if v = v ∧ SlotKind.arrow u' w' = SlotKind.vertex v then 1 else 0
         -- SlotKind.arrow ≠ SlotKind.vertex (different constructors).
-        exact (if_neg (by rintro ⟨_, h⟩; cases h)).symm
+        exact (ite_eq_right (by rintro ⟨_, h⟩; cases h)).symm
   · -- v ≠ w: pathMul (id v) (id w) = none ⇒ encoder = 0.
     have h_ne :
         pathMul m
@@ -169,7 +173,7 @@ private theorem encoder_vertex_vertex_eq
           hk h_ne]
     -- Goal: 0 = if v = w ∧ slotEquiv m k = .vertex v then 1 else 0
     -- First conjunct `v = w` is false (hvw).
-    exact (if_neg (fun ⟨h, _⟩ => hvw h)).symm
+    exact (ite_eq_right (fun ⟨h, _⟩ => hvw h)).symm
 
 /-- **Helper:** at vertex slot `i = (slotEquiv m).symm (.vertex v)` with
 arrow target `j = (slotEquiv m).symm (.arrow u w)` (a present arrow,
@@ -207,7 +211,7 @@ private theorem encoder_vertex_arrow_eq
               (by unfold isPathAlgebraSlot
                   rw [Equiv.apply_symm_apply]; exact h_adj)
               hk h_ne]
-        exact (if_neg (by rintro ⟨_, h⟩; cases h)).symm
+        exact (ite_eq_right (by rintro ⟨_, h⟩; cases h)).symm
     | arrow u' w' =>
         by_cases huw' : u' = v ∧ w' = w
         · obtain ⟨hu', hw'⟩ := huw'
@@ -222,7 +226,7 @@ private theorem encoder_vertex_arrow_eq
                 (by rw [Equiv.apply_symm_apply])
                 (by rw [Equiv.apply_symm_apply])
                 hsk h_adj]
-          rw [if_pos ⟨rfl, rfl⟩]
+          rw [ite_eq_left ⟨rfl, rfl⟩]
         · have h_ne :
               pathMul m
                 (slotToArrow m (slotEquiv m
@@ -244,7 +248,7 @@ private theorem encoder_vertex_arrow_eq
                 hk h_ne]
           -- Goal: 0 = if v = v ∧ SlotKind.arrow u' w' = SlotKind.arrow v w then 1 else 0
           -- The condition's second conjunct: SlotKind.arrow u' w' = SlotKind.arrow v w iff u' = v ∧ w' = w (false by huw').
-          exact (if_neg (by
+          exact (ite_eq_right (by
             rintro ⟨_, h⟩
             apply huw'
             injection h with h1 h2
@@ -260,7 +264,7 @@ private theorem encoder_vertex_arrow_eq
       rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
       show pathMul m (QuiverArrow.id v) (QuiverArrow.edge u w) ≠
            some (slotToArrow m (slotEquiv m k))
-      rw [pathMul_id_edge, if_neg hvu]
+      rw [pathMul_id_edge, ite_eq_right hvu]
       intro h; cases h
     rw [encoder_zero_at_remaining_path_triples m adj
           ((slotEquiv m).symm (.vertex v))
@@ -270,7 +274,7 @@ private theorem encoder_vertex_arrow_eq
           (by unfold isPathAlgebraSlot
               rw [Equiv.apply_symm_apply]; exact h_adj)
           hk h_ne]
-    exact (if_neg (fun ⟨h, _⟩ => hvu h)).symm
+    exact (ite_eq_right (fun ⟨h, _⟩ => hvu h)).symm
 
 -- ============================================================================
 -- A.1.5 — Encoder unit-compatibility (headline theorem).
@@ -336,7 +340,7 @@ theorem encoder_unit_compatibility
             | arrow u' w' =>
                 rw [hsk] at h_match
                 simp [slotToArrow] at h_match
-          -- Now apply if_pos with explicit ⟨_, h_slot_k⟩.  The first
+          -- Now apply ite_eq_left with explicit ⟨_, h_slot_k⟩.  The first
           -- conjunct `w = w` is presented by Lean's elaboration as `True`
           -- (rather than `w = w` literally) because the `Decidable`-instance
           -- machinery for the And condition reduces the trivially-decidable
@@ -344,16 +348,16 @@ theorem encoder_unit_compatibility
           -- decided form during elaboration of the `if` term.  Use
           -- `True.intro` (= `trivial`) as the first witness — semantically
           -- equivalent to `rfl : w = w` since both inhabit the proposition.
-          rw [if_pos h_match, if_pos ⟨True.intro, h_slot_k⟩]
-        · rw [if_neg h_match]
-          rw [if_neg]
+          rw [ite_eq_left h_match, ite_eq_left ⟨True.intro, h_slot_k⟩]
+        · rw [ite_eq_right h_match]
+          rw [ite_eq_right]
           rintro ⟨_, h⟩
           apply h_match
           rw [h]
       · -- For v ≠ w: encoder factor is 0 (different vertex sources).
         intro v _ h_v_ne_w
         rw [encoder_vertex_vertex_eq m adj k v w hk]
-        rw [if_neg]
+        rw [ite_eq_right]
         rintro ⟨h, _⟩
         exact h_v_ne_w h
       · intro h_not_mem
@@ -390,18 +394,18 @@ theorem encoder_unit_compatibility
                 -- `slotEquiv m k` → `SlotKind.arrow u' w'` in the goal.
                 subst h1; subst h2
                 rfl
-          -- Apply if_pos with explicit ⟨True.intro, h_slot_k⟩.  As in the
+          -- Apply ite_eq_left with explicit ⟨True.intro, h_slot_k⟩.  As in the
           -- vertex-vertex case above, the first conjunct's expected type is
           -- `True` due to `Decidable`-instance normalization of `u = u`.
-          rw [if_pos h_match, if_pos ⟨True.intro, h_slot_k⟩]
-        · rw [if_neg h_match]
-          rw [if_neg]
+          rw [ite_eq_left h_match, ite_eq_left ⟨True.intro, h_slot_k⟩]
+        · rw [ite_eq_right h_match]
+          rw [ite_eq_right]
           rintro ⟨_, h⟩
           apply h_match
           rw [h]
       · intro v _ h_v_ne_u
         rw [encoder_vertex_arrow_eq m adj k v u w h_adj hk]
-        rw [if_neg]
+        rw [ite_eq_right]
         rintro ⟨h, _⟩
         exact h_v_ne_u h
       · intro h_not_mem

@@ -17,11 +17,11 @@ package "orbcrypt" where
     ⟨`linter.docPrime, true⟩
   ]
 
--- Pinned to Mathlib4 commit fa6418a8 (matches lake-manifest.json),
--- compatible with lean4:v4.30.0-rc1 (see lean-toolchain). The roadmap moves
--- to VCVio's pin (Lean v4.36.0, Mathlib fc4f59e); see
--- docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md § 8.
-require "leanprover-community" / "mathlib" @ git "fa6418a815fa14843b7f0a19fe5983831c5f870e"
+-- Pinned to Mathlib4 commit fc4f59e (tag v4.36.0, matches lake-manifest.json)
+-- with lean4:v4.36.0, the pin VCVio uses. Follow VCVio's pin, never ahead of
+-- it; see docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md § 8.
+-- The `from git <url>` form avoids a Reservoir lookup during `lake update`.
+require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 -- The explicit `andSubmodules` glob bounds the default target to the root
 -- module `Orbcrypt` and every `Orbcrypt.*` submodule, so stray files outside

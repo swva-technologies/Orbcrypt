@@ -30,15 +30,19 @@ GL³ tensor isomorphism), this discharges
 bijecting path-algebra slots between adj₁ and adj₂.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
-import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivFromGL3
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
-import Orbcrypt.Hardness.GrochowQiao.Reverse
-import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
-import Orbcrypt.Hardness.GrochowQiao.Forward
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
-import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+public import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivFromGL3
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
+public import Orbcrypt.Hardness.GrochowQiao.Reverse
+public import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
+public import Orbcrypt.Hardness.GrochowQiao.Forward
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
+
+@[expose] public section
 
 /-!
 # Final discharge of Phase 3 research-scope Props (Sub-task A.6.3)

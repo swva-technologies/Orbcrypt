@@ -22,11 +22,15 @@ See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` § "R-TI
 Layer T2" for the work-unit decomposition.
 -/
 
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Data.Rat.Defs
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
-import Orbcrypt.Hardness.TensorAction
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Data.Rat.Defs
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+public import Orbcrypt.Hardness.TensorAction
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao structure tensor encoder (Layer T2)
@@ -373,7 +377,7 @@ theorem grochowQiaoEncode_nonzero_of_pos_dim (m : ℕ) (h_m : 1 ≤ m)
     congrFun (congrFun (congrFun h_eq i) i) i
   -- Now compute grochowQiaoEncode m adj i i i:
   unfold grochowQiaoEncode at h_apply
-  rw [if_pos] at h_apply
+  rw [ite_eq_left] at h_apply
   · -- The if-pos branch: pathSlotStructureConstant m i i i.
     unfold pathSlotStructureConstant at h_apply
     -- slotToArrow (slotEquiv i) = slotToArrow (vertex v) = id v.
@@ -405,7 +409,7 @@ returns the path-algebra structure constant. -/
     grochowQiaoEncode m adj i j k =
     pathSlotStructureConstant m i j k := by
   unfold grochowQiaoEncode
-  rw [if_pos]
+  rw [ite_eq_left]
   exact ⟨hi, hj, hk⟩
 
 /-- **Encoder evaluation at the padding branch (first slot is padding).**
@@ -418,7 +422,7 @@ the ambient-matrix structure constant. -/
     grochowQiaoEncode m adj i j k =
     ambientSlotStructureConstant m i j k := by
   unfold grochowQiaoEncode
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨hi', _, _⟩
   exact Bool.noConfusion (hi'.symm.trans hi)
 
@@ -429,7 +433,7 @@ the ambient-matrix structure constant. -/
     grochowQiaoEncode m adj i j k =
     ambientSlotStructureConstant m i j k := by
   unfold grochowQiaoEncode
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨_, hj', _⟩
   exact Bool.noConfusion (hj'.symm.trans hj)
 
@@ -440,7 +444,7 @@ the ambient-matrix structure constant. -/
     grochowQiaoEncode m adj i j k =
     ambientSlotStructureConstant m i j k := by
   unfold grochowQiaoEncode
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨_, _, hk'⟩
   exact Bool.noConfusion (hk'.symm.trans hk)
 
@@ -603,7 +607,7 @@ theorem grochowQiaoEncode_padding_distinguishable
     -- Extract the ambient-structure-constant value from the encoder.
     have h_amb : grochowQiaoEncode m adj i j k =
                  ambientSlotStructureConstant m i j k := by
-      unfold grochowQiaoEncode; rw [if_neg h_path]
+      unfold grochowQiaoEncode; rw [ite_eq_right h_path]
     rw [h_amb] at h_nonzero
     -- The ambient constant is non-zero only when i = j ∧ j = k.
     by_cases h_eq : i = j ∧ j = k
@@ -621,7 +625,7 @@ theorem grochowQiaoEncode_padding_distinguishable
       exact ⟨h_false, h_false, h_false⟩
     · -- i ≠ j ∨ j ≠ k: the ambient constant is 0, contradicting h_nonzero.
       unfold ambientSlotStructureConstant at h_nonzero
-      rw [if_neg h_eq] at h_nonzero
+      rw [ite_eq_right h_eq] at h_nonzero
       exact absurd rfl h_nonzero
 
 end GrochowQiao

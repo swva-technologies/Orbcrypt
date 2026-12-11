@@ -29,7 +29,11 @@ equivariance from `PathAlgebra.lean`).
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 4 T-API-7.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+
+@[expose] public section
 
 /-!
 # σ-induced AlgEquiv on the path algebra
@@ -139,9 +143,9 @@ theorem quiverPermFun_apply_vertexIdempotent (m : ℕ) (σ : Equiv.Perm (Fin m))
     rw [quiverMap_id, vertexIdempotent_apply_id, vertexIdempotent_apply_id]
     by_cases h : v = σ⁻¹ w
     · have h' : σ v = w := by rw [h]; simp
-      rw [if_pos h, if_pos h']
+      rw [ite_eq_left h, ite_eq_left h']
     · have h' : σ v ≠ w := fun heq => h (by rw [← heq]; simp)
-      rw [if_neg h, if_neg h']
+      rw [ite_eq_right h, ite_eq_right h']
   | edge u w =>
     rw [quiverMap_edge, vertexIdempotent_apply_edge,
         vertexIdempotent_apply_edge]
@@ -164,11 +168,11 @@ theorem quiverPermFun_apply_arrowElement (m : ℕ) (σ : Equiv.Perm (Fin m))
     · by_cases h₂ : v = σ⁻¹ w
       · have h₁' : σ u = u' := by rw [h₁]; simp
         have h₂' : σ v = w := by rw [h₂]; simp
-        rw [if_pos ⟨h₁, h₂⟩, if_pos ⟨h₁', h₂'⟩]
+        rw [ite_eq_left ⟨h₁, h₂⟩, ite_eq_left ⟨h₁', h₂'⟩]
       · have h₂' : σ v ≠ w := fun heq => h₂ (by rw [← heq]; simp)
-        rw [if_neg (fun ⟨_, h⟩ => h₂ h), if_neg (fun ⟨_, h⟩ => h₂' h)]
+        rw [ite_eq_right (fun ⟨_, h⟩ => h₂ h), ite_eq_right (fun ⟨_, h⟩ => h₂' h)]
     · have h₁' : σ u ≠ u' := fun heq => h₁ (by rw [← heq]; simp)
-      rw [if_neg (fun ⟨h, _⟩ => h₁ h), if_neg (fun ⟨h, _⟩ => h₁' h)]
+      rw [ite_eq_right (fun ⟨h, _⟩ => h₁ h), ite_eq_right (fun ⟨h, _⟩ => h₁' h)]
 
 -- ============================================================================
 -- T-API-7.4 — Round-trip identity (σ⁻¹ ∘ σ = id).

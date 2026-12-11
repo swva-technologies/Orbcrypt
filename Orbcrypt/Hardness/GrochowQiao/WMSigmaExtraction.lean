@@ -28,8 +28,12 @@ post-2026-04-26 R-TI Phase F starter.
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 4 T-API-8.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
-import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+public import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+
+@[expose] public section
 
 /-!
 # Wedderburn–Mal'cev σ-extraction from σ-induced AlgEquiv

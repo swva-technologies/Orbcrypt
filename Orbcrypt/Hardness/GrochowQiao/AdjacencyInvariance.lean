@@ -32,9 +32,13 @@ Specifically:
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 5 T-API-9.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
-import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+public import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+
+@[expose] public section
 
 /-!
 # Adjacency invariance
@@ -84,9 +88,9 @@ theorem arrowElement_sandwich (m : ℕ) (u v : Fin m) :
   show pathAlgebraMul m (pathAlgebraMul m (vertexIdempotent m u)
         (arrowElement m u v)) (vertexIdempotent m v) = arrowElement m u v
   rw [vertexIdempotent_mul_arrowElement]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   rw [arrowElement_mul_vertexIdempotent]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 -- ============================================================================
 -- T-API-9.2 — Inner conjugation by `1 + j` fixes arrow elements (J²=0).

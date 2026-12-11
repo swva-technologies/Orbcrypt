@@ -21,9 +21,14 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.5.3 — Tensor stabilizer theorem" + "A.5.4 — Upgrade to AlgEquiv".
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Algebra.Algebra.Hom
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Algebra.Algebra.Hom
+import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Manin tensor-stabilizer theorem (Sub-tasks A.5.3 + A.5.4)
@@ -581,7 +586,7 @@ noncomputable def linearEquivOfBasisChange
     (h_rel : IsBasisChangeRelated (structureTensor b_A) (structureTensor b_B)
               P P_inv) :
     A ≃ₗ[F] B :=
-  LinearEquiv.ofLinear (linearMapOfBasisChange b_A b_B P)
+  LinearEquiv.ofLinearMap (linearMapOfBasisChange b_A b_B P)
     (linearMapOfBasisChange b_B b_A P_inv)
     (linearMapOfBasisChange_right_inv b_A b_B P P_inv h_rel.inv_left)
     (linearMapOfBasisChange_left_inv b_A b_B P P_inv h_rel.inv_right)

@@ -6,48 +6,50 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Orbcrypt.GroupAction.Basic
-import Orbcrypt.GroupAction.Canonical
-import Orbcrypt.GroupAction.CanonicalLexMin
-import Orbcrypt.GroupAction.Invariant
-import Orbcrypt.Hardness.CodeEquivalence
-import Orbcrypt.Hardness.TensorAction
-import Orbcrypt.Hardness.PetrankRoth.BitLayout
-import Orbcrypt.Hardness.PetrankRoth
-import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
-import Orbcrypt.Hardness.PetrankRoth.Reverse
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
-import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Forward
-import Orbcrypt.Hardness.GrochowQiao.PermMatrix
-import Orbcrypt.Hardness.GrochowQiao.Reverse
-import Orbcrypt.Hardness.GrochowQiao.TensorUnfold
-import Orbcrypt.Hardness.GrochowQiao.RankInvariance
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
-import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
-import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
-import Orbcrypt.Hardness.GrochowQiao.SlotBijection
-import Orbcrypt.Hardness.GrochowQiao.VertexPermDescent
-import Orbcrypt.Hardness.GrochowQiao.BlockDecomp
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
-import Orbcrypt.Hardness.GrochowQiao.WMSigmaExtraction
-import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
-import Orbcrypt.Hardness.GrochowQiao.Rigidity
-import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
-import Orbcrypt.Hardness.GrochowQiao.TensorIdentityPreservation
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivFromGL3
-import Orbcrypt.Hardness.GrochowQiao.EncoderUnitCompatibility
-import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
-import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
-import Orbcrypt.Hardness.GrochowQiao.PaddingInvariant
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
-import Orbcrypt.Hardness.GrochowQiao.Discharge
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgEquivSigma
-import Orbcrypt.Hardness.GrochowQiao
+module
+
+public import Orbcrypt.GroupAction.Basic
+public import Orbcrypt.GroupAction.Canonical
+public import Orbcrypt.GroupAction.CanonicalLexMin
+public import Orbcrypt.GroupAction.Invariant
+public import Orbcrypt.Hardness.CodeEquivalence
+public import Orbcrypt.Hardness.TensorAction
+public import Orbcrypt.Hardness.PetrankRoth.BitLayout
+public import Orbcrypt.Hardness.PetrankRoth
+public import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
+public import Orbcrypt.Hardness.PetrankRoth.Reverse
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+public import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Forward
+public import Orbcrypt.Hardness.GrochowQiao.PermMatrix
+public import Orbcrypt.Hardness.GrochowQiao.Reverse
+public import Orbcrypt.Hardness.GrochowQiao.TensorUnfold
+public import Orbcrypt.Hardness.GrochowQiao.RankInvariance
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+public import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
+public import Orbcrypt.Hardness.GrochowQiao.SlotBijection
+public import Orbcrypt.Hardness.GrochowQiao.VertexPermDescent
+public import Orbcrypt.Hardness.GrochowQiao.BlockDecomp
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+public import Orbcrypt.Hardness.GrochowQiao.WMSigmaExtraction
+public import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
+public import Orbcrypt.Hardness.GrochowQiao.Rigidity
+public import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+public import Orbcrypt.Hardness.GrochowQiao.TensorIdentityPreservation
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivFromGL3
+public import Orbcrypt.Hardness.GrochowQiao.EncoderUnitCompatibility
+public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
+public import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
+public import Orbcrypt.Hardness.GrochowQiao.PaddingInvariant
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.Discharge
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgEquivSigma
+public import Orbcrypt.Hardness.GrochowQiao
 
 /-!
 # Orbcrypt

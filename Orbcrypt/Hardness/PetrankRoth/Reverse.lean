@@ -6,9 +6,13 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Logic.Equiv.Fintype
-import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Logic.Equiv.Fintype
+public import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
+
+@[expose] public section
 
 /-!
 # Petrank–Roth reverse direction for simple graphs
@@ -417,7 +421,7 @@ theorem petrankRoth_reducesToCodewordSetEquiv : GIReducesToCodewordSetEquiv :=
 self-loop. -/
 theorem prEncode_one_eq (adj₁ adj₂ : Fin 1 → Fin 1 → Bool) :
     prEncode 1 adj₁ = prEncode 1 adj₂ := by
-  haveI : IsEmpty (Fin (numEdges 1)) := by
+  have : IsEmpty (Fin (numEdges 1)) := by
     rw [show numEdges 1 = 0 from rfl]
     infer_instance
   unfold prEncode
