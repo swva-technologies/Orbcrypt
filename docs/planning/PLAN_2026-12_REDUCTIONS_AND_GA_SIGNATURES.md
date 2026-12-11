@@ -1,6 +1,6 @@
 # Workstream plan: mechanised isomorphism reductions and verified group-action signatures
 
-**Status:** active, adopted 2026-12-11.
+**Status:** active, adopted 2026-12-11; decisions D1–D5 taken the same day (§ 13).
 **Supersedes:** every cipher-oriented plan under `docs/planning/` and the
 "Phase 15" C/C++ implementation scope.
 **Inputs:** the December 2026 audit of commit `e7e289b` (HGOE is broken; the
@@ -676,15 +676,15 @@ are retired. New labels for `docs/API_SURFACE.md`:
 
 ---
 
-## 13. Decisions for Adam
+## 13. Decisions (taken by Adam, 2026-12-11)
 
-| # | Decision | Recommendation |
-|---|----------|----------------|
-| D1 | Rename the Lean library / repository now that it is no longer a cipher | Rename after Phase 1A lands (e.g. library `IsoReductions`, repo kept); until then keep `Orbcrypt` to avoid churn |
-| D2 | Does the CE half of the paper require linear codes? | Yes (§ 2.2); otherwise drop CE from the title |
-| D3 | Toolchain bump timing | After the Phase 0 prune, in parallel with 1A |
-| D4 | Venue | ITP 2027 if 1D lands in time, else CPP 2028 |
-| D5 | Keep any cipher history in-tree? | Only `docs/HISTORY.md` + `docs/CIPHER_RETROSPECTIVE.md`; git keeps the rest |
+| # | Decision | Outcome |
+|---|----------|---------|
+| D1 | Rename the Lean library / repository | Rename the library after Phase 1A lands (e.g. `IsoReductions`); repository name kept |
+| D2 | Does the CE half of the paper require linear codes? | Yes. Phase 1D is in scope; if it slips past the deadline, CE leaves the title |
+| D3 | Toolchain bump timing | Right after the Phase 0 cleanup PR, in parallel with Phase 1A |
+| D4 | Venue | ITP 2027 if Phase 1D lands in time, else CPP 2028 |
+| D5 | Cipher history in-tree | Only `docs/HISTORY.md` and `docs/CIPHER_RETROSPECTIVE.md`; git keeps the rest |
 
 ---
 
