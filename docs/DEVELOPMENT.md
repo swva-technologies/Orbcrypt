@@ -130,9 +130,18 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   `mkSignature_euf_cma_twoKey_bound` / `mkSignatureSparse_euf_cma_twoKey_bound`
   restate the multi-key bounds on the two-key problem.
 
-Still to come (plan § 7): the canonical-form variant, where a second action `H`
-with `[SMulCommClass G H X]` and `cf : CanonicalForm H X` is quotiented out
-by comparing `cf.canon (r • x_c)` with the commitment.
+- the canonical-form variant (`TorsorSig/Sigma/Canonical.lean`): a second
+  action `H` with `[SMulCommClass G H X]` and `cf : CanonicalForm H X`. The
+  commitment is `cf.canon (h • x₀)`, verification compares
+  `cf.canon (r • x_c)` with it, and the relation `canonRel` asks for `g` with
+  `cf.canon (g • x₀) = cf.canon x₁`. Since the actions commute, `G` permutes
+  the `H`-orbits (`canon_smul_eq_canon_smul_iff`), which gives all four
+  properties; predictability takes `k` bounding `{g | g • x ∈ H • x}` (for
+  LESS, the automorphism group of the code). `canonSignature` and
+  `canonSignatureFixedWeight` carry the one-key bounds over.
+
+Still to come (plan § 7): the canonical-form variant with `s` keys (the full
+LESS shape), with the linear-code instance (2F).
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen

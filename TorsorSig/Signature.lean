@@ -11,6 +11,7 @@ public import TorsorSig.Sigma.Basic
 public import TorsorSig.Sigma.Parallel
 public import TorsorSig.Sigma.FixedWeight
 public import TorsorSig.Sigma.MultiKey
+public import TorsorSig.Sigma.Canonical
 public import VCVio.CryptoFoundations.FiatShamir.Sigma.Security
 
 /-!
@@ -43,6 +44,11 @@ read from a random oracle.
 * `mkSignatureSparse_euf_cma_bound` — the LESS shape: `n + 1` keys and
   challenges in `SparseChallenge t w n` (`w` rounds, each opened against a
   nonzero key), challenge term `1 / (C(t, w) · n ^ w)`.
+* `canonSignature_euf_cma_bound`, `canonSignatureFixedWeight_euf_cma_bound` —
+  the same two bounds as for `gaSignature` when commitments are canonical
+  forms under a second, commuting action `H` (`canonSigma`, as LESS commits
+  to codes up to a change of basis). Key recovery is then: find `g` with
+  `g • x₀` in the `H`-orbit of `x₁`.
 
 **Status.** The bounds are proved. Reading them as *security* of the schemes
 needs the assumption that key recovery (for `s` keys, the multi-target
@@ -364,5 +370,134 @@ theorem mkSignatureSparse_euf_cma_bound [Fintype G] (k : ℕ)
   simpa only [mul_zero, zero_add, challengeSpaceInv_sparseChallenge] using hred
 
 end sparse
+
+/-! ## Signatures modulo a second action -/
+
+section canonical
+
+variable {H : Type} [Group H] [MulAction H X] [SMulCommClass G H X]
+variable (cf : TorsorLib.CanonicalForm H X)
+
+/-- Key generation for the canonical-form protocol: base point `x₀ ← base`,
+secret `g ← G`, public key `(x₀, g • x₀)`. Finding a key means finding `g'`
+with `g' • x₀` in the `H`-orbit of `g • x₀`. -/
+def canonGenerable (base : ProbComp X) : GenerableRelation (X × X) G (canonRel G X cf) where
+  gen := do
+    let x₀ ← base
+    let g ← $ᵗ G
+    return ((x₀, g • x₀), g)
+  gen_sound := by
+    intro stmt g h
+    simp only [mem_support_bind_iff, mem_support_pure_iff, Prod.mk.injEq] at h
+    obtain ⟨x₀, -, g', -, rfl, rfl⟩ := h
+    simp [canonRel]
+
+/-- The canonical-form signature with `t` rounds: Fiat–Shamir applied to `t`
+parallel copies of `canonSigma`, whose commitments are canonical forms
+under `H`. -/
+abbrev canonSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
+  FiatShamir.inROM (sigmaParallel (canonSigma G X cf) t) (canonGenerable G X cf base) M
+
+/-- Honest canonical-form signatures verify. -/
+theorem canonSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
+    SignatureAlg.PerfectlyComplete (canonSignature G X cf base M t)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) :=
+  FiatShamir.perfectlyCorrect _ _ M
+    (sigmaParallel_perfectlyComplete (canonSigma_perfectlyComplete G X cf) t)
+
+/-- **EUF-CMA bound for the canonical-form signature.** As
+`gaSignature_euf_cma_bound`, with `k` bounding, for every `x`, the number of
+`g` that keep `g • x` in the `H`-orbit of `x`; the right-hand side is the
+success of an explicit algorithm that, given `(x₀, x₁)`, finds `g` with
+`g • x₀` in the `H`-orbit of `x₁`. -/
+theorem canonSignature_euf_cma_bound [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (canonSignature G X cf base M t))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := Fin t → Bool) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (canonGenerable G X cf base)
+          (FiatShamir.cmaReduction (sigmaParallel (canonSigma G X cf) t)
+            (canonGenerable G X cf base) M
+            (parallelSimTranscript (canonSimTranscript G X cf) t) adv qH)}[b = true] := by
+  have hred := FiatShamir.euf_cma_bound
+    (sigmaParallel (canonSigma G X cf) t) (canonGenerable G X cf base) M
+    (sigmaParallel_speciallySound (canonSigma_speciallySound G X cf) t)
+    (parallelSimTranscript (canonSimTranscript G X cf) t)
+    (ζ_zk := 0)
+    ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
+      (sigmaParallel_perfectHVZK (canonSigma_perfectHVZK G X cf) t))
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (sigmaParallel_simCommitPredictability (canonSigma_simCommitPredictability G X cf k hk) t)
+    adv qS qH hQ
+  simpa only [mul_zero, zero_add, challengeSpaceInv_fin_bool] using hred
+
+/-- The fixed-weight canonical-form signature: `t` parallel rounds of
+`canonSigma`, with the challenge restricted to weight-`w` subsets of the
+rounds. -/
+abbrev canonSignatureFixedWeight (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
+  FiatShamir.inROM
+    ((sigmaParallel (canonSigma G X cf) t).restrictChallenges
+      (FixedWeight.toBits (t := t) (w := w)))
+    (canonGenerable G X cf base) M
+
+/-- Honest fixed-weight canonical-form signatures verify. -/
+theorem canonSignatureFixedWeight_perfectlyComplete (base : ProbComp X) (M : Type) (t w : ℕ)
+    [Fact (w ≤ t)] :
+    SignatureAlg.PerfectlyComplete (canonSignatureFixedWeight G X cf base M t w)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := FixedWeight t w) M) :=
+  FiatShamir.perfectlyCorrect _ _ M
+    ((sigmaParallel_perfectlyComplete (canonSigma_perfectlyComplete G X cf) t).restrictChallenges
+      _)
+
+/-- **EUF-CMA bound for the fixed-weight canonical-form signature**, with
+challenge term `1 / C(t, w)`; HVZK comes from `canonSigma_specialHVZK`. -/
+theorem canonSignatureFixedWeight_euf_cma_bound [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t w : ℕ) [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary (canonSignatureFixedWeight G X cf base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := FixedWeight t w) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := FixedWeight t w) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (canonGenerable G X cf base)
+          (FiatShamir.cmaReduction
+            ((sigmaParallel (canonSigma G X cf) t).restrictChallenges
+              (FixedWeight.toBits (t := t) (w := w)))
+            (canonGenerable G X cf base) M
+            (restrictSimTranscript (parallelSpecialSim (canonSpecialSim G X cf) t)
+              (FixedWeight.toBits (t := t) (w := w)))
+            adv qH)}[b = true] := by
+  have : Inhabited (FixedWeight t w) := Classical.inhabited_of_nonempty inferInstance
+  have hred := FiatShamir.euf_cma_bound
+    ((sigmaParallel (canonSigma G X cf) t).restrictChallenges
+      (FixedWeight.toBits (t := t) (w := w)))
+    (canonGenerable G X cf base) M
+    ((sigmaParallel_speciallySound (canonSigma_speciallySound G X cf) t).restrictChallenges
+      _ (FixedWeight.toBits_injective (t := t) (w := w)))
+    (restrictSimTranscript (parallelSpecialSim (canonSpecialSim G X cf) t)
+              (FixedWeight.toBits (t := t) (w := w)))
+    (ζ_zk := 0)
+    ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
+      (restrictChallenges_perfectHVZK
+        (sigmaParallel_specialHVZK (canonSigma_specialHVZK G X cf) t) _))
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (restrictChallenges_simCommitPredictability
+      (parallelSpecialSim_specialPredictability
+        (canonSpecialSim_specialPredictability G X cf k hk) t) _)
+    adv qS qH hQ
+  simpa only [mul_zero, zero_add, challengeSpaceInv_fixedWeight] using hred
+
+end canonical
 
 end TorsorSig
