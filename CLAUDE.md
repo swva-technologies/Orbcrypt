@@ -125,7 +125,7 @@ TorsorSig/
   MultiTarget.lean                  Random self-reduction: two-key problem ≤ multi-target problem
 LESS.lean                            Root import file of the LESS instance (separate lean_lib, later extracted)
 LESS/
-  Monomial.lean                     Monomial group, its action on generator matrices, GL_k action, row spaces
+  Monomial.lean                     Monomial group, its action on generator matrices, GL_k action, row spaces, full rank
   Instance.lean                     One-key LESS signatures; key recovery is monomial code equivalence
 scripts/
   setup_lean_env.sh                 Lean environment setup

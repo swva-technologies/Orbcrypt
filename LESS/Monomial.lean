@@ -188,4 +188,66 @@ theorem areMonomialEquivalentLinear_of_mem_orbit [Fintype κ] [DecidableEq κ]
   refine ⟨g.perm, g.scale, ?_⟩
   rw [← rowSpace_monomial_smul, ← hA, rowSpace_gl_smul]
 
+/-! ## Monomial maps are linear automorphisms -/
+
+/-- The monomial map of `g` as a linear automorphism of `ι → F`. -/
+def Monomial.toLinearEquiv (g : Monomial ι F) : (ι → F) ≃ₗ[F] (ι → F) :=
+  LinearEquiv.ofLinearMap (monoCode g.perm g.scale) (monoCode g⁻¹.perm g⁻¹.scale)
+    (by
+      have h : ∀ j, (g.perm⁻¹ : Equiv.Perm ι).symm j = g.perm j := fun _ => rfl
+      ext x i
+      simp [Monomial.scale_inv, Monomial.perm_inv, h])
+    (by
+      ext x i
+      simp only [LinearMap.comp_apply, monoCode_apply, Monomial.scale_inv, Monomial.perm_inv,
+        LinearMap.id_coe, id_eq]
+      have h : (g.perm⁻¹ : Equiv.Perm ι).symm i = g.perm i := rfl
+      rw [h, Equiv.symm_apply_apply, ← mul_assoc, Units.inv_mul, one_mul])
+
+/-! ## Full-rank generator matrices -/
+
+/-- `k × n` generator matrices whose rows are a basis of the code they span
+(the row space has dimension `k`). Both actions preserve them. -/
+abbrev FullRank (F : Type) [Field F] (k n : ℕ) : Type :=
+  {M : Matrix (Fin k) (Fin n) F // Module.finrank F (rowSpace M) = k}
+
+namespace FullRank
+
+variable {k n : ℕ}
+
+instance : SMul (Monomial (Fin n) F) (FullRank F k n) :=
+  ⟨fun g M => ⟨g • M.1, by
+    rw [rowSpace_monomial_smul]
+    exact (LinearEquiv.finrank_map_eq (Monomial.toLinearEquiv g) _).trans M.2⟩⟩
+
+instance : SMul (GL (Fin k) F) (FullRank F k n) :=
+  ⟨fun A M => ⟨A • M.1, by rw [rowSpace_gl_smul]; exact M.2⟩⟩
+
+@[simp] theorem val_monomial_smul (g : Monomial (Fin n) F) (M : FullRank F k n) :
+    (g • M).1 = g • M.1 := rfl
+
+@[simp] theorem val_gl_smul (A : GL (Fin k) F) (M : FullRank F k n) :
+    (A • M).1 = A • M.1 := rfl
+
+instance : MulAction (Monomial (Fin n) F) (FullRank F k n) where
+  one_smul M := Subtype.ext (one_smul _ M.1)
+  mul_smul g h M := Subtype.ext (mul_smul g h M.1)
+
+instance : MulAction (GL (Fin k) F) (FullRank F k n) where
+  one_smul M := Subtype.ext (one_smul _ M.1)
+  mul_smul A B M := Subtype.ext (mul_smul A B M.1)
+
+instance : SMulCommClass (Monomial (Fin n) F) (GL (Fin k) F) (FullRank F k n) where
+  smul_comm g A M := Subtype.ext (smul_comm g A M.1)
+
+/-- A monomial element carrying `M₀` into the change-of-basis orbit of `M₁`
+is a monomial equivalence of the codes they generate. -/
+theorem areMonomialEquivalentLinear_of_mem_orbit {M₀ M₁ : FullRank F k n}
+    {g : Monomial (Fin n) F} (h : g • M₀ ∈ MulAction.orbit (GL (Fin k) F) M₁) :
+    AreMonomialEquivalentLinear (rowSpace M₀.1) (rowSpace M₁.1) := by
+  obtain ⟨A, hA⟩ := h
+  exact LESS.areMonomialEquivalentLinear_of_mem_orbit ⟨A, congrArg Subtype.val hA⟩
+
+end FullRank
+
 end LESS

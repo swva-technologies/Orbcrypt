@@ -480,15 +480,15 @@ end Canonical
 section LESSInstance
 
 example (F : Type) [Field F] (k n : ℕ) :
-    Nonempty (TorsorLib.CanonicalForm (GL (Fin k) F) (Matrix (Fin k) (Fin n) F)) :=
+    Nonempty (TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n)) :=
   ⟨TorsorLib.CanonicalForm.ofOrbitRep⟩
 
 example (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
-    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (Matrix (Fin k) (Fin n) F))
-    {M₀ M₁ : Matrix (Fin k) (Fin n) F} {g : LESS.Monomial (Fin n) F}
-    (h : TorsorSig.canonRel (LESS.Monomial (Fin n) F) (Matrix (Fin k) (Fin n) F) cf
+    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
+    {M₀ M₁ : LESS.FullRank F k n} {g : LESS.Monomial (Fin n) F}
+    (h : TorsorSig.canonRel (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf
       (M₀, M₁) g = true) :
-    TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀) (LESS.rowSpace M₁) :=
+    TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
   LESS.areMonomialEquivalentLinear_of_canonRel F k n cf h
 
 end LESSInstance

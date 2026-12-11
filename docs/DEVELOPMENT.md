@@ -148,6 +148,11 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   witness for `canonSigma` on this action is a monomial equivalence of the two
   codes (`areMonomialEquivalentLinear_of_canonRel`). The scheme takes the
   canonical form as a parameter; `CanonicalForm.ofOrbitRep` shows one exists.
+  The space is `FullRank F k n` (row space of dimension `k`), which both
+  actions preserve: over all matrices the predictability hypothesis would be
+  vacuous, since the zero matrix is fixed by every monomial element. On full
+  rank matrices the bound `b` is the size of the code's monomial automorphism
+  group, which is at least `q - 1` (scalar multiples).
 
 Still to come (plan § 7): the reduced row echelon form as the canonical form,
 the converse of `areMonomialEquivalentLinear_of_canonRel` for full-rank
