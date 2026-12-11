@@ -58,10 +58,9 @@ same diff.
 
 Paths are relative to `TorsorSig/`. The EUF-CMA theorem is an unconditional
 bound: forgery probability is bounded by the success probability of an
-explicit key-recovery algorithm. Citing it as *security* of a scheme needs
-the assumption that key recovery is hard for the key distribution, and the
-one-bit challenge space makes the bound useless until parallel repetition is
-added.
+explicit key-recovery algorithm, with challenge term `2⁻ᵗ` for `t` rounds.
+Citing it as *security* of a scheme needs the assumption that key recovery is
+hard for the key distribution.
 
 | Declaration | Module | Status |
 |-------------|--------|--------|
@@ -69,7 +68,10 @@ added.
 | `TorsorSig.gaSigma_speciallySound` | `Sigma/Basic.lean` | Proved |
 | `TorsorSig.gaSigma_perfectHVZK` (simulator `gaSimTranscript`) | `Sigma/Basic.lean` | Proved |
 | `TorsorSig.gaSigma_simCommitPredictability` (`β = k / \|G\|` when every stabiliser has at most `k` elements) | `Sigma/Basic.lean` | Proved |
-| `TorsorSig.gaSignature_perfectlyComplete` | `Signature.lean` | Proved |
-| `TorsorSig.gaSignature_euf_cma_bound` | `Signature.lean` | Proved (a bound; see above) |
+| `TorsorSig.sigmaParallel_perfectlyComplete`, `_speciallySound`, `_perfectHVZK` (any Σ-protocol, `t` copies) | `Sigma/Parallel.lean` | Proved |
+| `TorsorSig.sigmaParallel_simCommitPredictability` (`β ↦ β ^ t`) | `Sigma/Parallel.lean` | Proved |
+| `TorsorSig.sigmaProd_*`, `TorsorSig.sigmaMap_*`, `TorsorSig.sigmaUnit_*` (the same four properties for side-by-side composition, renaming and the trivial protocol) | `Sigma/Parallel.lean` | Proved |
+| `TorsorSig.gaSignature_perfectlyComplete` (`t` rounds) | `Signature.lean` | Proved |
+| `TorsorSig.gaSignature_euf_cma_bound` (`t` rounds, `β = (k / \|G\|) ^ t`, challenge term `2⁻ᵗ`) | `Signature.lean` | Proved (a bound; see above) |
 
 No declaration listed here is Statement only.

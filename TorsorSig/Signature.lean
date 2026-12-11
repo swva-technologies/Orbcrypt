@@ -8,6 +8,7 @@
 
 module
 public import TorsorSig.Sigma.Basic
+public import TorsorSig.Sigma.Parallel
 public import VCVio.CryptoFoundations.FiatShamir.Sigma.Security
 
 /-!
@@ -15,25 +16,26 @@ public import VCVio.CryptoFoundations.FiatShamir.Sigma.Security
 
 Key generation draws a base point `x₀` from a sampler `base`, a secret
 `g ← G`, and publishes `(x₀, g • x₀)`. Signing and verification are VCVio's
-Fiat–Shamir transform (`FiatShamir.inROM`) of `TorsorSig.gaSigma`, with the
-challenge bit read from a random oracle.
+Fiat–Shamir transform (`FiatShamir.inROM`) of `t` parallel copies of
+`TorsorSig.gaSigma` (`TorsorSig.sigmaParallel`), with the `t` challenge bits
+read from a random oracle.
 
 ## Main results
 
 * `gaSignature_perfectlyComplete` — honest signatures verify.
 * `gaSignature_euf_cma_bound` — VCVio's Pointcheval–Stern bound
-  `FiatShamir.euf_cma_bound`, instantiated with perfect HVZK (`ζ_zk = 0`) and
-  `β = k / |G|`, where `k` bounds the size of every stabiliser. The right-hand
-  side is the success probability of an explicit algorithm that, given
-  `(x₀, x₁)` from key generation, finds `g` with `g • x₀ = x₁`.
+  `FiatShamir.euf_cma_bound`, instantiated with perfect HVZK (`ζ_zk = 0`),
+  `β = (k / |G|) ^ t` where `k` bounds the size of every stabiliser, and
+  challenge term `2⁻ᵗ`. The right-hand side is the success probability of an
+  explicit algorithm that, given `(x₀, x₁)` from key generation, finds `g`
+  with `g • x₀ = x₁`.
 
-**Status.** This is the one-round protocol, with challenge space `Bool`, so the
-challenge term `challengeSpaceInv Bool = 1/2` makes the bound useless as a
-security statement on its own. It becomes meaningful after parallel
-repetition (`t` rounds give `2⁻ᵗ`) or with the larger fixed-weight challenge
-sets of LESS, which are the next modules. Nothing here says that any concrete
-group action is hard; the bound is relative to the key-recovery experiment
-`hardRelationExperiment` for the key distribution `gaGenerable`.
+**Status.** The bound is proved. Reading it as *security* of the scheme needs
+the assumption that key recovery is hard for the key distribution
+`gaGenerable base`; nothing here says that any concrete group action is hard,
+and the worst-case reductions in `TorsorLib` are not evidence for it. LESS
+uses fixed-weight challenges over `s` keys rather than `t` independent bits;
+that variant is a later module.
 -/
 
 @[expose] public section
@@ -59,52 +61,60 @@ def gaGenerable (base : ProbComp X) : GenerableRelation (X × X) G (gaRel G X) w
     obtain ⟨x₀, -, g', -, rfl, rfl⟩ := h
     simp [gaRel]
 
-/-- The group-action signature scheme: Fiat–Shamir applied to `gaSigma` with
-key generation `gaGenerable base`, signing messages in `M`. -/
-abbrev gaSignature (base : ProbComp X) (M : Type) :=
-  FiatShamir.inROM (gaSigma G X) (gaGenerable G X base) M
+/-- The group-action signature scheme with `t` rounds: Fiat–Shamir applied to
+`t` parallel copies of `gaSigma`, with key generation `gaGenerable base`,
+signing messages in `M`. -/
+abbrev gaSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
+  FiatShamir.inROM (sigmaParallel (gaSigma G X) t) (gaGenerable G X base) M
 
 /-- Honest signatures verify, from `gaSigma_perfectlyComplete` and VCVio's
 Fiat–Shamir completeness theorem. -/
-theorem gaSignature_perfectlyComplete (base : ProbComp X) (M : Type) :
-    SignatureAlg.PerfectlyComplete (gaSignature G X base M)
-      (FiatShamir.runtime (Commit := X) (Chal := Bool) M) :=
-  FiatShamir.perfectlyCorrect _ _ M (gaSigma_perfectlyComplete G X)
+theorem gaSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
+    SignatureAlg.PerfectlyComplete (gaSignature G X base M t)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) :=
+  FiatShamir.perfectlyCorrect _ _ M
+    (sigmaParallel_perfectlyComplete (gaSigma_perfectlyComplete G X) t)
 
-/-- **EUF-CMA bound for the group-action signature.** For an adversary with
-at most `qS` signing and `qH` hash queries and advantage `ε`, set
-`ε' := ε - qS · (qS + qH) · k / |G|`. Then
+/-- The challenge term for `t` independent bits is `2⁻ᵗ`. -/
+theorem challengeSpaceInv_fin_bool (t : ℕ) :
+    FiatShamir.challengeSpaceInv (Fin t → Bool) = ((2 : ℝ≥0∞) ^ t)⁻¹ := by
+  simp [FiatShamir.challengeSpaceInv]
 
-  `ε' · (ε' / (qH + 1) - 1/2) ≤ Pr[the reduction finds g with g • x₀ = x₁]`,
+/-- **EUF-CMA bound for the `t`-round group-action signature.** For an
+adversary with at most `qS` signing and `qH` hash queries and advantage `ε`,
+set `ε' := ε - qS · (qS + qH) · (k / |G|) ^ t`. Then
+
+  `ε' · (ε' / (qH + 1) - 2⁻ᵗ) ≤ Pr[the reduction finds g with g • x₀ = x₁]`,
 
 where `k` bounds every stabiliser and the reduction is VCVio's
-`FiatShamir.cmaReduction` run with `gaSimTranscript`. Proof: special
-soundness, perfect HVZK and the predictability bound of `TorsorSig.gaSigma`
-fed into `FiatShamir.euf_cma_bound`. With one-bit challenges this is not yet a
-meaningful security bound; see the module docstring. -/
+`FiatShamir.cmaReduction` run with `parallelSimTranscript`. Proof: special
+soundness, perfect HVZK and predictability of `gaSigma`, carried through
+`sigmaParallel`, fed into `FiatShamir.euf_cma_bound`. -/
 theorem gaSignature_euf_cma_bound [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
-    (base : ProbComp X) (M : Type) [DecidableEq M]
-    (adv : SignatureAlg.UnforgeableAdversary (gaSignature G X base M))
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (gaSignature G X base M t))
     (qS qH : ℕ)
-    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := X) (Chal := Bool)
-      (S' := X × G) (oa := adv.main pk) qS qH) :
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := Fin t → Bool) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
     let eps :=
-      SignatureAlg.unforgeableAdvantage (FiatShamir.runtime (Commit := X) (Chal := Bool) M) adv -
-        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G)
-    eps * (eps / (qH + 1 : ℝ≥0∞) - FiatShamir.challengeSpaceInv Bool) ≤
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (gaGenerable G X base)
-          (FiatShamir.cmaReduction (gaSigma G X) (gaGenerable G X base) M
-            (gaSimTranscript G X) adv qH)}[b = true] := by
+          (FiatShamir.cmaReduction (sigmaParallel (gaSigma G X) t) (gaGenerable G X base) M
+            (parallelSimTranscript (gaSimTranscript G X) t) adv qH)}[b = true] := by
   have hred := FiatShamir.euf_cma_bound
-    (gaSigma G X) (gaGenerable G X base) M
-    (gaSigma_speciallySound G X)
-    (gaSimTranscript G X)
+    (sigmaParallel (gaSigma G X) t) (gaGenerable G X base) M
+    (sigmaParallel_speciallySound (gaSigma_speciallySound G X) t)
+    (parallelSimTranscript (gaSimTranscript G X) t)
     (ζ_zk := 0)
-    ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp (gaSigma_perfectHVZK G X))
-    (β := (k : ℝ≥0∞) / Fintype.card G)
-    (gaSigma_simCommitPredictability G X k hk)
+    ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
+      (sigmaParallel_perfectHVZK (gaSigma_perfectHVZK G X) t))
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (sigmaParallel_simCommitPredictability (gaSigma_simCommitPredictability G X k hk) t)
     adv qS qH hQ
-  simpa only [mul_zero, zero_add] using hred
+  simpa only [mul_zero, zero_add, challengeSpaceInv_fin_bool] using hred
 
 end TorsorSig

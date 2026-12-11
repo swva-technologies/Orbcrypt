@@ -598,7 +598,7 @@ which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
 ```
 TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
 TorsorSig/Sigma/MultiKey.lean      s-key variant; multi-target relation; random self-reduction
-TorsorSig/Sigma/Parallel.lean      generic t-fold parallel repetition of a VCVio SigmaProtocol (upstream candidate)
+TorsorSig/Sigma/Parallel.lean  generic t-fold parallel repetition of a VCVio SigmaProtocol (done; upstream candidate)
 TorsorSig/Sigma/FixedWeight.lean   fixed-weight challenge sets (LESS)
 TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant
 TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
@@ -629,9 +629,12 @@ takes a bound `k` on every stabiliser (`k = 1` for a free action) and gives
 `TorsorSig/Signature.lean` prove the four properties of the one-bit
 `gaSigma` and instantiate `FiatShamir.euf_cma_bound`
 (`gaSignature_euf_cma_bound`). Statements are pairs `(x₀, x₁)`, so a LESS
-public key (base code and its image) is a statement without change. Next:
-parallel repetition and fixed-weight challenges (2C), which turn the bound
-into a meaningful one.
+public key (base code and its image) is a statement without change.
+`TorsorSig/Sigma/Parallel.lean` adds generic `t`-fold parallel repetition
+(`sigmaParallel`, from `sigmaUnit`, `sigmaProd` and `sigmaMap`), preserving
+all four properties with predictability `β ^ t`; the signature is now the
+`t`-round one, with challenge term `2⁻ᵗ`. Next: fixed-weight challenges over
+`s` keys (the rest of 2C) and the upstream PR to VCVio.
 
 ### 7.4 Milestones
 
@@ -639,8 +642,8 @@ into a meaningful one.
 |------|---------|----------|
 | 2A | Port `GroupAction/*` to the VCVio toolchain (done in 0.4), add `SMulCommClass` lemmas | 2 days |
 | 2B | `gaSigma` + four properties (done); multi-key; random self-reduction | 2–3 weeks |
-| 2C | Parallel repetition + fixed-weight challenges; upstream PR to VCVio | 2–3 weeks |
-| 2D | Fiat–Shamir corollary (done for one round; redone for the repeated protocol after 2C) | 1 week |
+| 2C | Parallel repetition (done) + fixed-weight challenges; upstream PR to VCVio | 2–3 weeks |
+| 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant | 1–2 weeks |
 | 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
