@@ -674,9 +674,12 @@ The `s`-key canonical variant is `TorsorSig/Sigma/CanonicalMultiKey.lean`
 `exists_mkCanonCollision_iff` (multi-target relation ⇔ two public codes are
 monomially equivalent) in `LESS/Instance.lean`. `LESS/RREF.lean` proves the
 RREF is a canonical form for `GL k` on full-rank matrices (uniqueness and
-existence; `rrefCanonicalForm`, defined by choice). This completes 2F. A
-computable Gaussian elimination, proved to output an RREF, is left for the
-specification work (it plugs in through `rref_eq_of_isRREF`).
+existence; `rrefCanonicalForm`, defined by choice). This completes 2F.
+After 2F (Adam, 2026-12-11) comes verified Gauss–Jordan elimination
+(`LESS/Gauss.lean`): `gaussJordan` is computable and proved to compute `rref`
+(`FullRank.gaussJordan_eq_rref`), giving the computable
+`gaussJordanCanonicalForm`, the first step toward checking the LESS
+reference specification.
 
 ### 7.4 Milestones
 

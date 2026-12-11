@@ -179,8 +179,12 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   leading columns, which is an isomorphism (`exists_isRREFWith_rowSpace_eq`).
   `rrefCanonicalForm` is the resulting canonical form. It is defined by
   choice; `rref_eq_of_isRREF` says any algorithm whose output is in RREF with
-  the right row space computes it, which is how a verified Gaussian
-  elimination will plug in.
+  the right row space computes it. `LESS/Gauss.lean` supplies the algorithm:
+  `gaussJordan` processes columns left to right, keeping pivot rows with
+  their pivot columns and the remaining rows; its loop invariant (`ElimInv`)
+  gives RREF and the same row space for full-rank input, so
+  `FullRank.gaussJordan_eq_rref` holds and `gaussJordanCanonicalForm` is a
+  computable canonical form.
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen

@@ -34,8 +34,8 @@ A matrix `R` is in RREF with pivot columns `p : Fin k → Fin n`
 * `rrefCanonicalForm` — the RREF as a `CanonicalForm (GL (Fin k) F)
   (FullRank F k n)`; `rrefCanonicalForm_isRREF` says its output is in RREF.
   It is defined by choice from existence; uniqueness makes any algorithm that
-  outputs a matrix in RREF with the same row space (Gaussian elimination)
-  agree with it.
+  outputs a matrix in RREF with the same row space agree with it.
+  `LESS.Gauss` gives one: Gauss–Jordan elimination.
 -/
 
 @[expose] public section
