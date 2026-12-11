@@ -159,8 +159,19 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   bases of the same code differ by `GL` (`exists_gl_smul_eq_of_rowSpace_eq`).
   So key recovery is exactly the LESS code equivalence problem.
 
-Still to come (plan § 7): the reduced row echelon form as the canonical form,
-and the canonical-form variant with `s` keys (the full LESS shape).
+- the LESS shape (`TorsorSig/Sigma/CanonicalMultiKey.lean`): `mkCanonSigma`
+  combines several keys with canonical commitments. The public keys are
+  canonical forms `cf.canon (g_i • x₀)` with `g₀ = 1`; the honest relation
+  `mkCanonHonest` asks `g_i • x₀ ∈ H • x_i`, and special soundness extracts
+  `mkCanonCollision`: `i ≠ j` and `g` with `g • x_i ∈ H • x_j`.
+  `mkCanonSignature` and `mkCanonSignatureSparse` (`n + 1` keys, sparse
+  challenges) carry the multi-key bounds over, through
+  `FiatShamir.euf_cma_bound_of_hvzkOn` as for `mkSignature`. For codes,
+  `LESS.exists_mkCanonCollision_iff` says the multi-target relation is
+  exactly "two of the public codes are monomially equivalent", and
+  `lessSignatureMultiKey_euf_cma_bound` is the multi-key LESS bound.
+
+Still to come (plan § 7): the reduced row echelon form as the canonical form.
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen

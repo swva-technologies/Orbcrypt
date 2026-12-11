@@ -14,7 +14,7 @@ public import TorsorSig.Signature
 # The LESS instance of the canonical-form signature
 
 The group-action signatures of `TorsorSig` specialised to linear codes, with
-one public key:
+one public key or several:
 
 * the space is `FullRank F k n`: `k × n` generator matrices over a finite
   field `F` whose rows are linearly independent. Over all matrices the
@@ -39,6 +39,10 @@ one public key:
   matrices: recovering a key solves the code equivalence problem of LESS.
 * `exists_canonRel_iff_areMonomialEquivalentLinear` — and conversely, so the
   key relation is exactly monomial equivalence of the two codes.
+* `lessSignatureMultiKey_euf_cma_bound` — the LESS shape: `r + 1` public
+  keys, sparse challenges, from `mkCanonSignatureSparse_euf_cma_bound`.
+  `exists_mkCanonCollision_iff`: its multi-target relation holds exactly when
+  two of the public codes are monomially equivalent.
 -/
 
 @[expose] public section
@@ -150,5 +154,68 @@ theorem lessSignatureFixedWeight_euf_cma_bound (b : ℕ)
               (FixedWeight.toBits (t := t) (w := w)))
             adv qH)}[r = true] :=
   canonSignatureFixedWeight_euf_cma_bound _ _ cf b hb base M t w adv qS qH hQ
+
+/-! ## Several keys: the shape of LESS -/
+
+omit [Fintype F] [SampleableType Fˣ] in
+/-- **Multi-key recovery is code equivalence.** For `s` full-rank public
+matrices, a witness for the multi-target relation `mkCanonCollision` exists
+exactly when two of the codes they generate are monomially equivalent. -/
+theorem exists_mkCanonCollision_iff (s : ℕ) [NeZero s] (Ms : Fin s → FullRank F k n) :
+    (∃ gs, mkCanonCollision (Monomial (Fin n) F) (FullRank F k n) cf s Ms gs = true) ↔
+      ∃ i j : Fin s, i ≠ j ∧
+        AreMonomialEquivalentLinear (rowSpace (Ms i).1) (rowSpace (Ms j).1) := by
+  constructor
+  · rintro ⟨gs, hgs⟩
+    obtain ⟨i, j, hij, h⟩ := of_decide_eq_true hgs
+    exact ⟨i, j, hij, (exists_canonRel_iff_areMonomialEquivalentLinear F k n cf).mp
+      ⟨gs j * (gs i)⁻¹, decide_eq_true h⟩⟩
+  · rintro ⟨i, j, hij, h⟩
+    obtain ⟨g, hg⟩ := (exists_canonRel_iff_areMonomialEquivalentLinear F k n cf).mpr h
+    refine ⟨fun l => if l = j then g else 1, decide_eq_true ⟨i, j, hij, ?_⟩⟩
+    simpa [hij] using of_decide_eq_true hg
+
+variable (r : ℕ) [NeZero r]
+
+/-- The LESS signature with `r + 1` public keys (canonical forms of full-rank
+generator matrices), `t` rounds and challenges in `SparseChallenge t w r`:
+`mkCanonSignatureSparse` for the monomial action modulo change of basis. -/
+abbrev lessSignatureMultiKey (base : ProbComp (FullRank F k n)) (M : Type) (t w : ℕ)
+    [Fact (w ≤ t)] :=
+  mkCanonSignatureSparse (Monomial (Fin n) F) (FullRank F k n) cf r base M t w
+
+/-- **EUF-CMA bound for the multi-key LESS signature**, from
+`mkCanonSignatureSparse_euf_cma_bound`. The right-hand side finds two of the
+`r + 1` public codes and a monomial equivalence between them
+(`exists_mkCanonCollision_iff`). -/
+theorem lessSignatureMultiKey_euf_cma_bound (b : ℕ)
+    (hb : ∀ M : FullRank F k n,
+      Nat.card {g : Monomial (Fin n) F // g • M ∈ MulAction.orbit (GL (Fin k) F) M} ≤ b)
+    (base : ProbComp (FullRank F k n)) (M : Type) [DecidableEq M] (t w : ℕ)
+    [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary (lessSignatureMultiKey F k n cf r base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M)
+      (Commit := Fin t → FullRank F k n) (Chal := SparseChallenge t w r)
+      (S' := (Fin t → FullRank F k n) × (Fin t → Monomial (Fin n) F))
+      (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → FullRank F k n)
+            (Chal := SparseChallenge t w r) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((b : ℝ≥0∞) / Fintype.card (Monomial (Fin n) F)) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * r ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let o ← hardRelationExperiment
+          (mkCanonGenerable (Monomial (Fin n) F) (FullRank F k n) cf (r + 1) base)
+          (FiatShamir.cmaReduction
+            ((sigmaParallel (mkCanonSigma (Monomial (Fin n) F) (FullRank F k n) cf (r + 1))
+              t).restrictChallenges (SparseChallenge.toDigits (t := t) (w := w) (n := r)))
+            (mkCanonGenerable (Monomial (Fin n) F) (FullRank F k n) cf (r + 1) base) M
+            (restrictSimTranscript
+              (parallelSpecialSim
+                (mkCanonSpecialSim (Monomial (Fin n) F) (FullRank F k n) cf (r + 1)) t)
+              (SparseChallenge.toDigits (t := t) (w := w) (n := r)))
+            adv qH)}[o = true] :=
+  mkCanonSignatureSparse_euf_cma_bound _ _ cf r b hb base M t w adv qS qH hQ
 
 end LESS

@@ -667,7 +667,13 @@ is a parameter (`CanonicalForm.ofOrbitRep` gives a noncomputable one). The
 instance is on full-rank generator matrices (`FullRank`); over all matrices the
 predictability hypothesis is vacuous. For full rank, key recovery is exactly
 monomial code equivalence (`exists_canonRel_iff_areMonomialEquivalentLinear`).
-Still in 2F: the RREF canonical form and `s` keys.
+The `s`-key canonical variant is `TorsorSig/Sigma/CanonicalMultiKey.lean`
+(`mkCanonSigma`, keys published as canonical forms), with
+`mkCanonSignatureSparse_euf_cma_bound` (the LESS shape) in
+`TorsorSig/Signature.lean` and `lessSignatureMultiKey_euf_cma_bound` plus
+`exists_mkCanonCollision_iff` (multi-target relation ⇔ two public codes are
+monomially equivalent) in `LESS/Instance.lean`. Still in 2F: the RREF
+canonical form.
 
 ### 7.4 Milestones
 
@@ -677,8 +683,8 @@ Still in 2F: the RREF canonical form and `s` keys.
 | 2B | `gaSigma` + four properties (done); multi-key (done, on the VCVio fork until the patch merges); random self-reduction (done) | 2–3 weeks |
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
-| 2E | Canonical-form variant (done, one key; `s` keys with 2F) | 1–2 weeks |
-| 2F | Linear-code instance (monomial action, one-key instance and the code-equivalence iff done; RREF canonical form, `s` keys) | 2–4 weeks |
+| 2E | Canonical-form variant (done, one key and `s` keys) | 1–2 weeks |
+| 2F | Linear-code instance (monomial action, one-key and `s`-key instances and the code-equivalence iffs done; RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
 | 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
 

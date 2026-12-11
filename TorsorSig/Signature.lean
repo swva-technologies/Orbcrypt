@@ -12,6 +12,7 @@ public import TorsorSig.Sigma.Parallel
 public import TorsorSig.Sigma.FixedWeight
 public import TorsorSig.Sigma.MultiKey
 public import TorsorSig.Sigma.Canonical
+public import TorsorSig.Sigma.CanonicalMultiKey
 public import VCVio.CryptoFoundations.FiatShamir.Sigma.Security
 
 /-!
@@ -49,6 +50,10 @@ read from a random oracle.
   forms under a second, commuting action `H` (`canonSigma`, as LESS commits
   to codes up to a change of basis). Key recovery is then: find `g` with
   `g • x₀` in the `H`-orbit of `x₁`.
+* `mkCanonSignature_euf_cma_bound`, `mkCanonSignatureSparse_euf_cma_bound` —
+  the multi-key bounds for `mkCanonSigma`, whose public keys and commitments
+  are canonical forms: the full LESS shape. The reduction finds `i ≠ j` and
+  `g` with `g • x_i` in the `H`-orbit of `x_j`.
 
 **Status.** The bounds are proved. Reading them as *security* of the schemes
 needs the assumption that key recovery (for `s` keys, the multi-target
@@ -499,5 +504,153 @@ theorem canonSignatureFixedWeight_euf_cma_bound [Fintype G] (k : ℕ)
   simpa only [mul_zero, zero_add, challengeSpaceInv_fixedWeight] using hred
 
 end canonical
+
+/-! ## Multi-key signatures modulo a second action (the LESS shape) -/
+
+section canonicalMultiKey
+
+variable {H : Type} [Group H] [MulAction H X] [SMulCommClass G H X]
+variable (cf : TorsorLib.CanonicalForm H X)
+
+section indices
+
+variable (s : ℕ) [NeZero s] [Fact (1 < s)]
+
+/-- The multi-key canonical-form signature with `t` rounds: Fiat–Shamir
+applied to `t` parallel copies of `mkCanonSigma` (challenges `Fin t → Fin s`),
+with `s` public keys from `mkCanonGenerable base`. -/
+abbrev mkCanonSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
+  FiatShamir.inROM (sigmaParallel (mkCanonSigma G X cf s) t) (mkCanonGenerable G X cf s base) M
+
+/-- Honest multi-key canonical-form signatures verify. -/
+theorem mkCanonSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
+    SignatureAlg.PerfectlyComplete (mkCanonSignature G X cf s base M t)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Fin s) M) := by
+  have hc := sigmaParallel_perfectlyComplete (mkCanonSigma_perfectlyComplete G X cf s) t
+  rw [sigmaParallel_sigmaRelabel] at hc
+  exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
+    (perfectlyCompleteOn_mono (perfectlyCompleteOn_of_sigmaRelabel hc)
+      fun _ _ h => mkCanonHonest_of_supportRel G X cf s base h)
+
+/-- **EUF-CMA bound for the multi-key canonical-form signature.** As
+`mkSignature_euf_cma_bound`, with `k` bounding, for every `x`, the number of
+`g` that keep `g • x` in the `H`-orbit of `x`. The right-hand side solves the
+multi-target problem modulo `H`: find `i ≠ j` and an element carrying `x_i`
+into the `H`-orbit of `x_j`. -/
+theorem mkCanonSignature_euf_cma_bound [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (mkCanonSignature G X cf s base M t))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := Fin t → Fin s) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Fin s) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (mkCanonGenerable G X cf s base)
+          (FiatShamir.cmaReduction (sigmaParallel (mkCanonSigma G X cf s) t)
+            (mkCanonGenerable G X cf s base) M
+            (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf s) t) id)
+            adv qH)}[b = true] := by
+  have hzk := restrictChallenges_perfectHVZK
+    (sigmaParallel_specialHVZK (mkCanonSigma_specialHVZK G X cf s) t)
+    (id : (Fin t → Fin s) → _)
+  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  have hred := FiatShamir.euf_cma_bound_of_hvzkOn
+    (sigmaParallel (mkCanonSigma G X cf s) t) (mkCanonGenerable G X cf s base) M
+    (sigmaParallel_speciallySound (mkCanonSigma_speciallySound G X cf s) t)
+    (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf s) t) id)
+    (ζ_zk := 0)
+    (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk)
+      fun _ _ h => mkCanonHonest_of_supportRel G X cf s base h)
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (restrictChallenges_simCommitPredictability (σ := sigmaParallel (mkCanonSigma G X cf s) t)
+      (parallelSpecialSim_specialPredictability
+        (mkCanonSpecialSim_specialPredictability G X cf s k hk) t) id)
+    adv qS qH hQ
+  simpa only [mul_zero, zero_add, challengeSpaceInv_fin_fin] using hred
+
+end indices
+
+variable (n : ℕ) [NeZero n]
+
+/-- The LESS-shaped signature: `n + 1` public keys given as canonical forms,
+`t` parallel rounds of `mkCanonSigma`, and challenges in
+`SparseChallenge t w n` (a weight-`w` set of rounds, each opened against a
+nonzero key). -/
+abbrev mkCanonSignatureSparse (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
+  FiatShamir.inROM
+    ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+    (mkCanonGenerable G X cf (n + 1) base) M
+
+/-- Honest LESS-shaped signatures verify. -/
+theorem mkCanonSignatureSparse_perfectlyComplete (base : ProbComp X) (M : Type) (t w : ℕ)
+    [Fact (w ≤ t)] :
+    SignatureAlg.PerfectlyComplete (mkCanonSignatureSparse G X cf n base M t w)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := SparseChallenge t w n) M) := by
+  have hc := (sigmaParallel_perfectlyComplete (mkCanonSigma_perfectlyComplete G X cf (n + 1))
+    t).restrictChallenges (SparseChallenge.toDigits (t := t) (w := w) (n := n))
+  rw [sigmaParallel_sigmaRelabel] at hc
+  have hc' : ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n))).PerfectlyCompleteOn
+        (mkCanonHonest G X cf (n + 1)) := fun x w hxw ω => hc x w hxw ω
+  exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
+    (perfectlyCompleteOn_mono hc' fun _ _ h => mkCanonHonest_of_supportRel G X cf (n + 1) base h)
+
+/-- **EUF-CMA bound for the LESS-shaped signature** (`n + 1` canonical keys,
+weight-`w` challenges over `t` rounds, canonical commitments). With
+`ε' := ε - qS · (qS + qH) · (k / |G|) ^ t`,
+
+  `ε' · (ε' / (qH + 1) - 1 / (C(t, w) · n ^ w)) ≤ Pr[the reduction solves
+  the multi-target problem modulo H for the n + 1 keys]`. -/
+theorem mkCanonSignatureSparse_euf_cma_bound [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t w : ℕ) [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary (mkCanonSignatureSparse G X cf n base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := SparseChallenge t w n) (S' := (Fin t → X) × (Fin t → G))
+      (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := SparseChallenge t w n) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (mkCanonGenerable G X cf (n + 1) base)
+          (FiatShamir.cmaReduction
+            ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+              (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+            (mkCanonGenerable G X cf (n + 1) base) M
+            (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf (n + 1)) t)
+              (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+            adv qH)}[b = true] := by
+  have : Inhabited (SparseChallenge t w n) := Classical.inhabited_of_nonempty inferInstance
+  have hzk := restrictChallenges_perfectHVZK
+    (sigmaParallel_specialHVZK (mkCanonSigma_specialHVZK G X cf (n + 1)) t)
+    (SparseChallenge.toDigits (t := t) (w := w) (n := n))
+  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  have hred := FiatShamir.euf_cma_bound_of_hvzkOn
+    ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+    (mkCanonGenerable G X cf (n + 1) base) M
+    ((sigmaParallel_speciallySound (mkCanonSigma_speciallySound G X cf (n + 1)) t
+      ).restrictChallenges _ (SparseChallenge.toDigits_injective (t := t) (w := w) (n := n)))
+    (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf (n + 1)) t)
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+    (ζ_zk := 0)
+    (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk)
+      fun _ _ h => mkCanonHonest_of_supportRel G X cf (n + 1) base h)
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (restrictChallenges_simCommitPredictability
+      (σ := sigmaParallel (mkCanonSigma G X cf (n + 1)) t)
+      (parallelSpecialSim_specialPredictability
+        (mkCanonSpecialSim_specialPredictability G X cf (n + 1) k hk) t) _)
+    adv qS qH hQ
+  simpa only [mul_zero, zero_add, challengeSpaceInv_sparseChallenge] using hred
+
+end canonicalMultiKey
 
 end TorsorSig
