@@ -100,9 +100,13 @@ def Active (G : SimpleGraph (Fin m)) : RowIndex m → Prop
 def code (F : Type*) [Field F] (G : SimpleGraph (Fin m)) : Submodule F (Coord m → F) :=
   Submodule.span F (row '' {i | Active G i})
 
+/-- On the private coordinates of `j`, the generator `i` is `1` if `j = i`
+and `0` otherwise. -/
 @[simp] theorem row_private (i j : RowIndex m) (k : Fin 3) :
     (row i (.inl (j, k)) : F) = if j = i then 1 else 0 := rfl
 
+/-- On the shared coordinate of `w`, the generator `i` is `1` if it touches
+`w` and `0` otherwise. -/
 @[simp] theorem row_shared (i : RowIndex m) (w : Fin m) :
     (row i (.inr w) : F) = if touches i w then 1 else 0 := rfl
 
