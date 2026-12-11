@@ -95,8 +95,17 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   `gaSignature_euf_cma_bound` is VCVio's `FiatShamir.euf_cma_bound` with
   `ζ_zk = 0`, `β = (k / |G|) ^ t` and challenge term `2⁻ᵗ`.
 
-Still to come (plan § 7): fixed-weight challenges over `s` keys as LESS uses
-them, the multi-key variant, and the canonical-form variant, where a second action `H`
+- special HVZK (`TorsorSig/Sigma/SpecialHVZK.lean`): a simulator given the
+  challenge reproduces the honest commitment and response. It is preserved by
+  `sigmaUnit`, `sigmaProd`, `sigmaMap` and `sigmaParallel`, holds for
+  `gaSigma`, and gives perfect HVZK for VCVio's `restrictChallenges` along any
+  map, with any uniform challenge set;
+- `gaSignatureFixedWeight base M t w`: the challenge is a weight-`w` subset
+  of the `t` rounds (`FixedWeight t w`, `C(t, w)` elements), encoded as bits;
+  `gaSignatureFixedWeight_euf_cma_bound` has challenge term `1 / C(t, w)`.
+
+Still to come (plan § 7): the multi-key variant with `s` public keys, which
+changes the relation, and the canonical-form variant, where a second action `H`
 with `[SMulCommClass G H X]` and `cf : CanonicalForm H X` is quotiented out
 by comparing `cf.canon (r • x_c)` with the commitment.
 

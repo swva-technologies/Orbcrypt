@@ -63,6 +63,7 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 | Group-action Σ-protocol (one-bit challenge): completeness, special soundness, perfect HVZK, commitment predictability `k / \|G\|` | `TorsorSig.gaSigma_perfectlyComplete`, `gaSigma_speciallySound`, `gaSigma_perfectHVZK`, `gaSigma_simCommitPredictability` | Proved |
 | Parallel repetition of any VCVio Σ-protocol keeps all four properties; predictability `β` becomes `β ^ t` | `TorsorSig.sigmaParallel_*` | Proved |
 | Group-action Fiat–Shamir signature with `t` rounds: VCVio's EUF-CMA bound in the random-oracle model, challenge term `2⁻ᵗ` | `TorsorSig.gaSignature_euf_cma_bound` | Proved; it bounds forgery by key recovery, so security is under the assumption that key recovery is hard for the key distribution |
+| The same with LESS-style fixed-weight challenges (weight-`w` subsets of `t` rounds), challenge term `1 / C(t, w)`; HVZK via special HVZK | `TorsorSig.gaSignatureFixedWeight_euf_cma_bound` | Proved, with the same caveat |
 
 "Proved" means no hypotheses beyond the theorem's arguments. "Statement
 only" means a `Prop` with no inhabitant yet; it is never cited as a result.

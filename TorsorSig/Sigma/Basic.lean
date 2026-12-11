@@ -12,6 +12,7 @@ public import VCVio.EvalDist.Monad.Branch
 public import VCVio.OracleComp.Constructions.SampleableType.Measure
 public import VCVio.ProgramLogic.Tactics.Unary
 public import VCVio.ProgramLogic.Tactics.Relational
+public import TorsorSig.Sigma.SpecialHVZK
 
 /-!
 # The group-action Σ-protocol
@@ -195,6 +196,47 @@ theorem gaSigma_simCommitPredictability [Fintype G] (k : ℕ)
     rw [SampleableType.prEvent_uniformSample]
     gcongr
     exact_mod_cast (card_filter_smul_eq_le G X _ y).trans (hk _)
+  simpa only [prEvent_norm] using hinner
+
+/-- The special simulator of `gaSigma`: given the challenge `c`, draw `r ← G`
+and commit to `r • x_c`. -/
+def gaSpecialSim (stmt : X × X) (c : Bool) : ProbComp (X × G) := do
+  let r ← $ᵗ G
+  pure (r • (if c then stmt.2 else stmt.1), r)
+
+open OracleComp.ProgramLogic OracleComp.ProgramLogic.Relational in
+/-- Special HVZK of `gaSigma`: for challenge `false` the honest pair is
+`(h • x₀, h)`; for `true` it is `(h • x₀, h * g⁻¹)`, and `r = h * g⁻¹` is a
+bijective reindexing of the nonce with `r • x₁ = h • x₀`. -/
+theorem gaSigma_specialHVZK :
+    SpecialHVZK (gaSigma G X).toChallengeVerifyProtocol (gaSpecialSim G X) := by
+  intro stmt g hg c
+  have hg' : g • stmt.1 = stmt.2 := of_decide_eq_true hg
+  let : MeasurableSpace (X × G) := ⊤
+  refine EvalDistEq.of_evalDist_eq ?_
+  simp only [honestCommitResponse, gaSigma, gaSpecialSim, bind_assoc, pure_bind]
+  refine evalDist_eq_of_relTriple_eqRel (spec₁ := unifSpec) (spec₂ := unifSpec) ?_
+  cases c
+  · exact relTriple_bind_uniformSample_bij (f := id)
+      (fun h => relTriple_pure_pure (by simp [EqRel])) Function.bijective_id
+  · exact relTriple_bind_uniformSample_bij (f := (· * g⁻¹))
+      (fun h => relTriple_pure_pure (by simp [EqRel, ← hg', mul_smul]))
+      (Equiv.mulRight g⁻¹).bijective
+
+/-- Special predictability of `gaSigma`: whatever the challenge, the simulated
+commitment `r • x_c` takes a given value with probability at most `k / |G|`
+when every stabiliser has at most `k` elements. -/
+theorem gaSpecialSim_specialPredictability [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k) :
+    SpecialPredictability (gaSpecialSim G X) ((k : ℝ≥0∞) / Fintype.card G) := by
+  classical
+  intro stmt c y
+  have hinner : Pr{let r ← $ᵗ G}[r • (if c then stmt.2 else stmt.1) = y] ≤
+      (k : ℝ≥0∞) / Fintype.card G := by
+    rw [SampleableType.prEvent_uniformSample]
+    gcongr
+    exact_mod_cast (card_filter_smul_eq_le G X _ y).trans (hk _)
+  unfold gaSpecialSim
   simpa only [prEvent_norm] using hinner
 
 end TorsorSig

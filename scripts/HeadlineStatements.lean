@@ -231,3 +231,50 @@ example {S : Stmt → ProbComp (C × Ch × R)} {β : ℝ≥0∞} (h : σ.simComm
   TorsorSig.sigmaParallel_simCommitPredictability h t
 
 end Parallel
+
+-- Special HVZK, restricted challenges, and the fixed-weight (LESS-style) signature.
+section FixedWeight
+
+open OracleSpec OracleComp
+open scoped ENNReal
+
+example {Stmt Wit Commit PrvState Chal Resp C : Type} {rel : Stmt → Wit → Bool}
+    [SampleableType C] {σ : SigmaProtocol ProbComp Stmt Wit Commit PrvState Chal Resp rel}
+    {S : Stmt → Chal → ProbComp (Commit × Resp)}
+    (h : TorsorSig.SpecialHVZK σ.toChallengeVerifyProtocol S) (encode : C → Chal) :
+    (σ.restrictChallenges encode).PerfectHVZK (TorsorSig.restrictSimTranscript S encode) :=
+  TorsorSig.restrictChallenges_perfectHVZK h encode
+
+example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [DecidableEq X] :
+    TorsorSig.SpecialHVZK (TorsorSig.gaSigma G X).toChallengeVerifyProtocol
+      (TorsorSig.gaSpecialSim G X) :=
+  TorsorSig.gaSigma_specialHVZK G X
+
+example (t w : ℕ) : Fintype.card (TorsorSig.FixedWeight t w) = t.choose w :=
+  TorsorSig.FixedWeight.card
+
+example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [DecidableEq X]
+    [Fintype G] (k : ℕ) (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t w : ℕ) [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary (TorsorSig.gaSignatureFixedWeight G X base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := TorsorSig.FixedWeight t w) (S' := (Fin t → X) × (Fin t → G))
+      (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := TorsorSig.FixedWeight t w) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (TorsorSig.gaGenerable G X base)
+          (FiatShamir.cmaReduction
+            ((TorsorSig.sigmaParallel (TorsorSig.gaSigma G X) t).restrictChallenges
+              (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
+            (TorsorSig.gaGenerable G X base) M
+            (TorsorSig.restrictSimTranscript
+              (TorsorSig.parallelSpecialSim (TorsorSig.gaSpecialSim G X) t)
+              (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
+            adv qH)}[b = true] :=
+  TorsorSig.gaSignatureFixedWeight_euf_cma_bound G X k hk base M t w adv qS qH hQ
+
+end FixedWeight
