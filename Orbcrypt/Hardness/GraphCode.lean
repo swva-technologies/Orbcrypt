@@ -292,28 +292,36 @@ theorem ncard_support_row_le_of_active {G : SimpleGraph (Fin m)} {i : RowIndex m
   · rw [ncard_support_row_vertex]; omega
   · rw [ncard_support_row_edge (G.not_isDiag_of_mem_edgeSet hi)]
 
-/-- A coordinate permutation mapping `code G₁` into `code G₂` carries the
+/-- A linear map that moves supports along a coordinate permutation `π`
+(a permutation or monomial map) and maps `code G₁` into `code G₂` carries the
 support of every used generator of `G₁` onto the support of a used
 generator of `G₂`. -/
 theorem exists_row_image {G₁ G₂ : SimpleGraph (Fin m)} {π : Equiv.Perm (Coord m)}
-    (h : (code F G₁).map (permCode π) ≤ code F G₂) {i : RowIndex m} (hi : Active G₁ i) :
+    {f : (Coord m → F) →ₗ[F] (Coord m → F)}
+    (hf : ∀ x, Function.support (f x) = π '' Function.support x)
+    (h : (code F G₁).map f ≤ code F G₂) {i : RowIndex m} (hi : Active G₁ i) :
     ∃ j, Active G₂ j ∧
       Function.support (row j : Coord m → F) = π '' Function.support (row i : Coord m → F) := by
-  have hy : permCode π (row i : Coord m → F) ∈ code F G₂ :=
+  have hy : f (row i : Coord m → F) ∈ code F G₂ :=
     h ⟨row i, Submodule.subset_span ⟨i, hi, rfl⟩, rfl⟩
-  have hne : permCode π (row i : Coord m → F) ≠ 0 := by
+  have hne : f (row i : Coord m → F) ≠ 0 := by
     intro h0
-    have := congrFun h0 (π (.inl (i, 0)))
-    simp at this
+    have hmem : π (.inl (i, 0)) ∈ Function.support (f (row i : Coord m → F)) := by
+      rw [hf]; exact ⟨_, by simp, rfl⟩
+    simp [h0] at hmem
   obtain ⟨j, hj, hsupp⟩ := exists_support_eq_of_mem_code hy hne
-    (by rw [ncard_support_permCode]; exact ncard_support_row_le_of_active hi)
-  exact ⟨j, hj, by rw [← hsupp, support_permCode]⟩
+    (by rw [hf, Set.ncard_image_of_injective _ π.injective]
+        exact ncard_support_row_le_of_active hi)
+  exact ⟨j, hj, by rw [← hsupp, hf]⟩
 
-/-- **One direction of the reverse argument.** A coordinate permutation
-mapping `code G₁` into `code G₂` induces a vertex map `τ`, matching vertex-row
-supports, that carries edges of `G₁` to edges of `G₂`. -/
+/-- **One direction of the reverse argument.** A linear map that moves
+supports along a coordinate permutation `π` and maps `code G₁` into
+`code G₂` induces a vertex map `τ`, matching vertex-row supports, that
+carries edges of `G₁` to edges of `G₂`. -/
 theorem exists_vertex_map {G₁ G₂ : SimpleGraph (Fin m)} {π : Equiv.Perm (Coord m)}
-    (h : (code F G₁).map (permCode π) ≤ code F G₂) :
+    {f : (Coord m → F) →ₗ[F] (Coord m → F)}
+    (hf : ∀ x, Function.support (f x) = π '' Function.support x)
+    (h : (code F G₁).map f ≤ code F G₂) :
     ∃ τ : Fin m → Fin m,
       (∀ v, Function.support (row (.inl (τ v)) : Coord m → F) =
         π '' Function.support (row (.inl v) : Coord m → F)) ∧
@@ -323,7 +331,7 @@ theorem exists_vertex_map {G₁ G₂ : SimpleGraph (Fin m)} {π : Equiv.Perm (Co
       Function.support (row (.inl w) : Coord m → F) =
         π '' Function.support (row (.inl v) : Coord m → F) := by
     intro v
-    obtain ⟨j, hj, hsupp⟩ := exists_row_image h (i := .inl v) trivial
+    obtain ⟨j, hj, hsupp⟩ := exists_row_image hf h (i := .inl v) trivial
     rcases j with w | s
     · exact ⟨w, hsupp⟩
     · have h5 := ncard_support_row_edge (F := F) (G₂.not_isDiag_of_mem_edgeSet hj)
@@ -332,7 +340,7 @@ theorem exists_vertex_map {G₁ G₂ : SimpleGraph (Fin m)} {π : Equiv.Perm (Co
   choose τ hτ using hvert
   refine ⟨τ, hτ, fun a b hab => ?_⟩
   have hs : s(a, b) ∈ G₁.edgeSet := hab
-  obtain ⟨j, hj, hsupp⟩ := exists_row_image h (i := .inr s(a, b)) hs
+  obtain ⟨j, hj, hsupp⟩ := exists_row_image hf h (i := .inr s(a, b)) hs
   rcases j with w | s'
   · have h4 := ncard_support_row_vertex (F := F) w
     rw [hsupp, Set.ncard_image_of_injective _ π.injective,
@@ -355,18 +363,17 @@ theorem exists_vertex_map {G₁ G₂ : SimpleGraph (Fin m)} {π : Equiv.Perm (Co
   have : s(τ a, τ b) ∈ G₂.edgeSet := hs' ▸ hj
   exact this
 
-/-- **Reverse direction.** Permutation-equivalent codes come from isomorphic
-graphs. -/
-theorem nonempty_iso_of_arePermEquivalentLinear {G₁ G₂ : SimpleGraph (Fin m)}
-    (h : ArePermEquivalentLinear (code F G₁) (code F G₂)) : Nonempty (G₁ ≃g G₂) := by
-  -- Strategy: vertex maps `τ` from `π` and `τ'` from `π⁻¹`; `τ' ∘ τ = id`
-  -- because vertex-row supports determine the vertex.
-  obtain ⟨π, hπ⟩ := h
-  have hinv : (code F G₂).map (permCode π⁻¹) = code F G₁ := by
-    rw [← hπ, ← Submodule.map_comp, ← permCode_mul, inv_mul_cancel, permCode_one,
-      Submodule.map_id]
-  obtain ⟨τ, hτ, hadj⟩ := exists_vertex_map (F := F) hπ.le
-  obtain ⟨τ', hτ', hadj'⟩ := exists_vertex_map (F := F) hinv.le
+/-- **Reverse direction, monomial form.** Monomially equivalent codes come
+from isomorphic graphs. -/
+theorem nonempty_iso_of_areMonomialEquivalentLinear {G₁ G₂ : SimpleGraph (Fin m)}
+    (h : AreMonomialEquivalentLinear (code F G₁) (code F G₂)) : Nonempty (G₁ ≃g G₂) := by
+  -- Strategy: vertex maps `τ` from `(π, d)` and `τ'` from its inverse;
+  -- `τ' ∘ τ = id` because vertex-row supports determine the vertex.
+  obtain ⟨π, d, hπ⟩ := h
+  have hinv : (code F G₂).map (monoCode π⁻¹ (fun i => (d (π i))⁻¹)) = code F G₁ := by
+    rw [← hπ, ← Submodule.map_comp, monoCode_inv_comp, Submodule.map_id]
+  obtain ⟨τ, hτ, hadj⟩ := exists_vertex_map (support_monoCode π d) hπ.le
+  obtain ⟨τ', hτ', hadj'⟩ := exists_vertex_map (support_monoCode π⁻¹ _) hinv.le
   have hleft : ∀ v, τ' (τ v) = v := by
     intro v
     have h₁ := hτ' (τ v)
@@ -383,6 +390,12 @@ theorem nonempty_iso_of_arePermEquivalentLinear {G₁ G₂ : SimpleGraph (Fin m)
     have := hadj' _ _ h₂
     rwa [hleft, hleft] at this
   · exact hadj a b
+
+/-- **Reverse direction.** Permutation-equivalent codes come from isomorphic
+graphs. -/
+theorem nonempty_iso_of_arePermEquivalentLinear {G₁ G₂ : SimpleGraph (Fin m)}
+    (h : ArePermEquivalentLinear (code F G₁) (code F G₂)) : Nonempty (G₁ ≃g G₂) :=
+  nonempty_iso_of_areMonomialEquivalentLinear h.areMonomialEquivalentLinear
 
 -- ============================================================================
 -- Forward direction
@@ -465,6 +478,19 @@ noncomputable def codeFin (F : Type*) [Field F] (G : SimpleGraph (Fin m)) :
 theorem graphCode_reducesToLinearCE (F : Type*) [Field F] : GIReducesToLinearCE F :=
   ⟨dimGC, fun _ G => codeFin F G, fun _ G₁ G₂ =>
     (code_iff G₁ G₂).trans (arePermEquivalentLinear_reindex_iff _ _ _).symm⟩
+
+/-- **GI ≤ monomial code equivalence.** Two simple graphs are isomorphic iff
+their codes are monomially equivalent, over any field. Monomial equivalence
+is the code equivalence problem of LESS. -/
+theorem code_iff_monomial (G₁ G₂ : SimpleGraph (Fin m)) :
+    Nonempty (G₁ ≃g G₂) ↔ AreMonomialEquivalentLinear (code F G₁) (code F G₂) :=
+  ⟨fun ⟨σ⟩ => (arePermEquivalentLinear_of_iso σ).areMonomialEquivalentLinear,
+    nonempty_iso_of_areMonomialEquivalentLinear⟩
+
+/-- **GI ≤ monomial code equivalence over every field.** -/
+theorem graphCode_reducesToMonomialCE (F : Type*) [Field F] : GIReducesToMonomialCE F :=
+  ⟨dimGC, fun _ G => codeFin F G, fun _ G₁ G₂ =>
+    (code_iff_monomial G₁ G₂).trans (areMonomialEquivalentLinear_reindex_iff _ _ _).symm⟩
 
 end GraphCode
 end Orbcrypt

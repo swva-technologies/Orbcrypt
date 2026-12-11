@@ -144,6 +144,107 @@ theorem arePermEquivalentLinear_reindex_iff (e : ι ≃ κ) (C₁ C₂ : Submodu
     exact ⟨e.permCongr π, by
       rw [← Submodule.map_comp, ← Submodule.map_comp, permCode_comp_reindexCode]⟩
 
+-- ============================================================================
+-- Monomial equivalence
+-- ============================================================================
+
+/-- A monomial map: permute coordinates by `π`, then scale coordinate `i` by
+the unit `d i`. `monoCode π d x i = d i * x (π⁻¹ i)`. -/
+def monoCode (π : Equiv.Perm ι) (d : ι → Fˣ) : (ι → F) →ₗ[F] (ι → F) where
+  toFun x i := (d i : F) * x (π.symm i)
+  map_add' x y := by ext i; simp [mul_add]
+  map_smul' c x := by ext i; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; exact mul_left_comm _ _ _
+
+/-- Coordinate `i` of `monoCode π d x` is `d i` times coordinate `π⁻¹ i` of `x`. -/
+@[simp] theorem monoCode_apply (π : Equiv.Perm ι) (d : ι → Fˣ) (x : ι → F) (i : ι) :
+    monoCode π d x i = (d i : F) * x (π.symm i) := rfl
+
+/-- A permutation is the monomial map with all scalars `1`. -/
+theorem permCode_eq_monoCode (π : Equiv.Perm ι) :
+    (permCode π : (ι → F) →ₗ[F] (ι → F)) = monoCode π 1 := by
+  ext x i; simp
+
+/-- Monomial maps compose to a monomial map. -/
+theorem monoCode_comp (π₁ π₂ : Equiv.Perm ι) (d₁ d₂ : ι → Fˣ) :
+    (monoCode π₁ d₁).comp (monoCode π₂ d₂ : (ι → F) →ₗ[F] (ι → F)) =
+      monoCode (π₁ * π₂) (fun i => d₁ i * d₂ (π₁.symm i)) := by
+  ext x i; simp [Equiv.Perm.mul_def, mul_assoc]
+
+/-- The monomial map undoing `monoCode π d`. -/
+theorem monoCode_inv_comp (π : Equiv.Perm ι) (d : ι → Fˣ) :
+    (monoCode π⁻¹ (fun i => (d (π i))⁻¹)).comp (monoCode π d : (ι → F) →ₗ[F] (ι → F)) =
+      LinearMap.id := by
+  ext x i
+  simp only [LinearMap.comp_apply, monoCode_apply, LinearMap.id_coe, id_eq]
+  have h : (π⁻¹ : Equiv.Perm ι).symm i = π i := rfl
+  rw [h, Equiv.symm_apply_apply, ← mul_assoc, Units.inv_mul, one_mul]
+
+/-- A monomial map moves supports by its permutation: scaling by units does
+not change which coordinates are non-zero. -/
+theorem support_monoCode (π : Equiv.Perm ι) (d : ι → Fˣ) (x : ι → F) :
+    Function.support (monoCode π d x) = π '' Function.support x := by
+  ext i
+  simp only [Function.mem_support, monoCode_apply, ne_eq, mul_eq_zero, Units.ne_zero,
+    false_or]
+  constructor
+  · intro h; exact ⟨π.symm i, h, by simp⟩
+  · rintro ⟨j, hj, rfl⟩; simpa using hj
+
+/-- Two linear codes are *monomially equivalent* (the code equivalence
+problem of LESS) when some permutation of coordinates followed by scaling of
+each coordinate by a unit maps the first onto the second. -/
+def AreMonomialEquivalentLinear (C₁ C₂ : Submodule F (ι → F)) : Prop :=
+  ∃ (π : Equiv.Perm ι) (d : ι → Fˣ), C₁.map (monoCode π d) = C₂
+
+/-- Permutation-equivalent codes are monomially equivalent. -/
+theorem ArePermEquivalentLinear.areMonomialEquivalentLinear {C₁ C₂ : Submodule F (ι → F)}
+    (h : ArePermEquivalentLinear C₁ C₂) : AreMonomialEquivalentLinear C₁ C₂ := by
+  obtain ⟨π, hπ⟩ := h
+  exact ⟨π, 1, by rw [← permCode_eq_monoCode, hπ]⟩
+
+/-- Monomial equivalence is symmetric. -/
+theorem areMonomialEquivalentLinear_symm {C₁ C₂ : Submodule F (ι → F)}
+    (h : AreMonomialEquivalentLinear C₁ C₂) : AreMonomialEquivalentLinear C₂ C₁ := by
+  obtain ⟨π, d, rfl⟩ := h
+  exact ⟨π⁻¹, fun i => (d (π i))⁻¹, by
+    rw [← Submodule.map_comp, monoCode_inv_comp, Submodule.map_id]⟩
+
+/-- Conjugating a monomial map by a relabelling. -/
+theorem monoCode_comp_reindexCode (e : ι ≃ κ) (π : Equiv.Perm ι) (d : ι → Fˣ) :
+    (monoCode (e.permCongr π) (d ∘ e.symm)).comp (reindexCode e) =
+      (reindexCode e).comp (monoCode π d : (ι → F) →ₗ[F] (ι → F)) := by
+  ext x k
+  show (d (e.symm k) : F) * x (e.symm (e (π.symm (e.symm k)))) =
+    (d (e.symm k) : F) * x (π.symm (e.symm k))
+  simp
+
+/-- Monomial equivalence does not depend on how the coordinates are
+labelled. -/
+theorem areMonomialEquivalentLinear_reindex_iff (e : ι ≃ κ) (C₁ C₂ : Submodule F (ι → F)) :
+    AreMonomialEquivalentLinear (C₁.map (reindexCode e)) (C₂.map (reindexCode e)) ↔
+      AreMonomialEquivalentLinear C₁ C₂ := by
+  have hback : ∀ C : Submodule F (ι → F),
+      (C.map (reindexCode e)).map (reindexCode e.symm) = C := fun C => by
+    rw [← Submodule.map_comp, reindexCode_symm_comp, Submodule.map_id]
+  constructor
+  · rintro ⟨π, d, hπ⟩
+    refine ⟨e.symm.permCongr π, d ∘ e, ?_⟩
+    have h := congrArg (Submodule.map (reindexCode e.symm)) hπ
+    rw [hback, ← Submodule.map_comp, ← Submodule.map_comp] at h
+    rw [← h]
+    congr 1
+  · rintro ⟨π, d, rfl⟩
+    exact ⟨e.permCongr π, d ∘ e.symm, by
+      rw [← Submodule.map_comp, ← Submodule.map_comp, monoCode_comp_reindexCode]⟩
+
+/-- **Many-one reduction from simple-graph isomorphism to monomial
+equivalence of linear codes over `F`** (the code equivalence problem behind
+LESS). The encoder's running time is not formalised. -/
+def GIReducesToMonomialCE (F : Type*) [Field F] : Prop :=
+  ∃ (dim : ℕ → ℕ) (encode : (m : ℕ) → SimpleGraph (Fin m) → Submodule F (Fin (dim m) → F)),
+    ∀ (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)),
+      Nonempty (G₁ ≃g G₂) ↔ AreMonomialEquivalentLinear (encode m G₁) (encode m G₂)
+
 /-- **Many-one reduction from simple-graph isomorphism to permutation
 equivalence of linear codes over `F`.**
 

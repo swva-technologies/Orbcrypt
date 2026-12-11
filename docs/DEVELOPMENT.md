@@ -14,8 +14,9 @@ removed because the cipher is broken; see `docs/CIPHER_RETROSPECTIVE.md`.
      loops, over ℚ and ideally any field of characteristic ≠ 2);
    - GI ≤ codeword-set equivalence via the Petrank–Roth style encoder
      (simple graphs);
-   - GI ≤ permutation equivalence of linear codes over any field (proved,
-     `GraphCode.graphCode_reducesToLinearCE`).
+   - GI ≤ permutation and monomial equivalence of linear codes over any
+     field (proved, `GraphCode.graphCode_reducesToLinearCE`,
+     `GraphCode.graphCode_reducesToMonomialCE`).
 2. **Group-action signatures** on VCVio: an identification protocol for a
    finite group acting on a finite set, its multi-key and parallel versions,
    a canonical-form quotient variant, the Fiat–Shamir signature with an
@@ -59,8 +60,10 @@ columns along edges. Isolated vertices are matched by
 per vertex and one weight-5 edge row per edge, each with three private
 coordinates. Codewords of weight at most 5 are multiples of single rows, so a
 coordinate permutation between codes matches vertex rows with vertex rows and
-edge rows with edge rows, which yields the graph isomorphism. See
-`docs/REDUCTIONS.md` § 3.
+edge rows with edge rows, which yields the graph isomorphism. The argument
+uses only that the map moves supports along a permutation, so it also covers
+monomial maps: `AreMonomialEquivalentLinear` (the LESS problem) is reduced
+from GI by the same encoder. See `docs/REDUCTIONS.md` § 3.
 
 ## 3. Group-action signatures (design)
 

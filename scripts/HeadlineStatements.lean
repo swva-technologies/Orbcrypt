@@ -144,3 +144,17 @@ example (F : Type*) [Field F] : ∃ (dim : ℕ → ℕ)
         ∃ π : Equiv.Perm (Fin (dim m)),
           (encode m G₁).map (LinearMap.funLeft F F π.symm) = encode m G₂ :=
   GraphCode.graphCode_reducesToLinearCE F
+
+-- GI ≤ monomial code equivalence (the LESS problem), over every field.
+example (F : Type*) [Field F] : ∃ (dim : ℕ → ℕ)
+    (encode : (m : ℕ) → SimpleGraph (Fin m) → Submodule F (Fin (dim m) → F)),
+    ∀ (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)),
+      Nonempty (G₁ ≃g G₂) ↔
+        ∃ (π : Equiv.Perm (Fin (dim m))) (d : Fin (dim m) → Fˣ),
+          (encode m G₁).map (monoCode π d) = encode m G₂ :=
+  GraphCode.graphCode_reducesToMonomialCE F
+
+-- The monomial map in that statement, spelled out.
+example {F : Type*} [Field F] {n : ℕ} (π : Equiv.Perm (Fin n)) (d : Fin n → Fˣ)
+    (x : Fin n → F) (i : Fin n) : monoCode π d x i = (d i : F) * x (π.symm i) :=
+  rfl
