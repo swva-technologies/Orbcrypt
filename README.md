@@ -41,7 +41,8 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 | GI ≤ linear code equivalence | — | Not started (Phase 1D; needs a new encoder) |
 | GI ≤ TI, forward direction at the `GL³` level | `GrochowQiao.grochowQiao_forwardObligation` | Proved |
 | Algebra isomorphism of path-only subalgebras ⇒ graph isomorphism | `GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge` | Proved |
-| GI ≤ TI, reverse direction | `GrochowQiao.GrochowQiaoRigidity` | Statement only (Phase 1B, via isotopy) |
+| `GL³`-isomorphic structure tensors ⇒ isomorphic unital algebras (via Albert's isotopy theorem) | `nonempty_algEquiv_of_areTensorIsomorphic` | Proved |
+| GI ≤ TI, reverse direction | `GrochowQiao.GrochowQiaoRigidity` | Statement only (Phase 1B; the isotopy step is proved) |
 | Group-action signatures | — | Not started (Phase 2) |
 
 "Proved" means no hypotheses beyond the theorem's arguments. "Statement

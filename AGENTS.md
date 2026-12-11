@@ -77,6 +77,8 @@ Orbcrypt/
   Hardness/
     CodeEquivalence.lean            Codeword-set permutation equivalence, PAut, GIReducesToCodewordSetEquiv
     TensorAction.lean               Tensor3, GL³ MulAction, AreTensorIsomorphic, GIReducesToTI statement
+    Isotopy.lean                    Isotopy of algebras; Albert: isotopic unital algebras are isomorphic
+    TensorIsotopy.lean              GL³-isomorphic structure tensors ⇒ isotopy ⇒ algebra isomorphism
     PetrankRoth.lean                Petrank–Roth style encoder, forward direction
     PetrankRoth/                    BitLayout, MarkerForcing (column weights),
                                     Reverse (simple-graph reverse direction, iff)

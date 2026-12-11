@@ -90,6 +90,22 @@ example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
     ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
   GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge
 
+-- Albert: an isotopy between unital associative algebras yields an algebra
+-- isomorphism.
+example {K A B : Type*} [CommSemiring K] [Ring A] [Ring B] [Algebra K A] [Algebra K B]
+    (f g h : A ≃ₗ[K] B) (hiso : ∀ x y, f x * g y = h (x * y)) :
+    Nonempty (A ≃ₐ[K] B) :=
+  nonempty_algEquiv_of_isotopy hiso
+
+-- GL³-isomorphic structure tensors give isomorphic algebras.
+example {F A₁ A₂ : Type*} [Field F] [Ring A₁] [Ring A₂] [Algebra F A₁] [Algebra F A₂] {n : ℕ}
+    (b₁ : Module.Basis (Fin n) F A₁) (b₂ : Module.Basis (Fin n) F A₂)
+    (hT : ∃ g : GL (Fin n) F × GL (Fin n) F × GL (Fin n) F,
+      g • (show Tensor3 n F from GrochowQiao.Manin.structureTensor b₁) =
+        GrochowQiao.Manin.structureTensor b₂) :
+    Nonempty (A₁ ≃ₐ[F] A₂) :=
+  nonempty_algEquiv_of_areTensorIsomorphic b₁ b₂ hT
+
 -- Codeword-set equivalence: the set of witnesses is a PAut coset.
 example {n : ℕ} {F : Type*} [DecidableEq F] (C₁ C₂ : Finset (Fin n → F))
     (σ : Equiv.Perm (Fin n)) (hσ : ∀ c ∈ C₁, permuteCodeword σ c ∈ C₂)

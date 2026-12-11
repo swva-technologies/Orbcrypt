@@ -29,6 +29,8 @@ same diff.
 | `GrochowQiao.grochowQiao_forwardObligation` | `Hardness/GrochowQiao.lean` | Proved |
 | `GrochowQiao.grochowQiaoEncode_nonzero_of_pos_dim` | `Hardness/GrochowQiao/StructureTensor.lean` | Proved |
 | `GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge` | `Hardness/GrochowQiao/PathOnlyAlgEquivSigma.lean` | Proved |
+| `nonempty_algEquiv_of_isotopy` (Albert) | `Hardness/Isotopy.lean` | Proved |
+| `exists_isotopy_of_areTensorIsomorphic`, `nonempty_algEquiv_of_areTensorIsomorphic` | `Hardness/TensorIsotopy.lean` | Proved |
 | `GrochowQiao.GrochowQiaoRigidity` | `Hardness/GrochowQiao/Reverse.lean` | Statement only |
 | `GrochowQiao.grochowQiao_isInhabitedKarpReduction_under_rigidity` | `Hardness/GrochowQiao.lean` | Proved under assumption (`GrochowQiaoRigidity`) |
 | `GIReducesToTI` | `Hardness/TensorAction.lean` | Statement only |
