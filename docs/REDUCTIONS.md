@@ -1,0 +1,91 @@
+# Isomorphism reductions: problems, encoders, and what is proved
+
+This document describes the reductions as they stand in Lean. It is updated
+in the same pull request as any change to their status. Statuses use the
+vocabulary of `docs/API_SURFACE.md` (Proved / Proved under assumption /
+Statement only).
+
+## 1. Problems
+
+| Problem | Instance | Question | Lean |
+|---------|----------|----------|------|
+| Digraph isomorphism | `adj₁ adj₂ : Fin m → Fin m → Bool` | `∃ σ, ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)` (loops count) | used inline |
+| Graph isomorphism (GI) | `G₁ G₂ : SimpleGraph (Fin m)` | `Nonempty (G₁ ≃g G₂)` | Phase 1A |
+| Codeword-set permutation equivalence | `C₁ C₂ : Finset (Fin n → F)` | `∃ σ, ∀ c ∈ C₁, σ • c ∈ C₂` | `ArePermEquivalent` |
+| Permutation code equivalence (PCE) | linear codes `C₁ C₂ ≤ F^n` | `∃ σ, σ • C₁ = C₂` | Phase 1D |
+| Tensor isomorphism (TI) | `T₁ T₂ : Tensor3 n F` | `∃ (A,B,C) ∈ GL(n,F)³, (A,B,C) • T₁ = T₂` | `AreTensorIsomorphic` |
+
+Codeword-set equivalence is weaker than PCE: two sets of words can be
+inequivalent while spanning the same linear code. The cryptographic CE
+problem (LESS, support splitting) is PCE or its monomial variant on linear
+codes.
+
+Known relations used for context, not formalised: GI ≤ PCE (Petrank–Roth
+1997); PCE ≤ GI when hulls are trivial (Bardet–Otmani–Saeed-Taha 2019);
+GI ≤ TI and TI-completeness of many isomorphism problems (Grochow–Qiao
+2021/2023); reductions among CE variants (arXiv 2502.07916).
+
+## 2. Petrank–Roth style encoder (`Orbcrypt/Hardness/PetrankRoth*`)
+
+`prEncode m adj` is a set of `m + 4·m(m−1) + 1` words of length
+`m + 4·m(m−1) + 1` over `Bool`: one unit vector per vertex, one word per
+ordered pair `(u, v)` with `u ≠ v` (the incidence unit vector, plus the two
+vertex unit vectors if the edge is present), three marker unit vectors per
+pair, and a sentinel.
+
+| Statement | Status |
+|-----------|--------|
+| `prEncode_card`: uniform size | Proved |
+| `prEncode_forward`: digraph isomorphism ⇒ codeword-set equivalence | Proved |
+| Reverse direction for directed graphs with loops | **False** for this encoder (see below) |
+| `prEncode_reverse`, `prEncodeGraph_iff`: reverse direction and iff for simple graphs | Proved |
+| `petrankRoth_reducesToCodewordSetEquiv`: inhabits `GIReducesToCodewordSetEquiv` (simple graphs, `≃g`) | Proved |
+| GI ≤ PCE for linear codes | Phase 1D, needs a new encoder: the F₂-span of `prEncode m adj` is all of `F₂^n` |
+
+**Why the directed statement fails.** Self-loops are never read
+(`numEdges m = m(m−1)`), so at `m = 1` the looped and loopless graphs encode
+identically (`prEncode_not_faithful_on_loops`). Orientation lives only in which incidence column a word uses,
+and incidence columns are interchangeable: at `m = 3` the directed cycle and
+the transitive tournament have encodings related by swapping the incidence
+columns of `(2,0)` and `(0,2)` (argued here, not formalised).
+
+**Proof of the simple-graph reverse direction**
+(`Orbcrypt/Hardness/PetrankRoth/Reverse.lean`). A coordinate permutation `π`
+mapping one encoding into the other maps it onto it (equal sizes), so it
+preserves column weights. For an edge `{u, v}` the word of slot `(u, v)` has
+three true coordinates; its image is therefore the word of a present slot
+`(a, b)`. Its incidence column has weight 1, while the vertex columns of `a`
+and `b` have weight at least 2, so `π` sends the vertex columns of `u, v`
+to those of `a, b`. This defines a bijection on non-isolated vertices (its
+inverse comes from `π⁻¹`), which `Equiv.extendSubtype` extends to a
+permutation of all vertices; that permutation is an isomorphism.
+
+## 3. Grochow–Qiao encoder (`Orbcrypt/Hardness/GrochowQiao*`)
+
+`grochowQiaoEncode m adj : Tensor3 (m + m²) ℚ` has entry `[a_i · a_j = a_k]`
+on path-algebra slots (vertices and present arrows of the radical-square-zero
+path algebra `ℚ[Q_adj]/J²`), `2` on the diagonal of padding slots, and `0`
+elsewhere. Loops and orientation are encoded faithfully.
+
+| Statement | Status |
+|-----------|--------|
+| `grochowQiaoEncode_nonzero_of_pos_dim` | Proved |
+| `grochowQiao_forwardObligation`: digraph isomorphism ⇒ `GL³` isomorphism | Proved |
+| `pathOnlySubalgebraGraphIsoObligation_discharge`: algebra isomorphism of path-only subalgebras ⇒ digraph isomorphism | Proved |
+| `GrochowQiaoRigidity`: `GL³` isomorphism ⇒ digraph isomorphism | Statement only; Phase 1B |
+| `grochowQiao_isInhabitedKarpReduction_under_rigidity` | Proved under assumption (`GrochowQiaoRigidity`) |
+
+**Planned proof of rigidity (Phase 1B).** The encoder is the structure
+tensor of the unital associative algebra `B(adj) = ℚ[Q_adj]/J² × ℚ^p`. A
+`GL³` isomorphism of structure tensors is an isotopy
+`f(x)·g(y) = h(x·y)`; for unital associative algebras
+`φ(x) = f(1)⁻¹ h(x) g(1)⁻¹` is then an algebra isomorphism (Albert). The
+graph is read off `B(adj)` from the dimensions of the corners `e_u J e_v`,
+which an isomorphism permutes. See the plan, § 2.3 and § 6.2.
+
+## 4. What these results do not say
+
+They are worst-case many-one reductions with polynomial-size encoders. They
+say nothing about the average-case hardness that a cryptographic scheme
+needs, and the repository does not formalise a cost model for "polynomial
+time".

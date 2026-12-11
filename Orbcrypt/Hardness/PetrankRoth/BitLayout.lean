@@ -1,5 +1,5 @@
 /-
-  Orbcrypt  - Symmetry Keyed Encryption
+  Orbcrypt  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
@@ -38,8 +38,8 @@ encoder.  The encoded code lives in `(Fin (dimPR m) → Bool)` where
   the "marker" columns of the Petrank–Roth construction that force
   the reverse direction);
 * one **sentinel** column, used to keep `codeSizePR_pos` true when
-  `m ≤ 1` (so the strengthened `GIReducesToCE` Prop's
-  `codeSize_pos` field is dischargeable on every `m`).
+  `m ≤ 1` (so the size field of `GIReducesToCodewordSetEquiv` holds
+  at every `m`).
 
 The four families of columns are enumerated by `PRCoordKind`.
 Directed edge slots are packaged as `EdgeSlot m := Fin m × Fin (m -
@@ -81,11 +81,9 @@ universe u
 /-- Number of **directed** edge slots on `m` vertices: ordered pairs
 `(u, v)` with `u ≠ v`, count `m * (m - 1)`.
 
-Using directed edge slots (rather than unordered pairs `m * (m - 1) /
-2`) lets the encoder distinguish `adj p.1 p.2` from `adj p.2 p.1`,
-which is necessary for the Karp-reduction iff to hold over arbitrary
-adjacency matrices in `GIReducesToCE`.  Symmetric (undirected)
-adjacencies are a special case where this distinction collapses. -/
+Slots are ordered pairs, but the encoding does not recover orientation
+(see `PetrankRoth.lean`, "Faithfulness"). For simple graphs each edge
+`{u, v}` yields two equal-support words, one per slot. -/
 def numEdges (m : ℕ) : ℕ := m * (m - 1)
 
 /-- Block length of the Petrank–Roth encoded code on `m`-vertex graphs:
@@ -114,8 +112,7 @@ theorem numEdges_le (m : ℕ) : numEdges m ≤ m * m := by
 theorem dimPR_pos (m : ℕ) : 0 < dimPR m := by
   unfold dimPR; omega
 
-/-- `codeSizePR m` is always positive — discharges the strengthened
-`GIReducesToCE` Prop's `codeSize_pos` field at every `m`. -/
+/-- `codeSizePR m` is always positive — gives the size field of `GIReducesToCodewordSetEquiv` at every `m`. -/
 theorem codeSizePR_pos (m : ℕ) : 0 < codeSizePR m := by
   unfold codeSizePR; omega
 

@@ -1,5 +1,5 @@
 /-
-  Orbcrypt  - Symmetry Keyed Encryption
+  Orbcrypt  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
@@ -29,7 +29,6 @@ import Orbcrypt.Hardness.GrochowQiao.Reverse
 import Orbcrypt.Hardness.GrochowQiao.Rigidity
 import Orbcrypt.Hardness.GrochowQiao.Discharge
 import Orbcrypt.Hardness.TensorAction
-import Orbcrypt.Hardness.Encoding
 
 /-!
 # Grochow–Qiao GI ≤ TI Karp reduction (top-level module)

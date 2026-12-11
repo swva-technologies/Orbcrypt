@@ -1,5 +1,5 @@
 /-
-  Orbcrypt  - Symmetry Keyed Encryption
+  Orbcrypt  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
@@ -7,32 +7,13 @@
 -/
 
 /-
-Petrank–Roth (1997) Karp reduction GI ≤ CE — partial closure.
+Petrank–Roth (1997) style reduction from graph isomorphism to codeword-set
+permutation equivalence: encoder and forward direction.
 
-This module lands the **forward direction** (Layer 2) of the
-Petrank–Roth Karp reduction: the encoder `prEncode`, its
-cardinality theorem `prEncode_card`, and the headline forward
-theorem `prEncode_forward`.  The Layer-3 column-weight invariance
-machinery (`MarkerForcing.lean`) is also landed and exercised by
-the surjectivity bridge `prEncode_surjectivity`.
-
-**Status: partial closure.**  Layers 4 (reverse direction —
-marker-forcing endpoint recovery), 5 (iff assembly
-`prEncode_iff`), 6 (non-degeneracy bridge
-`prEncode_codeSize_pos` / `prEncode_card_eq`), and 7 (the
-`GIReducesToCE` inhabitant `petrankRoth_isInhabitedKarpReduction`)
-are **research-scope** and **not yet landed**, tracked as
-`R-15-residual-CE-reverse` in CLAUDE.md and at
-`docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md`
-Layer-4 obligations § 4.1–4.10 / § 5 / § 6 / § 7.  The
-identifiers `prEncode_iff`, `prEncode_codeSize_pos`,
-`prEncode_card_eq`, and `petrankRoth_isInhabitedKarpReduction`
-named in the layer organisation below **do not yet exist** as
-Lean declarations; they are placeholder names tracked for the
-research-scope work.
-
-See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md`
-for the full design and the layer-by-layer landing plan.
+The encoder forgets self-loops and edge orientation (see "Faithfulness"
+below), so the reverse direction holds only for simple graphs. It is proved
+in `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`, which also inhabits
+`GIReducesToCodewordSetEquiv`.
 -/
 
 import Mathlib.Data.Finset.Basic
@@ -40,6 +21,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Prod
 import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.Tactic.Ring
 import Orbcrypt.Hardness.PetrankRoth.BitLayout
 import Orbcrypt.Hardness.CodeEquivalence
 
@@ -66,53 +48,30 @@ column-weight invariant and marker-forcing reverse direction live in
   column-weight signatures (`colWeight_prEncode_at_vertex`, …,
   `colWeight_prEncode_at_sentinel`) and the surjectivity bridge
   `prEncode_surjectivity` are exercised here.
-* **Layer 4 (RESEARCH-SCOPE — `R-15-residual-CE-reverse`)** — the
-  full marker-forcing reverse direction: vertex-permutation
-  extraction (`extractVertexPerm` and bijectivity); edge-permutation
-  extraction (`extractEdgePerm`); the `extractEdgePerm =
-  liftedEdgePerm extractVertexPerm` identification core; marker-
-  block freedom; adjacency recovery; empty-graph case.  Multi-week
-  formalisation work; see
-  `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md`
-  sub-tasks 4.1–4.10.
-* **Layer 5 (RESEARCH-SCOPE)** — `prEncode_iff` assembling Layer 2's
-  forward direction with the Layer-4 reverse direction.  **Not yet
-  in the codebase**; the identifier `prEncode_iff` does not exist.
-* **Layer 6 (RESEARCH-SCOPE)** — non-degeneracy bridge
-  (`prEncode_codeSize_pos`, `prEncode_card_eq`).  **Not yet in the
-  codebase.**
-* **Layer 7 (RESEARCH-SCOPE)** — `petrankRoth_isInhabitedKarpReduction`
-  discharging the strengthened `GIReducesToCE` Prop.  **Not yet in
-  the codebase.**  The pre-Layer-7 inhabitant of `GIReducesToCE`
-  (a singleton-encoder non-degeneracy witness retained as
-  `GIReducesToCE_card_nondegeneracy_witness` in
-  `Orbcrypt/Hardness/CodeEquivalence.lean`) is the type-level
-  placeholder until Layer 7 lands.
+* **Layers 4–7 (not proved)** — reverse direction, iff, and an
+  inhabitant of the reduction statement. See "Faithfulness".
 
-## Encoder design — directed-edge semantics
+## Faithfulness
 
-The encoder is **direction-faithful**: it distinguishes the directed
-edge `(u, v)` from `(v, u)`.  Concretely, the Layer-0 enumeration
-uses `numEdges m = m * (m - 1)` directed slots — ordered pairs
-`(u, v)` with `u ≠ v` — and `edgePresent m adj e = adj p.1 p.2`
-directly reads the asymmetric adjacency at each slot.
+`numEdges m = m * (m - 1)` enumerates ordered pairs `(u, v)` with `u ≠ v`,
+and `edgeCodeword` places the vertex part `{p.1, p.2}` symmetrically, with
+orientation carried only by which incidence column is used. Consequently:
 
-* This makes the iff in `Orbcrypt.GIReducesToCE` provable for
-  **arbitrary** (possibly asymmetric) `adj` once the marker-forcing
-  reverse direction (Layer 4) is in place.
-* Symmetric (undirected) `adj` is the standard cryptographic case
-  where this distinction collapses: every undirected edge `{u, v}`
-  produces two equal codewords (one per directed orientation), and
-  the reverse direction reduces to undirected GI.
-* No canonicalisation of σ-image endpoints is needed — the directed
-  permutation `liftedEdgePerm σ` simply maps `(u, v) ↦ (σ u, σ v)`,
-  preserving order automatically.
+* **Self-loops are ignored.** At `m = 1`, `fun _ _ => true` and
+  `fun _ _ => false` have the same encoding but are not isomorphic.
+* **Orientation is lost.** At `m = 3`, the directed cycle `0→1→2→0` and the
+  transitive tournament `0→1, 1→2, 0→2` have encodings related by the
+  transposition of the incidence columns of `(2,0)` and `(0,2)`, yet the
+  graphs are not isomorphic.
 
-**What `prEncode_forward` proves.** Given a GI witness
-`σ : Equiv.Perm (Fin m)` with `∀ i j, adj₁ i j = adj₂ (σ i) (σ j)`,
-the lifted permutation `liftAut σ : Equiv.Perm (Fin (dimPR m))`
-exhibits the encoded codes as permutation-equivalent.  The proof is
-unconditional in σ and in adj — no symmetry assumption required.
+So `prEncode` gives no reduction for directed graphs with loops. For simple
+(symmetric, loopless) graphs it is faithful: see `prEncode_reverse` in
+`PetrankRoth/Reverse.lean`.
+
+**What `prEncode_forward` proves.** Given `σ : Equiv.Perm (Fin m)` with
+`∀ i j, adj₁ i j = adj₂ (σ i) (σ j)`, the lifted permutation
+`liftAut σ : Equiv.Perm (Fin (dimPR m))` maps `prEncode m adj₁` into
+`prEncode m adj₂`. This holds for arbitrary `adj`.
 
 ## Naming
 
@@ -145,9 +104,9 @@ def vertexCodeword (m : ℕ) (v : Fin m) : Fin (dimPR m) → Bool :=
 The Layer-0 directed-edge enumeration (`numEdges m = m * (m - 1)`)
 indexes ordered pairs `(p.1, p.2)` with `p.1 ≠ p.2`.  An edge slot is
 *present* in the directed graph `adj` exactly when `adj p.1 p.2 =
-true` — directly asymmetric, distinguishing `(u, v)` from `(v, u)`.
-This makes `prEncode m adj` faithful to the directed-graph
-information of `adj`. -/
+true`.  The slot itself is ordered, but the edge codeword sets the
+same two vertex columns for `(u, v)` and `(v, u)`, so orientation is
+not recoverable from the code (see the module docstring, "Faithfulness"). -/
 noncomputable def edgePresent (m : ℕ) (adj : Fin m → Fin m → Bool)
     (e : Fin (numEdges m)) : Bool :=
   let p := edgeEndpoints m e
@@ -1041,8 +1000,8 @@ i.e., `∀ i j, adj₁ i j = adj₂ (σ i) (σ j)` — then the lifted
 permutation `liftAut σ : Equiv.Perm (Fin (dimPR m))` witnesses the
 permutation-equivalence of the encoded codes.
 
-**Scope.** Holds for arbitrary (possibly asymmetric) `adj₁`, `adj₂`
-under the directed-edge encoder. -/
+**Scope.** Holds for arbitrary (possibly asymmetric, possibly looped)
+`adj₁`, `adj₂`. -/
 theorem prEncode_forward (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
     (h : ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
     ArePermEquivalent (prEncode m adj₁) (prEncode m adj₂) := by
