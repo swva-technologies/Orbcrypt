@@ -597,7 +597,7 @@ which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
 
 ```
 TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
-TorsorSig/Sigma/MultiKey.lean      s-key variant; multi-target relation; random self-reduction
+TorsorSig/Sigma/MultiKey.lean      s-key variant; honest and multi-target relations; relabelling (done); random self-reduction
 TorsorSig/Sigma/Parallel.lean  generic t-fold parallel repetition of a VCVio SigmaProtocol (done; upstream candidate)
 TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
 TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
@@ -638,16 +638,23 @@ all four properties with predictability `β ^ t`; the signature is now the
 for two keys: `FixedWeight t w` restricts `sigmaParallel` through VCVio's
 `restrictChallenges`, and special HVZK (`TorsorSig/Sigma/SpecialHVZK.lean`)
 supplies the simulator, giving `gaSignatureFixedWeight_euf_cma_bound` with
-challenge term `1 / C(t, w)`. Next: the multi-key relation with `s` keys and
-its random self-reduction (rest of 2B), then the upstream PR to VCVio.
+challenge term `1 / C(t, w)`. The multi-key protocol (`TorsorSig/Sigma/MultiKey.lean`)
+and its signatures `mkSignature` (challenge term `s⁻ᵗ`) and `mkSignatureSparse`
+(LESS shape, `1 / (C(t, w) · n ^ w)`) are proved against a VCVio patch that
+assumes HVZK only on generated keys (`FiatShamir.euf_cma_bound_of_hvzkOn`):
+VCVio's single-relation theorem cannot express a protocol whose special
+soundness extracts a weaker relation than the prover needs. The patch is
+proposed upstream; until it merges, Torsor pins VCVio to the
+`swva-technologies/VCVio` fork, which is upstream main plus the patch (§ 8). Next: the random self-reduction from the two-key problem to the
+multi-target problem (rest of 2B).
 
 ### 7.4 Milestones
 
 | Step | Content | Estimate |
 |------|---------|----------|
 | 2A | Port `GroupAction/*` to the VCVio toolchain (done in 0.4), add `SMulCommClass` lemmas | 2 days |
-| 2B | `gaSigma` + four properties (done); multi-key; random self-reduction | 2–3 weeks |
-| 2C | Parallel repetition (done) + fixed-weight challenges (done for two keys); upstream PR to VCVio | 2–3 weeks |
+| 2B | `gaSigma` + four properties (done); multi-key (done, pending the VCVio patch); random self-reduction | 2–3 weeks |
+| 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant | 1–2 weeks |
 | 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |
@@ -676,7 +683,7 @@ module and a byte-level spec layer after 2G.
 | Lean | `v4.36.0` (was `v4.30.0-rc1`) | `v4.36.0` | Latest stable release and VCVio's `lean-toolchain` on 2026-12-11; `v4.37.0` is still at release candidates |
 | Mathlib | `fc4f59e` (tag `v4.36.0`; was `fa6418a8`) | same | VCVio's manifest pin |
 | elan | `v4.5.0` (was `v4.2.1`) | latest release | Pinned with SHA-256 in `scripts/setup_lean_env.sh` |
-| VCVio | — | `Verified-zkEVM/VCV-io@38a4f70a0d2f0f92a83ef0856d75130474ca5f18` (2026-12-11) | Pin a commit; bump deliberately. VCVio pulls `QuantumFoundations` and `PolyFun` |
+| VCVio | — | `swva-technologies/VCVio@c5470e8bb471c1da8e62f8e560f5567ca4fe7956` (2026-12-11): upstream `Verified-zkEVM/VCV-io` main `17c73b9` plus the generated-key HVZK patch | Pin a commit; bump deliberately. The fork pin is temporary: return to upstream once the patch merges there. VCVio pulls `QuantumFoundations` and `PolyFun` |
 
 Policy: stay on the latest stable Lean and Mathlib release that VCVio
 supports, never ahead of VCVio's pin; check at least monthly (Adam,

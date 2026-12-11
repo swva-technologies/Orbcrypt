@@ -78,5 +78,10 @@ hard for the key distribution.
 | `TorsorSig.gaSignature_perfectlyComplete` (`t` rounds) | `Signature.lean` | Proved |
 | `TorsorSig.gaSignature_euf_cma_bound` (`t` rounds, `β = (k / \|G\|) ^ t`, challenge term `2⁻ᵗ`) | `Signature.lean` | Proved (a bound; see above) |
 | `TorsorSig.gaSignatureFixedWeight_perfectlyComplete`, `gaSignatureFixedWeight_euf_cma_bound` (weight-`w` challenges, challenge term `1 / C(t, w)`) | `Signature.lean` | Proved (a bound; see above) |
+| `TorsorSig.mkSigma_speciallySound` (into the multi-target relation `mkCollision`), `mkSigma_perfectlyComplete`, `mkSigma_specialHVZK` (on honest witnesses `mkHonest`), `mkSpecialSim_specialPredictability` | `Sigma/MultiKey.lean` | Proved |
+| `TorsorSig.sigmaRelabel`, `sigmaParallel_sigmaRelabel`, `perfectlyCompleteOn_of_sigmaRelabel`, `hvzkOn_of_sigmaRelabel` (relabelling a protocol's relation) | `Sigma/MultiKey.lean` | Proved |
+| `TorsorSig.SparseChallenge.toDigits_injective`, `SparseChallenge.card` (`C(t, w) · n ^ w` challenges) | `Sigma/FixedWeight.lean` | Proved |
+| `TorsorSig.mkSignature_perfectlyComplete`, `mkSignature_euf_cma_bound` (`s` keys, challenge term `s⁻ᵗ`) | `Signature.lean` | Proved (a bound on the multi-target problem) |
+| `TorsorSig.mkSignatureSparse_perfectlyComplete`, `mkSignatureSparse_euf_cma_bound` (LESS shape, challenge term `1 / (C(t, w) · n ^ w)`) | `Signature.lean` | Proved (a bound on the multi-target problem) |
 
 No declaration listed here is Statement only.

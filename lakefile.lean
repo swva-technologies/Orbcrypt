@@ -26,7 +26,11 @@ require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "f
 -- VCVio (oracle computations, Σ-protocols, Fiat–Shamir) for the signature
 -- library. Pinned to a commit and bumped deliberately; its Lean and Mathlib
 -- pins must equal ours. Only `TorsorSig` imports it.
-require VCVio from git "https://github.com/Verified-zkEVM/VCV-io" @ "38a4f70a0d2f0f92a83ef0856d75130474ca5f18"
+-- Temporarily the swva-technologies fork: upstream main plus the patch that
+-- assumes Fiat–Shamir HVZK only on generated keys (`euf_cma_bound_of_hvzkOn`),
+-- which the multi-key signatures need. Return to Verified-zkEVM/VCV-io once
+-- that patch is merged upstream.
+require VCVio from git "https://github.com/swva-technologies/VCVio" @ "c5470e8bb471c1da8e62f8e560f5567ca4fe7956"
 
 -- The explicit `andSubmodules` glob bounds the default target to the root
 -- module `TorsorLib` and every `TorsorLib.*` submodule, so stray files outside
