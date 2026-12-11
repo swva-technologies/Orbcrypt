@@ -54,6 +54,7 @@ noncomputable def adjBool {m : ℕ} (G : SimpleGraph (Fin m)) :
     Fin m → Fin m → Bool :=
   fun i j => @decide (G.Adj i j) (Classical.dec _)
 
+/-- `adjBool G i j` is `true` exactly when `i` and `j` are adjacent in `G`. -/
 @[simp] theorem adjBool_eq_true {m : ℕ} (G : SimpleGraph (Fin m)) (i j : Fin m) :
     adjBool G i j = true ↔ G.Adj i j := by
   simp [adjBool]
@@ -80,30 +81,37 @@ structure IsSimpleAdj {m : ℕ} (adj : Fin m → Fin m → Bool) : Prop where
   /-- The diagonal is `false`. -/
   loopless : ∀ i, adj i i = false
 
+/-- The Boolean adjacency matrix of a simple graph is symmetric and loopless. -/
 theorem isSimpleAdj_adjBool {m : ℕ} (G : SimpleGraph (Fin m)) :
     IsSimpleAdj (adjBool G) where
   symm i j := decide_eq_decide.2 (G.adj_comm i j)
   loopless i := by simp [adjBool]
 
+/-- Distinct coordinate kinds occupy distinct coordinates. -/
 theorem prCoord_injective (m : ℕ) : Function.Injective (prCoord m) := by
   intro a b h
   have h' := congrArg (prCoordKind m) h
   rwa [prCoordKind_prCoord, prCoordKind_prCoord] at h'
 
+/-- Distinct coordinates have distinct kinds. -/
 theorem prCoordKind_injective (m : ℕ) : Function.Injective (prCoordKind m) := by
   intro a b h
   have h' := congrArg (prCoord m) h
   rwa [prCoord_prCoordKind, prCoord_prCoordKind] at h'
 
+/-- The vertex codeword of `v` is true exactly at the vertex column of `v`. -/
 theorem vertexCodeword_eq_true_iff (m : ℕ) (v : Fin m) (i : Fin (dimPR m)) :
     vertexCodeword m v i = true ↔ prCoordKind m i = .vertex v := by
   simp [vertexCodeword]
 
+/-- The marker codeword of `(e, k)` is true exactly at the marker column
+`(e, k)`. -/
 theorem markerCodeword_eq_true_iff (m : ℕ) (e : Fin (numEdges m)) (k : Fin 3)
     (i : Fin (dimPR m)) :
     markerCodeword m e k i = true ↔ prCoordKind m i = .marker e k := by
   simp [markerCodeword]
 
+/-- The sentinel codeword is true exactly at the sentinel column. -/
 theorem sentinelCodeword_eq_true_iff (m : ℕ) (i : Fin (dimPR m)) :
     sentinelCodeword m i = true ↔ prCoordKind m i = .sentinel := by
   simp [sentinelCodeword]
