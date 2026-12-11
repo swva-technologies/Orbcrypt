@@ -286,7 +286,7 @@ cipher's status honestly.
 | `CLAUDE.md` / `AGENTS.md` | Rewrite project description, layout, status and the release-messaging policy for the new theorems; keep the conventions that still apply; keep the two files byte-identical below the header |
 | `docs/research/grochow_qiao_*.md` | Keep; add a note on the isotopy route |
 | `docs/research/outer_automorphism_gadgets.md` | Keep if it serves Phase 1D; otherwise delete |
-| Paper drafts | None exist in the repository today. Phase 1E and 2G create them under `paper/` |
+| Paper drafts | `paper/signatures/` holds the 2G signatures draft; the Phase 1E reductions paper is not started |
 
 ---
 
@@ -690,9 +690,9 @@ reference specification.
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant (done, one key and `s` keys) | 1–2 weeks |
-| 2F | Linear-code instance (done: monomial action, one-key and `s`-key instances, the code-equivalence iffs, RREF canonical form) | 2–4 weeks |
-| 2G | Paper + upstreaming | 3 weeks |
-| 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
+| 2F | Linear-code instance (done: monomial action, one-key and `s`-key instances, the code-equivalence iffs, RREF canonical form, verified Gauss–Jordan) | 2–4 weeks |
+| 2G | Paper + upstreaming (draft in `paper/signatures/`; upstream offers beyond the HVZK patch pending) | 3 weeks |
+| 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository (`torsor-less`), which pins the tag | 2–3 days |
 
 Response compression (sending only the information-set part of a monomial
 matrix) is a byte-level encoding question; treat it as a stretch goal.

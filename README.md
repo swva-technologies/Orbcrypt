@@ -99,6 +99,9 @@ VCVio uses.
 TorsorLib/GroupAction/      orbits, stabilisers, canonical forms, invariants
 TorsorLib/Hardness/         codeword-set equivalence, GL³ tensor action,
                            Petrank–Roth and Grochow–Qiao encoders and proofs
+TorsorSig/                 group-action Σ-protocols and Fiat–Shamir signatures (VCVio)
+LESS/                      LESS instance: monomial action, RREF, Gauss–Jordan
+paper/signatures/          draft paper on the signature library
 scripts/                   environment setup, axiom audit, statement freeze,
                            hypothesis-consumption gate
 docs/                      plan, specification, reductions, API surface,

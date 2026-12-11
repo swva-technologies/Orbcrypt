@@ -137,6 +137,8 @@ scripts/
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
   HeadlineStatements.lean           Headline statement freeze
   audit_hypothesis_consumption.py   Hypothesis-consumption gate
+paper/
+  signatures/                       Draft paper on the signature library (LaTeX, acmart)
 docs/
   planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md   The plan
   DEVELOPMENT.md                    Specification
