@@ -475,6 +475,40 @@ example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
             adv qH)}[b = true] :=
   TorsorSig.canonSignatureFixedWeight_euf_cma_bound G X cf k hk base M t w adv qS qH hQ
 
+example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
+    [MulAction G X] [MulAction H X] [SMulCommClass G H X] [DecidableEq X]
+    (cf : TorsorLib.CanonicalForm H X) (s : ℕ) [NeZero s] :
+    SpeciallySound (TorsorSig.mkCanonSigma G X cf s) :=
+  TorsorSig.mkCanonSigma_speciallySound G X cf s
+
+example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
+    [MulAction G X] [MulAction H X] [SMulCommClass G H X] [DecidableEq X]
+    (cf : TorsorLib.CanonicalForm H X) (n : ℕ) [NeZero n]
+    [Fintype G] (k : ℕ) (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t w : ℕ) [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary
+      (TorsorSig.mkCanonSignatureSparse G X cf n base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := TorsorSig.SparseChallenge t w n) (S' := (Fin t → X) × (Fin t → G))
+      (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := TorsorSig.SparseChallenge t w n)
+            M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (TorsorSig.mkCanonGenerable G X cf (n + 1) base)
+          (FiatShamir.cmaReduction
+            ((TorsorSig.sigmaParallel (TorsorSig.mkCanonSigma G X cf (n + 1)) t
+              ).restrictChallenges (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+            (TorsorSig.mkCanonGenerable G X cf (n + 1) base) M
+            (TorsorSig.restrictSimTranscript
+              (TorsorSig.parallelSpecialSim (TorsorSig.mkCanonSpecialSim G X cf (n + 1)) t)
+              (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+            adv qH)}[b = true] :=
+  TorsorSig.mkCanonSignatureSparse_euf_cma_bound G X cf n k hk base M t w adv qS qH hQ
+
 end Canonical
 
 section LESSInstance
@@ -490,5 +524,22 @@ example (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
       (M₀, M₁) g = true) :
     TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
   LESS.areMonomialEquivalentLinear_of_canonRel F k n cf h
+
+example (F : Type) [Field F] [DecidableEq F] (k n : ℕ)
+    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
+    {M₀ M₁ : LESS.FullRank F k n} :
+    (∃ g, TorsorSig.canonRel (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf
+      (M₀, M₁) g = true) ↔
+      TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
+  LESS.exists_canonRel_iff_areMonomialEquivalentLinear F k n cf
+
+example (F : Type) [Field F] [DecidableEq F] (k n : ℕ)
+    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
+    (s : ℕ) [NeZero s] (Ms : Fin s → LESS.FullRank F k n) :
+    (∃ gs, TorsorSig.mkCanonCollision (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf s
+      Ms gs = true) ↔
+      ∃ i j : Fin s, i ≠ j ∧
+        TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace (Ms i).1) (LESS.rowSpace (Ms j).1) :=
+  LESS.exists_mkCanonCollision_iff F k n cf s Ms
 
 end LESSInstance

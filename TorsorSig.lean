@@ -13,6 +13,7 @@ public import TorsorSig.Sigma.SpecialHVZK
 public import TorsorSig.Sigma.FixedWeight
 public import TorsorSig.Sigma.MultiKey
 public import TorsorSig.Sigma.Canonical
+public import TorsorSig.Sigma.CanonicalMultiKey
 public import TorsorSig.Signature
 public import TorsorSig.MultiTarget
 

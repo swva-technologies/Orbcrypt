@@ -9,6 +9,8 @@
 module
 public import TorsorLib.Hardness.LinearCode
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 
 /-!
 # The monomial group acting on generator matrices
@@ -157,15 +159,19 @@ theorem rowSpace_monomial_smul (g : Monomial ι F) (M : Matrix κ ι F) :
   · rintro ⟨_, ⟨r, rfl⟩, rfl⟩
     exact ⟨r, rfl⟩
 
+/-- Row `r` of `B * M` is the combination of the rows of `M` with
+coefficients `B r`. -/
+theorem mul_row_eq_sum [Fintype κ] (B : Matrix κ κ F) (M : Matrix κ ι F) (r : κ) :
+    (B * M) r = ∑ j, B r j • M j := by
+  ext i
+  simp [Matrix.mul_apply, Finset.sum_apply]
+
 /-- The rows of `B * M` are combinations of the rows of `M`. -/
 theorem rowSpace_mul_le [Fintype κ] (B : Matrix κ κ F) (M : Matrix κ ι F) :
     rowSpace (B * M) ≤ rowSpace M := by
   rw [rowSpace, Submodule.span_le]
   rintro _ ⟨r, rfl⟩
-  have hrow : (B * M) r = ∑ j, B r j • M j := by
-    ext i
-    simp [Matrix.mul_apply, Finset.sum_apply]
-  rw [hrow]
+  rw [mul_row_eq_sum]
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
 
 /-- A change of basis does not change the code. -/
@@ -187,6 +193,42 @@ theorem areMonomialEquivalentLinear_of_mem_orbit [Fintype κ] [DecidableEq κ]
   obtain ⟨A, hA⟩ := h
   refine ⟨g.perm, g.scale, ?_⟩
   rw [← rowSpace_monomial_smul, ← hA, rowSpace_gl_smul]
+
+
+/-! ## Bases of the same code differ by a change of basis -/
+
+/-- If every row of `N` lies in the code of `M`, then `N = C * M` for some
+square matrix `C`. -/
+theorem exists_mul_eq_of_rowSpace_le [Fintype κ] {M N : Matrix κ ι F}
+    (h : rowSpace N ≤ rowSpace M) : ∃ C : Matrix κ κ F, C * M = N := by
+  have hrow : ∀ r, ∃ c : κ → F, ∑ j, c j • M j = N r := fun r =>
+    (Submodule.mem_span_range_iff_exists_fun F).mp (h (Submodule.subset_span ⟨r, rfl⟩))
+  choose c hc using hrow
+  refine ⟨Matrix.of c, ?_⟩
+  ext r i
+  rw [mul_row_eq_sum, ← hc r]
+  rfl
+
+/-- With linearly independent rows, `B * M = M` forces `B = 1`. -/
+theorem eq_one_of_mul_eq_self [Fintype κ] [DecidableEq κ] {M : Matrix κ ι F}
+    (hM : LinearIndependent F M) {B : Matrix κ κ F} (h : B * M = M) : B = 1 := by
+  ext r j
+  have hzero : ∑ l, (B r l - (1 : Matrix κ κ F) r l) • M l = 0 := by
+    simp only [sub_smul, Finset.sum_sub_distrib, ← mul_row_eq_sum, h, Matrix.one_mul, sub_self]
+  have := Fintype.linearIndependent_iff.mp hM _ hzero j
+  exact sub_eq_zero.mp this
+
+/-- Two matrices with linearly independent rows and the same code differ by
+a change of basis. -/
+theorem exists_gl_smul_eq_of_rowSpace_eq [Fintype κ] [DecidableEq κ] {M N : Matrix κ ι F}
+    (hM : LinearIndependent F M) (hN : LinearIndependent F N) (h : rowSpace N = rowSpace M) :
+    ∃ A : GL κ F, A • M = N := by
+  obtain ⟨C, hC⟩ := exists_mul_eq_of_rowSpace_le h.le
+  obtain ⟨D, hD⟩ := exists_mul_eq_of_rowSpace_le h.ge
+  have hDC : D * C = 1 := eq_one_of_mul_eq_self hM (by rw [Matrix.mul_assoc, hC, hD])
+  have hCD : C * D = 1 := eq_one_of_mul_eq_self hN (by rw [Matrix.mul_assoc, hD, hC])
+  exact ⟨⟨C, D, hCD, hDC⟩, hC⟩
+
 
 /-! ## Monomial maps are linear automorphisms -/
 
@@ -247,6 +289,27 @@ theorem areMonomialEquivalentLinear_of_mem_orbit {M₀ M₁ : FullRank F k n}
     AreMonomialEquivalentLinear (rowSpace M₀.1) (rowSpace M₁.1) := by
   obtain ⟨A, hA⟩ := h
   exact LESS.areMonomialEquivalentLinear_of_mem_orbit ⟨A, congrArg Subtype.val hA⟩
+
+/-- The rows of a full-rank generator matrix are linearly independent. -/
+theorem linearIndependent (M : FullRank F k n) : LinearIndependent F M.1 :=
+  linearIndependent_iff_card_eq_finrank_span.mpr (by
+    rw [Fintype.card_fin]
+    exact M.2.symm)
+
+/-- **Converse.** Monomially equivalent codes with full-rank generator
+matrices give a monomial element carrying `M₀` into the change-of-basis orbit
+of `M₁`. -/
+theorem exists_mem_orbit_of_areMonomialEquivalentLinear {M₀ M₁ : FullRank F k n}
+    (h : AreMonomialEquivalentLinear (rowSpace M₀.1) (rowSpace M₁.1)) :
+    ∃ g : Monomial (Fin n) F, g • M₀ ∈ MulAction.orbit (GL (Fin k) F) M₁ := by
+  obtain ⟨π, d, hmap⟩ := h
+  refine ⟨Monomial.mk π d, ?_⟩
+  have hspan : rowSpace (Monomial.mk π d • M₀).1 = rowSpace M₁.1 := by
+    rw [val_monomial_smul, rowSpace_monomial_smul]
+    exact hmap
+  obtain ⟨A, hA⟩ := exists_gl_smul_eq_of_rowSpace_eq (linearIndependent M₁)
+    (linearIndependent (Monomial.mk π d • M₀)) hspan
+  exact ⟨A, Subtype.ext hA⟩
 
 end FullRank
 
