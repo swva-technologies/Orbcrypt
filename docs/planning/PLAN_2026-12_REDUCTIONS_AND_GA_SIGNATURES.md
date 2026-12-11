@@ -485,8 +485,10 @@ Prop, the Wedderburn–Mal'cev and Manin tensor-stabilizer chains, and the
 `*_under_rigidity` theorems. The live declarations of deleted modules moved to
 `GrochowQiao/PresentArrows.lean` and `GrochowQiao/PathOnlyAlgebra.lean`. The
 forward direction is now stated once, as `grochowQiaoEncode_forward` in
-`GrochowQiao.lean`. The `SimpleGraph` corollary and the digraph-named `Prop`
-are still open.
+`GrochowQiao.lean`. A follow-up PR added `Hardness/GraphIso.lean`
+(`DigraphIso`, `adjBool`, `digraphIso_adjBool_iff`; § 6.0 used the name
+`toBoolAdj`, the existing `adjBool` was kept), renamed `GIReducesToTI` to
+`DigraphIsoReducesToTI`, and proved `grochowQiaoEncode_simpleGraph_iff`.
 
 ### 6.4 Phase 1D — GI ≤ linear permutation code equivalence
 

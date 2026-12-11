@@ -8,7 +8,7 @@
 
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Orbcrypt.Hardness.GraphIso
 public import Mathlib.Logic.Equiv.Fintype
 public import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
 
@@ -52,28 +52,6 @@ counterexample. The reverse direction is therefore stated for simple graphs.
 -/
 
 namespace Orbcrypt
-
-/-- The adjacency relation of a simple graph as a Boolean matrix. -/
-noncomputable def adjBool {m : ℕ} (G : SimpleGraph (Fin m)) :
-    Fin m → Fin m → Bool :=
-  fun i j => @decide (G.Adj i j) (Classical.dec _)
-
-/-- `adjBool G i j` is `true` exactly when `i` and `j` are adjacent in `G`. -/
-@[simp] theorem adjBool_eq_true {m : ℕ} (G : SimpleGraph (Fin m)) (i j : Fin m) :
-    adjBool G i j = true ↔ G.Adj i j := by
-  simp [adjBool]
-
-/-- Two simple graphs on `Fin m` are isomorphic iff some vertex permutation
-carries the Boolean adjacency matrix of one to that of the other. -/
-theorem nonempty_iso_iff_adjBool {m : ℕ} (G₁ G₂ : SimpleGraph (Fin m)) :
-    Nonempty (G₁ ≃g G₂) ↔
-      ∃ σ : Equiv.Perm (Fin m), ∀ i j, adjBool G₁ i j = adjBool G₂ (σ i) (σ j) := by
-  constructor
-  · rintro ⟨e⟩
-    exact ⟨e.toEquiv, fun i j => decide_eq_decide.2 (e.map_adj_iff).symm⟩
-  · rintro ⟨σ, hσ⟩
-    exact ⟨{ toEquiv := σ,
-             map_rel_iff' := fun {a b} => (decide_eq_decide.1 (hσ a b)).symm }⟩
 
 namespace PetrankRoth
 
@@ -404,7 +382,7 @@ permutation-equivalent codeword sets. -/
 theorem prEncodeGraph_iff {m : ℕ} (G₁ G₂ : SimpleGraph (Fin m)) :
     Nonempty (G₁ ≃g G₂) ↔
       ArePermEquivalent (prEncodeGraph m G₁) (prEncodeGraph m G₂) :=
-  (nonempty_iso_iff_adjBool G₁ G₂).trans
+  (digraphIso_adjBool_iff G₁ G₂).symm.trans
     (prEncode_iff (isSimpleAdj_adjBool G₁) (isSimpleAdj_adjBool G₂))
 
 /-- **Petrank–Roth reduction.** Simple-graph isomorphism reduces to

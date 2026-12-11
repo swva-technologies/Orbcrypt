@@ -9,8 +9,8 @@ Statement only).
 
 | Problem | Instance | Question | Lean |
 |---------|----------|----------|------|
-| Digraph isomorphism | `adj₁ adj₂ : Fin m → Fin m → Bool` | `∃ σ, ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)` (loops count) | used inline |
-| Graph isomorphism (GI) | `G₁ G₂ : SimpleGraph (Fin m)` | `Nonempty (G₁ ≃g G₂)` | Phase 1A |
+| Digraph isomorphism | `adj₁ adj₂ : Fin m → Fin m → Bool` | `∃ σ, ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)` (loops count) | `DigraphIso` |
+| Graph isomorphism (GI) | `G₁ G₂ : SimpleGraph (Fin m)` | `Nonempty (G₁ ≃g G₂)` | Mathlib `≃g`; `digraphIso_adjBool_iff` links it to `DigraphIso` |
 | Codeword-set permutation equivalence | `C₁ C₂ : Finset (Fin n → F)` | `∃ σ, ∀ c ∈ C₁, σ • c ∈ C₂` | `ArePermEquivalent` |
 | Permutation code equivalence (PCE) | linear codes `C₁ C₂ ≤ F^n` | `∃ σ, σ • C₁ = C₂` | `ArePermEquivalentLinear` |
 | Tensor isomorphism (TI) | `T₁ T₂ : Tensor3 n F` | `∃ (A,B,C) ∈ GL(n,F)³, (A,B,C) • T₁ = T₂` | `AreTensorIsomorphic` |
@@ -108,7 +108,8 @@ elsewhere. Loops and orientation are encoded faithfully.
 | `SquareZeroSplitting.exists_equiv_linked_iff`: an algebra isomorphism of radical-square-zero algebras induces a bijection of idempotents preserving `e_u J e_v ≠ 0` | Proved |
 | `structureTensor_encoderBasis`: the encoder is the structure tensor of `B(adj) = ℚ[Q_adj]/J² × ℚ^p` | Proved |
 | `grochowQiaoEncode_reverse`: `GL³` isomorphism ⇒ digraph isomorphism | Proved |
-| `grochowQiaoEncode_iff_areTensorIsomorphic`, `grochowQiao_reducesToTI`: GI ≤ TI over `ℚ` | Proved |
+| `grochowQiaoEncode_iff_areTensorIsomorphic`, `grochowQiao_reducesToTI`: digraph isomorphism ≤ TI over `ℚ` | Proved |
+| `grochowQiaoEncode_simpleGraph_iff`: the same for `SimpleGraph` and `≃g` | Proved |
 
 **Proof of the reverse direction**
 (`Orbcrypt/Hardness/GrochowQiao/EncoderAlgebra.lean`). The encoder is the

@@ -12,6 +12,7 @@ public import Orbcrypt.GroupAction.Basic
 public import Orbcrypt.GroupAction.Canonical
 public import Orbcrypt.GroupAction.CanonicalLexMin
 public import Orbcrypt.GroupAction.Invariant
+public import Orbcrypt.Hardness.GraphIso
 public import Orbcrypt.Hardness.CodeEquivalence
 public import Orbcrypt.Hardness.LinearCode
 public import Orbcrypt.Hardness.GraphCode
@@ -42,6 +43,8 @@ Root import file. The library contains:
 * `Orbcrypt.GroupAction.*` — orbits, stabilisers, canonical forms and
   invariants for finite group actions (reused by the planned group-action
   signature library).
+* `Orbcrypt.Hardness.GraphIso` — digraph isomorphism (`DigraphIso`) and its
+  bridge to Mathlib's `SimpleGraph` isomorphism.
 * `Orbcrypt.Hardness.CodeEquivalence`, `Orbcrypt.Hardness.TensorAction` —
   codeword-set permutation equivalence, the `GL³` action on 3-tensors, and
   the statements of the reductions from graph isomorphism.
@@ -55,7 +58,8 @@ Root import file. The library contains:
   tensors gives an algebra isomorphism, and algebra isomorphisms of
   radical-square-zero algebras preserve the quiver.
 * `Orbcrypt.Hardness.GrochowQiao*` — the Grochow–Qiao path-algebra encoder,
-  both directions, and `grochowQiao_reducesToTI` (GI ≤ TI over `ℚ`).
+  both directions, `grochowQiao_reducesToTI` (GI ≤ TI over `ℚ`) and its
+  `SimpleGraph` form `grochowQiaoEncode_simpleGraph_iff`.
 
 Orbcrypt was originally a symmetric encryption scheme (HGOE). That scheme is
 broken and its code has been removed; see `docs/CIPHER_RETROSPECTIVE.md`.

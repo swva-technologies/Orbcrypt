@@ -37,12 +37,14 @@ same diff.
 | `GrochowQiao.structureTensor_encoderBasis` (the encoder is the structure tensor of `ℚ[Q]/J² × ℚ^p`) | `Hardness/GrochowQiao/EncoderAlgebra.lean` | Proved |
 | `GrochowQiao.grochowQiaoEncode_reverse` | `Hardness/GrochowQiao/EncoderAlgebra.lean` | Proved |
 | `GrochowQiao.grochowQiaoEncode_iff_areTensorIsomorphic` | `Hardness/GrochowQiao.lean` | Proved |
-| `GIReducesToTI` (over `ℚ`, digraphs with self-loops allowed) | `Hardness/TensorAction.lean` | Proved by `GrochowQiao.grochowQiao_reducesToTI` |
+| `DigraphIsoReducesToTI` (over `ℚ`, digraphs with self-loops allowed) | `Hardness/TensorAction.lean` | Proved by `GrochowQiao.grochowQiao_reducesToTI` |
+| `GrochowQiao.grochowQiaoEncode_simpleGraph_iff` (`SimpleGraph`, `≃g`) | `Hardness/GrochowQiao.lean` | Proved |
 
 ## Supporting structure
 
 | Declaration | Module | Status |
 |-------------|--------|--------|
+| `DigraphIso`, `adjBool`, `digraphIso_adjBool_iff` (simple graphs are isomorphic iff their adjacency matrices are isomorphic digraphs) | `Hardness/GraphIso.lean` | Proved |
 | `permCode`, `ArePermEquivalentLinear`, `arePermEquivalentLinear_{refl,symm,trans}`, `arePermEquivalentLinear_reindex_iff` | `Hardness/LinearCode.lean` | Proved |
 | `ArePermEquivalent`, `arePermEquivalent_{refl,symm,trans}` | `Hardness/CodeEquivalence.lean` | Proved |
 | `PAut`, `PAutSubgroup`, `paut_equivalence_set_eq_coset` | `Hardness/CodeEquivalence.lean` | Proved |
