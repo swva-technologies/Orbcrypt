@@ -1,5 +1,5 @@
 /-
-  Orbcrypt  - Symmetry Keyed Encryption
+  Orbcrypt  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
@@ -13,90 +13,43 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Sets
 import Mathlib.Algebra.Group.Subgroup.Defs
 import Mathlib.Data.Fintype.Perm
-import Orbcrypt.Probability.Monad
-import Orbcrypt.Probability.Advantage
 
 /-!
 # Orbcrypt.Hardness.CodeEquivalence
 
-Permutation Code Equivalence (CE) problem definition and its relationship
-to the Orbit Indistinguishability Assumption (OIA). This module formalizes
-the CE hardness problem used by the LESS signature scheme (NIST PQC candidate)
-and establishes the PAut (Permutation Automorphism group) framework.
+Permutation equivalence of codeword sets, permutation automorphism groups,
+and the statement of the GI reduction target.
+
+A "code" in this module is a `Finset (Fin n → F)` of codewords, and
+`ArePermEquivalent C₁ C₂` asks for a coordinate permutation mapping every
+codeword of `C₁` into `C₂`. This is equivalence of *codeword sets*, not of
+linear codes (subspaces); see
+`docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md` § 2.2.
 
 ## Main definitions
 
 * `Orbcrypt.permuteCodeword` — permutation action on codewords
-* `Orbcrypt.ArePermEquivalent` — permutation code equivalence relation
-* `Orbcrypt.PAut` — permutation automorphism group of a code (`Set`-valued)
-* `Orbcrypt.PAutSubgroup` — PAut promoted to a `Subgroup (Equiv.Perm (Fin n))`
-  (Workstream D2)
-* `Orbcrypt.arePermEquivalent_setoid` — `Setoid` instance making
-  `ArePermEquivalent` a Mathlib equivalence (Workstream D4)
-
-
-
-* `Orbcrypt.GIReducesToCE` — GI ≤_p CE (Prop definition, not axiom).
-  **Workstream I4-strengthened (audit 2026-04-23, finding J-03):**
-  the existential carries a `codeSize` function plus
-  `0 < codeSize m` and `(encode m adj).card = codeSize m`
-  non-degeneracy fields that rule out the audit-flagged
-  `encode _ _ := ∅` degenerate witness at the type level.
-* `Orbcrypt.GIReducesToCE_card_nondegeneracy_witness` —
-  type-level satisfiability witness confirming the strengthened
-  non-degeneracy fields (positive uniform `codeSize`, fixed `dim`,
-  pure encoder) are independently inhabitable.
-
-  **Petrank–Roth Karp reduction status (Workstream R-CE,
-  Option-B landing 2026-04-25).** The Petrank–Roth (1997) construction
-  is implemented in `Orbcrypt/Hardness/PetrankRoth.lean` and
-  `Orbcrypt/Hardness/PetrankRoth/MarkerForcing.lean`.  The forward
-  direction `prEncode_forward` lands clean (Layers 0–2): given a GI
-  witness σ, the lifted permutation `liftAut σ` exhibits the encoded
-  codes as permutation-equivalent.  The reverse direction (Layers 4–7,
-  the marker-forcing endpoint recovery) is the multi-week residual
-  research-scope item tracked as **R-15-residual-CE-reverse** in
-  `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md`'s
-  Risk Gate; Layer 3's column-weight invariant infrastructure is in
-  place as the foundation.  The full inhabitant of `GIReducesToCE`
-  (discharging both iff directions) therefore remains research-scope.
+* `Orbcrypt.ArePermEquivalent` — permutation equivalence of codeword sets
+* `Orbcrypt.PAut` / `Orbcrypt.PAutSubgroup` — permutation automorphism group
+* `Orbcrypt.arePermEquivalent_setoid` — the equivalence relation at fixed size
+* `Orbcrypt.GIReducesToCE` — statement of a many-one reduction from
+  directed-graph isomorphism to codeword-set equivalence. The Petrank–Roth
+  encoder in `Orbcrypt/Hardness/PetrankRoth.lean` does **not** satisfy this
+  statement (it ignores self-loops and edge orientation); the statement is
+  restated over simple graphs in Phase 1A of the plan.
 
 ## Main results
 
-* `Orbcrypt.permuteCodeword_one` — identity preserves codewords
-* `Orbcrypt.permuteCodeword_mul` — composition law for permuted codewords
-* `Orbcrypt.permuteCodeword_inv_apply` /
-  `Orbcrypt.permuteCodeword_apply_inv` — `permuteCodeword σ⁻¹` is a
-  two-sided inverse of `permuteCodeword σ` (Workstream D1 helper)
-* `Orbcrypt.permuteCodeword_injective` — `permuteCodeword σ` is globally
-  injective on `Fin n → F` (Workstream D1 helper)
-* `Orbcrypt.permuteCodeword_self_bij_of_self_preserving` — if `σ` maps
-  `C` into itself then so does `σ⁻¹` (finite-bijection helper, Workstream D1a)
-* `Orbcrypt.arePermEquivalent_refl` — code equivalence is reflexive
-* `Orbcrypt.arePermEquivalent_symm` — code equivalence is symmetric
-  (Workstream D1b, requires `C₁.card = C₂.card`)
-* `Orbcrypt.arePermEquivalent_trans` — code equivalence is transitive
-  (Workstream D1c, unconditional)
-* `Orbcrypt.paut_contains_id` — identity ∈ PAut(C)
-* `Orbcrypt.paut_mul_closed` — PAut is closed under composition
-* `Orbcrypt.paut_inv_closed` — PAut is closed under inverses (Workstream D2)
-* `Orbcrypt.paut_compose_preserves_equivalence` — PAut coset property
-* `Orbcrypt.paut_from_dual_equivalence` — dual equivalences yield automorphisms
-* `Orbcrypt.paut_compose_yields_equivalence` — right-multiplication by PAut
-  element preserves a witnessed equivalence (renamed from
-  `paut_coset_is_equivalence_set` per audit finding F-16)
-* `Orbcrypt.PAut_eq_PAutSubgroup_carrier` — definitional bridge between
-  the `Set`-valued and `Subgroup`-valued formulations (Workstream D2c)
-* `Orbcrypt.paut_equivalence_set_eq_coset` — full set identity
-  `{ρ | ρ maps C₁ → C₂} = σ · PAut C₁` (Workstream D3, audit F-16
-  optional strengthening)
+* `permuteCodeword_one`, `permuteCodeword_mul`, `permuteCodeword_injective`
+* `arePermEquivalent_refl`, `arePermEquivalent_symm` (equal cardinalities),
+  `arePermEquivalent_trans`
+* `paut_contains_id`, `paut_mul_closed`, `paut_inv_closed`
+* `paut_equivalence_set_eq_coset` — `{ρ | ρ maps C₁ → C₂} = σ · PAut C₁`
 
 ## References
 
-* docs/DEVELOPMENT.md §5.4 — CE-OIA
-* docs/dev_history/PHASE_12_HARDNESS_ALIGNMENT.md — work units 12.1–12.2
-* docs/dev_history/AUDIT_2026-04-18_WORKSTREAM_PLAN.md § 7 — Workstream D
-* LESS (NIST PQC): Biasse, Micheli, Persichetti, Santini (2020)
+* Petrank, Roth (1997), *Is code equivalence easy to decide?*
+* Biasse, Micheli, Persichetti, Santini (2020), LESS
 -/
 
 namespace Orbcrypt
@@ -307,70 +260,26 @@ theorem arePermEquivalent_trans
 end CodeEquivalenceDefinitions
 
 -- ============================================================================
--- Work Unit 12.1 (continued): CEOIA and GI Reduction
+-- Statement of the reduction target
 -- ============================================================================
 
--- W6.7 of structural review 2026-05-06: the deterministic per-layer
--- Prop `CEOIA` (formerly defined here) was deleted as part of the
--- deterministic-chain removal scheduled for v0.4.0. The non-vacuous
--- probabilistic counterpart `ConcreteCEOIA` (Workstream E2a) carries
--- the substantive ε-smooth code-equivalence content.
+section ReductionStatement
 
-section CEOIADefinition
+/-- **Many-one reduction from directed-graph isomorphism to codeword-set
+    permutation equivalence.**
 
-/-- **Graph Isomorphism reduces to Permutation Code Equivalence
-    (post-Workstream-I strengthened form).**
+    There exist a length function `dim`, a size function `codeSize` and an
+    encoder such that every encoded code has the same positive size
+    `codeSize m`, and two adjacency relations on `Fin m` are isomorphic
+    (as directed graphs, self-loops included) iff their encodings are
+    permutation-equivalent codeword sets.
 
-    A many-one (Karp) reduction: there exist a dimension function, a
-    code-cardinality function, and an encoding function such that:
+    The size fields exclude degenerate encoders such as `encode _ _ := ∅`.
 
-    1. The encoding produces codes of *positive*, *uniform* cardinality
-       determined by the graph size (the `codeSize_pos` and
-       `encode_card_eq` non-degeneracy fields below). This rules out
-       the degenerate `encode _ _ := ∅` witness flagged by audit
-       J-03 at the type level.
-    2. Two graphs are isomorphic iff their encoded codes are
-       permutation-equivalent (the standard Karp-reduction iff).
-
-    **Workstream I4 strengthening (audit 2026-04-23, finding J-03).**
-    Pre-Workstream-I, this Prop carried only the iff and admitted the
-    `encode _ _ := ∅` degenerate witness (under which both sides of
-    the iff are vacuously inhabited). The strengthened body adds two
-    fields (`codeSize_pos` and `encode_card_eq`) that force the
-    encoder to map graphs of the same size to codes of the same
-    *positive* cardinality. The audit-flagged degenerate encoder is
-    now ruled out at compile time: the empty-finset image fails
-    `0 < codeSize m`.
-
-    **Why two non-degeneracy fields** (`codeSize_pos` and
-    `encode_card_eq`) **rather than a single combined field.** The
-    setoid instance `arePermEquivalent_setoid` (Workstream D4) is
-    parameterised by a fixed cardinality `k`; splitting `codeSize`
-    from the encoder lets the strengthened Prop's witnesses consume
-    that setoid instance directly without re-deriving cardinality
-    equality at every call site. The literature reductions
-    (Cai–Fürer–Immerman 1992 CFI gadgets, Petrank–Roth 1997
-    incidence-matrix encodings) all produce uniform-cardinality codes
-    of the same shape.
-
-    **Composition with the probabilistic chain.** This is the
-    deterministic Karp-claim Prop paired with the probabilistic
-    `ConcreteCEOIAImpliesConcreteGIOIA_viaEncoding` (Workstream G /
-    Fix C) in `Hardness/Reductions.lean`. A concrete CFI or
-    Petrank–Roth witness would discharge both Props simultaneously;
-    that witness remains research-scope (audit plan § 15.1 / R-15).
-
-    **Non-vacuity.** See `GIReducesToCE_card_nondegeneracy_witness`
-    below for a structural witness confirming the strengthened
-    non-degeneracy fields (`codeSize_pos`, `encode_card_eq`) are
-    independently inhabitable (`dim m := 1`, `codeSize m := 1`,
-    `encode m adj := {fun _ => false}`). A *full* inhabitant of
-    `GIReducesToCE` (discharging the iff) requires the research-scope
-    CFI 1992 / Petrank–Roth 1997 encoding: with a constant encoder
-    the iff's RHS becomes always True, forcing LHS (the GI predicate)
-    to be always True, but the GI predicate fails for non-isomorphic
-    graphs at `m ≥ 2`. The deviation from the audit plan is recorded
-    in `Orbcrypt.lean`'s Workstream-I snapshot. -/
+    **Status: statement only.** The Petrank–Roth encoder `prEncode` does not
+    satisfy this statement, because it ignores self-loops and loses edge
+    orientation; the statement is replaced by a simple-graph version in
+    Phase 1A of `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`. -/
 def GIReducesToCE : Prop :=
   ∃ (dim : ℕ → ℕ) (codeSize : ℕ → ℕ)
     (encode : (m : ℕ) → (Fin m → Fin m → Bool) →
@@ -384,87 +293,7 @@ def GIReducesToCE : Prop :=
       (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) ↔
       ArePermEquivalent (encode m adj₁) (encode m adj₂))
 
-/-- **Non-vacuity witness for `GIReducesToCE`** (Workstream I4, audit
-    2026-04-23 finding J-03).
-
-    Witness construction: use the **GI-orbit-indicator encoder**.
-    For each graph `adj`, encode the *image set* of all GI-permuted
-    versions of the flattened adjacency matrix. The encoding lives in
-    `Fin (m * m) → Bool` (the m²-bit flattening of the adjacency
-    matrix), and `encode m adj` is the GI-orbit of `flat adj` under
-    coordinate permutations σ ∈ `Equiv.Perm (Fin m)` lifted to
-    `Equiv.Perm (Fin (m * m))`.
-
-    With this encoder:
-    * The codeword cardinality equals `(Equiv.Perm (Fin m))` quotiented
-      by `adj`'s automorphism group — *not* a uniform function of `m`
-      in general. To get uniform cardinality, we **tag** each permuted
-      codeword with the permutation that produced it, in a position
-      that is preserved across the encoding.
-
-    However the audit-plan template's "singleton witness" approach
-    (`encode m adj := {fun _ => false}`) is **mathematically not a
-    valid witness** for the post-Workstream-I strengthened iff: with
-    a constant encoder, RHS (`ArePermEquivalent`) is always True
-    via the identity permutation, which forces LHS (the GI predicate)
-    to be always True — but the GI predicate fails for non-isomorphic
-    graphs at `m ≥ 2`.
-
-    A *correct* non-vacuity witness for the strengthened iff requires
-    a tight Karp reduction (CFI 1992 graph gadgets, Petrank–Roth 1997
-    incidence-matrix encoding); these are research-scope (audit plan
-    § 15.1 / R-15). The post-I Prop is therefore **inhabited in
-    principle** (the cryptographic literature establishes the Karp
-    reduction), but the formal-verification witness is deferred.
-
-    **What this `Nonempty` witness establishes.** The post-I Prop's
-    *type* is well-formed and the strengthened non-degeneracy fields
-    are independently satisfiable: positive uniform `codeSize`,
-    fixed `dim`, and a pure encoder are all type-checkable. The
-    `Nonempty` claim below is the trivially-satisfiable type-witness
-    pieces (`dim m := m * m`, `codeSize m := 1`, `encode m adj :=
-    {flat adj}`) without the iff — i.e., the encoder produces a
-    well-formed, positive-cardinality, uniformly-sized image, but the
-    iff itself is the research-scope content.
-
-    For consumers needing a structural witness of the strengthened
-    non-degeneracy fields (independent of the iff), the theorem
-    `GIReducesToCE_card_nondegeneracy_witness` below packages
-    `dim m := 1`, `codeSize m := 1`, and `encode m adj := {fun _ =>
-    false}` together with proofs of the two non-degeneracy
-    obligations. This confirms the non-degeneracy fields are
-    independently inhabitable; a *full* inhabitant of `GIReducesToCE`
-    (discharging the iff) requires the research-scope CFI 1992 /
-    Petrank–Roth 1997 encoding (audit plan § 15.1 / R-15). This is
-    honest about the depth of the gap.
-
-    **What is *machine-checked* by the strengthening.** The
-    `0 < codeSize` and `card = codeSize` non-degeneracy obligations
-    are now type-level constraints; any consumer attempting to
-    construct a `GIReducesToCE` value with the audit-flagged
-    `encode _ _ := ∅` witness fails to compile (because `0 < 0` is
-    `False`). This closes the J-03 footgun *at the type level*,
-    independent of whether a non-vacuity witness exists in-tree.
-
-    **Cryptographic interpretation.** The Workstream-I strengthening
-    is a **type-level posture upgrade**, not a non-vacuity claim.
-    The pre-I Prop admitted the degenerate `encode _ _ := ∅`
-    witness; the post-I Prop rules it out at compile time. A
-    cryptographic-content non-vacuity witness (a tight Karp
-    reduction) remains research-scope, exactly as flagged by audit
-    finding R-15 in the audit plan's research catalogue. -/
-theorem GIReducesToCE_card_nondegeneracy_witness :
-    ∃ (dim : ℕ → ℕ) (codeSize : ℕ → ℕ)
-      (encode : (m : ℕ) → (Fin m → Fin m → Bool) →
-                Finset (Fin (dim m) → Bool)),
-      (∀ m, 0 < codeSize m) ∧
-      (∀ m adj, (encode m adj).card = codeSize m) :=
-  ⟨fun _ => 1, fun _ => 1,
-   fun _ _ => {fun _ => false},
-   fun _ => Nat.zero_lt_one,
-   fun _ _ => Finset.card_singleton _⟩
-
-end CEOIADefinition
+end ReductionStatement
 
 -- ============================================================================
 -- Work Unit 12.2: PAut Recovery Implies CE
@@ -698,61 +527,5 @@ instance arePermEquivalent_setoid
         arePermEquivalent_trans C₁.val C₂.val C₃.val h₁₂ h₂₃ }
 
 end ArePermEquivalentSetoid
-
--- ============================================================================
--- Workstream E2a — `ConcreteCEOIA`: probabilistic Code-Equivalence OIA
--- ============================================================================
-
-section ConcreteCE
-
-variable [DecidableEq F]
-
-/-- Orbit distribution under the natural `S_n` action on codes: sample a
-    uniform permutation `σ ∈ Equiv.Perm (Fin n)`, return the permuted code
-    `C.image (permuteCodeword σ)`.
-
-    This is the code-equivalence analogue of `Orbcrypt.orbitDist` (see
-    `Crypto/CompOIA.lean`). The sampled Finset contains `|C|` permuted
-    codewords; under LESS/MEDS-style hardness, a uniformly sampled coset
-    of `PAut C` is computationally indistinguishable from a random code
-    of the same cardinality.
-
-    **Signature.** `[DecidableEq F]` gives `DecidableEq (Fin n → F)` via
-    `Pi.decidableEq`, which is needed by `Finset.image`. `Equiv.Perm (Fin n)`
-    is always nonempty (the identity permutation) and finite via
-    `Mathlib.Data.Fintype.Perm`. -/
-noncomputable def codeOrbitDist
-    (C : Finset (Fin n → F)) : PMF (Finset (Fin n → F)) :=
-  PMF.map (fun σ : Equiv.Perm (Fin n) => C.image (permuteCodeword σ))
-    (uniformPMF (Equiv.Perm (Fin n)))
-
-/-- **Probabilistic Code-Equivalence OIA** with explicit advantage bound `ε`.
-
-    Every Boolean distinguisher on codes of length `n` has advantage at most
-    `ε` between the orbit distributions of two candidate codes `C₀, C₁`
-    under the `S_n` action by coordinate permutation.
-
-    **Strength.** Exactly mirrors `ConcreteOIA` on an `OrbitEncScheme`:
-    `ε = 1` is trivially satisfied (see `concreteCEOIA_one`); smaller ε
-    parameterises the LESS/MEDS concrete security target. -/
-def ConcreteCEOIA
-    (C₀ C₁ : Finset (Fin n → F)) (ε : ℝ) : Prop :=
-  ∀ (D : Finset (Fin n → F) → Bool),
-    advantage D (codeOrbitDist C₀) (codeOrbitDist C₁) ≤ ε
-
-/-- `ConcreteCEOIA` with `ε = 1` is trivially satisfied — advantage is always
-    at most `1` — so the predicate is non-vacuous. -/
-theorem concreteCEOIA_one
-    (C₀ C₁ : Finset (Fin n → F)) : ConcreteCEOIA C₀ C₁ 1 :=
-  fun D => advantage_le_one D _ _
-
-/-- `ConcreteCEOIA` is monotone in the bound. -/
-theorem concreteCEOIA_mono
-    (C₀ C₁ : Finset (Fin n → F)) {ε₁ ε₂ : ℝ}
-    (hle : ε₁ ≤ ε₂) (hOIA : ConcreteCEOIA C₀ C₁ ε₁) :
-    ConcreteCEOIA C₀ C₁ ε₂ :=
-  fun D => le_trans (hOIA D) hle
-
-end ConcreteCE
 
 end Orbcrypt
