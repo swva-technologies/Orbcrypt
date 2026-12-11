@@ -188,6 +188,7 @@ variable (V : Submodule F (Fin n → F))
 /-- The leading columns of a code, as a finite set. -/
 noncomputable def leadFinset : Finset (Fin n) := (Set.toFinite (leadSet V)).toFinset
 
+/-- Membership in `leadFinset V` is membership in `leadSet V`. -/
 theorem mem_leadFinset {c : Fin n} : c ∈ leadFinset V ↔ c ∈ leadSet V :=
   Set.Finite.mem_toFinset _
 
@@ -195,6 +196,7 @@ theorem mem_leadFinset {c : Fin n} : c ∈ leadFinset V ↔ c ∈ leadSet V :=
 noncomputable def leadRestrict : V →ₗ[F] (leadFinset V → F) :=
   (LinearMap.funLeft F F (Subtype.val : leadFinset V → Fin n)).comp V.subtype
 
+/-- `leadRestrict V v` reads `v` at the leading columns. -/
 @[simp] theorem leadRestrict_apply (v : V) (c : leadFinset V) :
     leadRestrict V v c = (v : Fin n → F) c := rfl
 
@@ -207,10 +209,14 @@ theorem leadRestrict_injective : Function.Injective (leadRestrict V) := by
   have hmem : c ∈ leadFinset V := (mem_leadFinset V).mpr ⟨v, v.2, hc⟩
   exact hc.1 (by simpa using congrFun hv ⟨c, hmem⟩)
 
+/-- The code has dimension at most the number of its leading columns, since
+restriction to them is injective. -/
 theorem finrank_le_card_leadFinset : Module.finrank F V ≤ (leadFinset V).card := by
   have := LinearMap.finrank_le_finrank_of_injective (leadRestrict_injective V)
   simpa [Module.finrank_fintype_fun_eq_card] using this
 
+/-- The number of leading columns is at most the dimension: vectors with
+distinct leading columns are linearly independent. -/
 theorem card_leadFinset_le_finrank : (leadFinset V).card ≤ Module.finrank F V := by
   have hex : ∀ c : leadFinset V, ∃ v : V, IsLead (v : Fin n → F) c := fun c => by
     obtain ⟨v, hv, hl⟩ := (mem_leadFinset V).mp c.2
@@ -222,6 +228,7 @@ theorem card_leadFinset_le_finrank : (leadFinset V).card ≤ Module.finrank F V 
         Subtype.val_injective hu)
   simpa using hli.fintype_card_le_finrank
 
+/-- A code has exactly as many leading columns as its dimension. -/
 theorem card_leadFinset : (leadFinset V).card = Module.finrank F V :=
   le_antisymm (card_leadFinset_le_finrank V) (finrank_le_card_leadFinset V)
 
@@ -284,6 +291,8 @@ end existence
 
 /-! ## The RREF as a canonical form -/
 
+/-- Every full-rank generator matrix has an RREF generator matrix of the same
+code. -/
 theorem exists_isRREF_rowSpace_eq (M : FullRank F k n) :
     ∃ R : Matrix (Fin k) (Fin n) F, IsRREF R ∧ rowSpace R = rowSpace M.1 := by
   obtain ⟨R, p, hR, hV⟩ := exists_isRREFWith_rowSpace_eq (rowSpace M.1) M.2
@@ -335,6 +344,7 @@ noncomputable def rrefCanonicalForm : TorsorLib.CanonicalForm (GL (Fin k) F) (Fu
         rw [← hA, FullRank.val_gl_smul, rowSpace_gl_smul]
       exact Subtype.ext (rref_eq_of_isRREF M (isRREF_rref N) ((rowSpace_rref N).trans hMN.symm))
 
+/-- The canonical form of `rrefCanonicalForm` is `rref`. -/
 @[simp] theorem rrefCanonicalForm_canon (M : FullRank F k n) :
     (rrefCanonicalForm : TorsorLib.CanonicalForm (GL (Fin k) F) (FullRank F k n)).canon M =
       rref M := rfl
