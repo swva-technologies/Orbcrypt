@@ -33,8 +33,7 @@ reintroduce cipher code or describe the project as an encryption scheme.
 
 **Status.** GI ≤ codeword-set equivalence is proved in both directions for
 simple graphs. GI ≤ TI is proved in both directions over `ℚ`
-(`GrochowQiao.grochowQiao_reducesToTI`); the conditional research-scope
-infrastructure it replaces is to be pruned (Phase 1C). GI ≤ linear code
+(`GrochowQiao.grochowQiao_reducesToTI`). GI ≤ linear code
 equivalence is Phase 1D. The signature library is
 not started. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
@@ -92,7 +91,7 @@ Orbcrypt/
                                     Reverse (simple-graph reverse direction, iff)
     GrochowQiao.lean                Grochow–Qiao top level: both directions, grochowQiao_reducesToTI
     GrochowQiao/                    Path algebra, structure tensor, permutation matrices,
-                                    algebra-isomorphism σ-extraction, research-scope Props
+                                    encoder algebra ℚ[Q]/J² × ℚ^p and its reverse direction
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every Orbcrypt.* constant
@@ -226,7 +225,7 @@ must state the result's status from `docs/API_SURFACE.md`:
 
 - **Proved** — may be cited as proved.
 - **Proved under assumption** — cite only with the assumption named, e.g.
-  "under `GrochowQiaoRigidity`" or "assuming the group-action relation is
+  "assuming the group-action relation is
   hard for the key distribution".
 - **Statement only** — never cited as a result.
 
@@ -285,9 +284,9 @@ forward-looking and not subject to retroactive scrubbing.
 ### Reading large files
 
 Page through large files with `offset` and `limit` in chunks of at most 500
-lines. The largest Lean files are in `Orbcrypt/Hardness/GrochowQiao/`
-(`AlgebraWrapper.lean` ~1,900 lines, `PathOnlyAlgEquivSigma.lean` and
-`PetrankRoth.lean` ~1,000 lines). When editing, read only the region around
+lines. The largest Lean files are
+`Orbcrypt/Hardness/GrochowQiao/AlgebraWrapper.lean` (~1,500 lines) and
+`Orbcrypt/Hardness/PetrankRoth.lean` (~1,000 lines). When editing, read only the region around
 the target lines.
 
 ### Editing existing files

@@ -477,6 +477,17 @@ the new proof makes redundant (`GL3InducesArrowPreservingPerm`,
 `PathOnlyAlgEquivObligation`, …) and the `*_under_rigidity` theorems, keeping
 only the unconditional inhabitant.
 
+**Outcome (2026-12-11).** The GrochowQiao subtree went from about 15,700 to
+4,900 lines, and the axiom audit from 1,349 to 866 constants. 24 modules were
+deleted, including the `GrochowQiaoRigidity` Prop and its inhabitant (the
+unconditional theorem is `grochowQiaoEncode_reverse`), every research-scope
+Prop, the Wedderburn–Mal'cev and Manin tensor-stabilizer chains, and the
+`*_under_rigidity` theorems. The live declarations of deleted modules moved to
+`GrochowQiao/PresentArrows.lean` and `GrochowQiao/PathOnlyAlgebra.lean`. The
+forward direction is now stated once, as `grochowQiaoEncode_forward` in
+`GrochowQiao.lean`. The `SimpleGraph` corollary and the digraph-named `Prop`
+are still open.
+
 ### 6.4 Phase 1D — GI ≤ linear permutation code equivalence
 
 Definitions (`Hardness/LinearCode.lean`, new):
