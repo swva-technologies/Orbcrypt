@@ -491,4 +491,12 @@ example (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
     TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
   LESS.areMonomialEquivalentLinear_of_canonRel F k n cf h
 
+example (F : Type) [Field F] [DecidableEq F] (k n : ℕ)
+    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
+    {M₀ M₁ : LESS.FullRank F k n} :
+    (∃ g, TorsorSig.canonRel (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf
+      (M₀, M₁) g = true) ↔
+      TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
+  LESS.exists_canonRel_iff_areMonomialEquivalentLinear F k n cf
+
 end LESSInstance

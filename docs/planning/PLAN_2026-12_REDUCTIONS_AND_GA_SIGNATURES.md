@@ -663,9 +663,11 @@ the monomial group `(ι → Fˣ) ⋊ Perm ι`, its action on generator matrices,
 commuting `GL k` action and row spaces; `LESS/Instance.lean` instantiates the
 one-key canonical-form signatures (`lessSignature_euf_cma_bound`) and shows
 that a key-recovery witness is a monomial code equivalence. The canonical form
-is a parameter (`CanonicalForm.ofOrbitRep` gives a noncomputable one). Still
-in 2F: the RREF canonical form, the converse relation for full-rank matrices,
-and `s` keys.
+is a parameter (`CanonicalForm.ofOrbitRep` gives a noncomputable one). The
+instance is on full-rank generator matrices (`FullRank`); over all matrices the
+predictability hypothesis is vacuous. For full rank, key recovery is exactly
+monomial code equivalence (`exists_canonRel_iff_areMonomialEquivalentLinear`).
+Still in 2F: the RREF canonical form and `s` keys.
 
 ### 7.4 Milestones
 
@@ -676,7 +678,7 @@ and `s` keys.
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant (done, one key; `s` keys with 2F) | 1–2 weeks |
-| 2F | Linear-code instance (monomial action and one-key instance done; RREF canonical form, `s` keys) | 2–4 weeks |
+| 2F | Linear-code instance (monomial action, one-key instance and the code-equivalence iff done; RREF canonical form, `s` keys) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
 | 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
 

@@ -154,9 +154,13 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   rank matrices the bound `b` is the size of the code's monomial automorphism
   group, which is at least `q - 1` (scalar multiples).
 
+  Conversely (`exists_canonRel_iff_areMonomialEquivalentLinear`), two
+  full-rank matrices whose codes are monomially equivalent have a witness:
+  bases of the same code differ by `GL` (`exists_gl_smul_eq_of_rowSpace_eq`).
+  So key recovery is exactly the LESS code equivalence problem.
+
 Still to come (plan § 7): the reduced row echelon form as the canonical form,
-the converse of `areMonomialEquivalentLinear_of_canonRel` for full-rank
-matrices, and the canonical-form variant with `s` keys (the full LESS shape).
+and the canonical-form variant with `s` keys (the full LESS shape).
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen
