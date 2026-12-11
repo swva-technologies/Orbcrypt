@@ -20,6 +20,11 @@ subtracts `v c • r'` from every other row `v` (pivot or remaining, so `r`
 itself becomes `0`), and appends `(c, r')` to the pivot rows. The output's
 `i`-th row is the `i`-th pivot row, or `0` if there are fewer pivots.
 
+The executable loop (`elimUpToVec`, `gaussJordanRows`) stores rows as
+vectors, so a step costs `O(k · n)` field operations; `view_elimUpToVec`
+proves it computes the rows of the specification loop `elimUpTo`, whose rows
+are functions and which the correctness proof works with.
+
 ## Main results
 
 * `gaussJordan_isRREF`, `rowSpace_gaussJordan` — for a generator matrix of
@@ -61,10 +66,49 @@ def elimUpTo (M : Matrix (Fin k) (Fin n) F) : ℕ → ElimState F n
   | 0 => ([], List.ofFn M)
   | m + 1 => if h : m < n then elimStep ⟨m, h⟩ (elimUpTo M m) else elimUpTo M m
 
+/-! ## The executable loop
+
+`elimStep` and `elimUpTo` above are the specification: their rows are
+functions, which the proofs below use. Executed, a row that is a function
+would be re-evaluated through every earlier update (the compiler compiles a
+function-valued definition at its full arity, so nothing is stored). The
+executable loop stores rows as vectors (`Vector F n`, backed by arrays), and
+`view_elimUpToVec` shows it computes the same rows. -/
+
+/-- The state of the executable loop: rows stored as vectors. -/
+abbrev ElimStateVec (F : Type) (n : ℕ) : Type :=
+  List (Fin n × Vector F n) × List (Vector F n)
+
+/-- The rows of an executable state, read as functions. -/
+def ElimStateVec.view (s : ElimStateVec F n) : ElimState F n :=
+  (s.1.map fun e => (e.1, e.2.get), s.2.map Vector.get)
+
+/-- `clearCol` on stored rows. -/
+def clearColVec (c : Fin n) (r' v : Vector F n) : Vector F n :=
+  Vector.ofFn fun d => v.get d - v.get c * r'.get d
+
+/-- `elimStep` on stored rows. -/
+def elimStepVec (c : Fin n) (s : ElimStateVec F n) : ElimStateVec F n :=
+  match s.2.find? (fun r => r.get c != 0) with
+  | none => s
+  | some r =>
+    let r' : Vector F n := Vector.ofFn fun d => (r.get c)⁻¹ * r.get d
+    (s.1.map (fun e => (e.1, clearColVec c r' e.2)) ++ [(c, r')], s.2.map (clearColVec c r'))
+
+/-- `elimUpTo` on stored rows. -/
+def elimUpToVec (M : Matrix (Fin k) (Fin n) F) : ℕ → ElimStateVec F n
+  | 0 => ([], List.ofFn fun i => Vector.ofFn (M i))
+  | m + 1 => if h : m < n then elimStepVec ⟨m, h⟩ (elimUpToVec M m) else elimUpToVec M m
+
+/-- The rows of the reduced row echelon form, as vectors, after processing
+every column. Bind this once to read many entries. -/
+def gaussJordanRows (M : Matrix (Fin k) (Fin n) F) : List (Vector F n) :=
+  (elimUpToVec M n).1.map Prod.snd
+
 /-- Gauss–Jordan elimination: the pivot rows after processing every column,
 padded with zero rows. -/
 def gaussJordan (M : Matrix (Fin k) (Fin n) F) : Matrix (Fin k) (Fin n) F :=
-  fun i => ((elimUpTo M n).1.map Prod.snd).getD i 0
+  fun i => ((gaussJordanRows M).getD i (Vector.replicate n 0)).get
 
 /-! ## The loop invariant -/
 
@@ -109,6 +153,69 @@ omit [DecidableEq F] in
 /-- `clearCol c r' v` at column `d`. -/
 @[simp] theorem clearCol_apply (c : Fin n) (r' v : Fin n → F) (d : Fin n) :
     clearCol c r' v d = v d - v c * r' d := rfl
+
+/-! ## The executable loop computes the specification -/
+
+omit [Field F] [DecidableEq F] in
+/-- Reading a vector built by `Vector.ofFn`. -/
+@[simp] theorem vector_get_ofFn (f : Fin n → F) (d : Fin n) : (Vector.ofFn f).get d = f d := by
+  simp [Vector.get]
+  rfl
+
+omit [Field F] [DecidableEq F] in
+/-- Reading a constant vector. -/
+@[simp] theorem vector_get_replicate (a : F) (d : Fin n) : (Vector.replicate n a).get d = a := by
+  simp [Vector.get]
+
+omit [DecidableEq F] in
+/-- `clearColVec` stores `clearCol`. -/
+theorem get_clearColVec (c : Fin n) (r' v : Vector F n) :
+    (clearColVec c r' v).get = clearCol c r'.get v.get := by
+  funext d
+  simp [clearColVec]
+
+/-- One executable step is one specification step. -/
+theorem view_elimStepVec (c : Fin n) (s : ElimStateVec F n) :
+    (elimStepVec c s).view = elimStep c s.view := by
+  unfold elimStepVec elimStep ElimStateVec.view
+  rw [List.find?_map]
+  rcases hfind : s.2.find? (fun r => r.get c != 0) with _ | r
+  · have h : s.2.find? ((fun r : Fin n → F => r c != 0) ∘ Vector.get) = none := hfind
+    rw [hfind, h]
+    rfl
+  · have h : s.2.find? ((fun r : Fin n → F => r c != 0) ∘ Vector.get) = some r := hfind
+    have hr' : (Vector.ofFn fun d => (r.get c)⁻¹ * r.get d : Vector F n).get =
+        (r.get c)⁻¹ • r.get := by
+      funext d
+      simp
+    rw [hfind, h]
+    simp only [Option.map_some, List.map_append, List.map_map, List.map_cons, List.map_nil,
+      Function.comp_def, get_clearColVec, hr']
+
+/-- The executable loop computes the rows of the specification. -/
+theorem view_elimUpToVec (M : Matrix (Fin k) (Fin n) F) :
+    ∀ m, (elimUpToVec M m).view = elimUpTo M m
+  | 0 => by
+    simp only [elimUpToVec, elimUpTo, ElimStateVec.view, List.map_nil, List.map_ofFn,
+      Function.comp_def]
+    congr 2
+    funext i d
+    exact vector_get_ofFn _ _
+  | m + 1 => by
+    by_cases h : m < n
+    · simp only [elimUpToVec, elimUpTo, h, dite_true, view_elimStepVec, view_elimUpToVec M m]
+    · simp only [elimUpToVec, elimUpTo, h, dite_false, view_elimUpToVec M m]
+
+/-- `gaussJordan` reads the rows of the specification. -/
+theorem gaussJordan_eq_elimUpTo (M : Matrix (Fin k) (Fin n) F) :
+    gaussJordan M = fun i : Fin k => ((elimUpTo M n).1.map Prod.snd).getD i 0 := by
+  funext i
+  rw [← view_elimUpToVec]
+  simp only [gaussJordan, gaussJordanRows, ElimStateVec.view, List.map_map, Function.comp_def]
+  rw [show (0 : Fin n → F) = (Vector.replicate n (0 : F)).get from by funext; simp,
+    List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map,
+    List.getElem?_map]
+  cases (elimUpToVec M n).1[(i : ℕ)]? <;> rfl
 
 /-- One column step preserves the invariant. -/
 theorem ElimInv.elimStep {V : Submodule F (Fin n → F)} {m : ℕ} {s : ElimState F n}
@@ -282,7 +389,8 @@ theorem length_gaussPivots (hM : Module.finrank F (rowSpace M) = k) :
 theorem gaussJordan_apply (hM : Module.finrank F (rowSpace M) = k) (i : Fin k) :
     gaussJordan M i = ((gaussPivots M)[i.val]'(by rw [length_gaussPivots M hM]; exact i.2)).2 := by
   have hi : i.val < (gaussPivots M).length := by rw [length_gaussPivots M hM]; exact i.2
-  simp [gaussJordan, List.getD_eq_getElem?_getD, hi]
+  rw [gaussJordan_eq_elimUpTo]
+  simp [List.getD_eq_getElem?_getD, hi]
 
 /-- The output of `gaussJordan` is row `Fin.cast` of the pivot rows. -/
 theorem gaussJordan_eq_comp (hM : Module.finrank F (rowSpace M) = k) :
