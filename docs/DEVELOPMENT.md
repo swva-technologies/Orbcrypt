@@ -119,8 +119,18 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   weight-`w` set of rounds each opened against a nonzero key, challenge term
   `1 / (C(t, w) · n ^ w)`).
 
-Still to come (plan § 7): the random self-reduction from the two-key problem
-to the multi-target problem, and the canonical-form variant, where a second action `H`
+- the random self-reduction (`TorsorSig/MultiTarget.lean`):
+  `mkSelfReduction adv` embeds a two-key instance `(x₀, x₁)` into `s` keys
+  `(g_i * g_0⁻¹) • y_i`, where `y_i` is `x₁` for keys with a random flag set
+  and `x₀` otherwise. When `x₁ = gsec • x₀` the keys are distributed as
+  `mkKeyGen`'s whatever the flags (the family `g` is shifted by a bijection),
+  so a collision between keys `i ≠ j` has flags that differ with probability
+  `1/2`, and then yields an element carrying `x₀` to `x₁`; the reduction
+  tries every ordered pair. `mkSelfReduction_bound` loses a factor `2`, and
+  `mkSignature_euf_cma_twoKey_bound` / `mkSignatureSparse_euf_cma_twoKey_bound`
+  restate the multi-key bounds on the two-key problem.
+
+Still to come (plan § 7): the canonical-form variant, where a second action `H`
 with `[SMulCommClass G H X]` and `cf : CanonicalForm H X` is quotiented out
 by comparing `cf.canon (r • x_c)` with the commitment.
 
