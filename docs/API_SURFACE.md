@@ -31,9 +31,12 @@ same diff.
 | `GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge` | `Hardness/GrochowQiao/PathOnlyAlgEquivSigma.lean` | Proved |
 | `nonempty_algEquiv_of_isotopy` (Albert) | `Hardness/Isotopy.lean` | Proved |
 | `exists_isotopy_of_areTensorIsomorphic`, `nonempty_algEquiv_of_areTensorIsomorphic` | `Hardness/TensorIsotopy.lean` | Proved |
-| `GrochowQiao.GrochowQiaoRigidity` | `Hardness/GrochowQiao/Reverse.lean` | Statement only |
-| `GrochowQiao.grochowQiao_isInhabitedKarpReduction_under_rigidity` | `Hardness/GrochowQiao.lean` | Proved under assumption (`GrochowQiaoRigidity`) |
-| `GIReducesToTI` | `Hardness/TensorAction.lean` | Statement only |
+| `SquareZeroSplitting.exists_equiv_linked_iff` (algebra isomorphisms of radical-square-zero algebras preserve the quiver) | `Hardness/SquareZeroSplitting.lean` | Proved |
+| `GrochowQiao.structureTensor_encoderBasis` (the encoder is the structure tensor of `ℚ[Q]/J² × ℚ^p`) | `Hardness/GrochowQiao/EncoderAlgebra.lean` | Proved |
+| `GrochowQiao.grochowQiaoEncode_reverse` | `Hardness/GrochowQiao/EncoderAlgebra.lean` | Proved |
+| `GrochowQiao.GrochowQiaoRigidity` | `Hardness/GrochowQiao/Reverse.lean` | Proved by `GrochowQiao.grochowQiaoRigidity_holds` |
+| `GrochowQiao.grochowQiaoEncode_iff_areTensorIsomorphic` | `Hardness/GrochowQiao.lean` | Proved |
+| `GIReducesToTI` (over `ℚ`, digraphs with self-loops allowed) | `Hardness/TensorAction.lean` | Proved by `GrochowQiao.grochowQiao_reducesToTI` |
 
 ## Supporting structure
 
@@ -47,5 +50,5 @@ same diff.
 The research-scope `Prop`s in the GrochowQiao subtree
 (`GL3InducesArrowPreservingPerm`, `GL3InducesAlgEquivOnPathSubspace`,
 `RestrictedGL3OnPathOnlyTensor`, `PathOnlyAlgEquivObligation`) are
-Statement only and are scheduled for deletion once `GrochowQiaoRigidity` is
-proved (plan § 6.3).
+Statement only. `GrochowQiaoRigidity` is now proved, so they and the
+conditional chains built on them are scheduled for deletion (plan § 6.3).

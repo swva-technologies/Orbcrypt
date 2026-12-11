@@ -106,6 +106,23 @@ example {F A₁ A₂ : Type*} [Field F] [Ring A₁] [Ring A₂] [Algebra F A₁]
     Nonempty (A₁ ≃ₐ[F] A₂) :=
   nonempty_algEquiv_of_areTensorIsomorphic b₁ b₂ hT
 
+-- Grochow–Qiao reverse direction: a GL³ isomorphism of encodings gives a digraph isomorphism.
+example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+    (h : ∃ g : GL (Fin (GrochowQiao.dimGQ m)) ℚ × GL (Fin (GrochowQiao.dimGQ m)) ℚ ×
+        GL (Fin (GrochowQiao.dimGQ m)) ℚ,
+      g • GrochowQiao.grochowQiaoEncode m adj₁ = GrochowQiao.grochowQiaoEncode m adj₂) :
+    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
+  GrochowQiao.grochowQiaoEncode_reverse m adj₁ adj₂ h
+
+-- GI ≤ TI over ℚ, with no hypotheses.
+example : ∃ (dim : ℕ → ℕ) (encode : (m : ℕ) → (Fin m → Fin m → Bool) → Tensor3 (dim m) ℚ),
+    (∀ m, 1 ≤ m → ∀ adj, encode m adj ≠ (fun _ _ _ => 0)) ∧
+    (∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
+      (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) ↔
+      ∃ g : GL (Fin (dim m)) ℚ × GL (Fin (dim m)) ℚ × GL (Fin (dim m)) ℚ,
+        g • encode m adj₁ = encode m adj₂) :=
+  GrochowQiao.grochowQiao_reducesToTI
+
 -- Codeword-set equivalence: the set of witnesses is a PAut coset.
 example {n : ℕ} {F : Type*} [DecidableEq F] (C₁ C₂ : Finset (Fin n → F))
     (σ : Equiv.Perm (Fin n)) (hσ : ∀ c ∈ C₁, permuteCodeword σ c ∈ C₂)

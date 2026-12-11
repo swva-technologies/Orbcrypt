@@ -30,6 +30,7 @@ public import Orbcrypt.Hardness.GrochowQiao.PermMatrix
 public import Orbcrypt.Hardness.GrochowQiao.Reverse
 public import Orbcrypt.Hardness.GrochowQiao.Rigidity
 public import Orbcrypt.Hardness.GrochowQiao.Discharge
+public import Orbcrypt.Hardness.GrochowQiao.EncoderAlgebra
 public import Orbcrypt.Hardness.TensorAction
 
 @[expose] public section
@@ -415,6 +416,24 @@ theorem grochowQiao_unified_discharge_under_rigidity
   ⟨grochowQiao_isInhabitedKarpReduction_under_rigidity h_rigidity,
    fun m => Discharge.gl3InducesAlgEquivOnPathSubspace_of_rigidity h_rigidity m,
    fun m => Discharge.restrictedGL3OnPathOnlyTensor_of_rigidity h_rigidity m⟩
+
+-- ============================================================================
+-- Unconditional Karp reduction.
+-- ============================================================================
+
+/-- **The Grochow–Qiao encoder is a Karp reduction (iff).** Two digraphs
+(self-loops allowed) are isomorphic exactly when their encodings are
+`GL³`-isomorphic. The forward direction is `grochowQiao_forwardObligation`;
+the reverse direction is `grochowQiaoEncode_reverse`. -/
+theorem grochowQiaoEncode_iff_areTensorIsomorphic (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool) :
+    (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) ↔
+    AreTensorIsomorphic (grochowQiaoEncode m adj₁) (grochowQiaoEncode m adj₂) :=
+  grochowQiaoEncode_iff grochowQiao_forwardObligation grochowQiaoRigidity_holds m adj₁ adj₂
+
+/-- **GI ≤ TI over `ℚ`.** `GIReducesToTI` is inhabited by the Grochow–Qiao
+encoder, with no hypotheses. -/
+theorem grochowQiao_reducesToTI : @GIReducesToTI ℚ _ :=
+  grochowQiao_isInhabitedKarpReduction_under_rigidity grochowQiaoRigidity_holds
 
 end GrochowQiao
 end Orbcrypt

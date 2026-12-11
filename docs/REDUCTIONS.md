@@ -74,16 +74,29 @@ elsewhere. Loops and orientation are encoded faithfully.
 | `pathOnlySubalgebraGraphIsoObligation_discharge`: algebra isomorphism of path-only subalgebras ⇒ digraph isomorphism | Proved |
 | `nonempty_algEquiv_of_isotopy`: isotopic unital algebras are isomorphic (Albert) | Proved |
 | `nonempty_algEquiv_of_areTensorIsomorphic`: `GL³`-isomorphic structure tensors ⇒ algebra isomorphism | Proved |
-| `GrochowQiaoRigidity`: `GL³` isomorphism ⇒ digraph isomorphism | Statement only; Phase 1B (remaining: encoder = structure tensor of `B(adj)`, and `B(adj₁) ≃ₐ B(adj₂)` ⇒ digraph isomorphism) |
-| `grochowQiao_isInhabitedKarpReduction_under_rigidity` | Proved under assumption (`GrochowQiaoRigidity`) |
+| `SquareZeroSplitting.exists_equiv_linked_iff`: an algebra isomorphism of radical-square-zero algebras induces a bijection of idempotents preserving `e_u J e_v ≠ 0` | Proved |
+| `structureTensor_encoderBasis`: the encoder is the structure tensor of `B(adj) = ℚ[Q_adj]/J² × ℚ^p` | Proved |
+| `grochowQiaoEncode_reverse` (`GrochowQiaoRigidity`): `GL³` isomorphism ⇒ digraph isomorphism | Proved |
+| `grochowQiaoEncode_iff_areTensorIsomorphic`, `grochowQiao_reducesToTI`: GI ≤ TI over `ℚ` | Proved |
 
-**Planned proof of rigidity (Phase 1B).** The encoder is the structure
-tensor of the unital associative algebra `B(adj) = ℚ[Q_adj]/J² × ℚ^p`. A
-`GL³` isomorphism of structure tensors is an isotopy
-`f(x)·g(y) = h(x·y)`; for unital associative algebras
-`φ(x) = f(1)⁻¹ h(x) g(1)⁻¹` is then an algebra isomorphism (Albert). The
-graph is read off `B(adj)` from the dimensions of the corners `e_u J e_v`,
-which an isomorphism permutes. See the plan, § 2.3 and § 6.2.
+**Proof of the reverse direction**
+(`Orbcrypt/Hardness/GrochowQiao/EncoderAlgebra.lean`). The encoder is the
+structure tensor of `B(adj) = ℚ[Q_adj]/J² × ℚ^p` in a basis made of the
+path-algebra basis and `2·δ_q` on each padding factor. A `GL³` isomorphism of
+structure tensors is an isotopy `f(x)·g(y) = h(x·y)`, and for unital
+associative algebras `φ(x) = f(1)⁻¹ h(x) g(1)⁻¹` is an algebra isomorphism
+(Albert). `B(adj)` is split by the vertex and padding idempotents over the
+square-zero ideal `J` spanned by the arrows. `J` is intrinsic
+(`x ∈ J ↔ ∀ a, (ax)² = 0`), so `φ(J) = J`. Comparing coefficients modulo `J`
+shows `φ(e_i) ≡ e_{τ(i)}` for a bijection `τ`, and then
+`e_u J e_v ≠ 0 ↔ e_{τu} J e_{τv} ≠ 0`. On vertices this relation is the
+adjacency relation and on padding factors it is empty, so `τ` restricts to an
+isomorphism between the non-isolated parts of the two digraphs, which
+`Equiv.extendSubtype` extends to the isolated vertices.
+
+The earlier conditional infrastructure in `Orbcrypt/Hardness/GrochowQiao/`
+(the research-scope `Prop`s and the chains that consume `GrochowQiaoRigidity`)
+is now redundant and is scheduled for deletion (plan § 6.3).
 
 ## 4. What these results do not say
 

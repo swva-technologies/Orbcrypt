@@ -33,7 +33,7 @@ The encoder is the structure tensor of `B(adj)` in a fixed slot order.
 
 - Forward: a vertex permutation induces a slot permutation, hence a
   permutation-matrix triple in `GL³` (proved).
-- Reverse: `(A,B,C)·T₁ = T₂` gives an isotopy `μ₂(x,y) = C μ₁(Aᵀx, Bᵀy)`.
+- Reverse (proved, `GrochowQiao.grochowQiaoEncode_reverse`): `(A,B,C)·T₁ = T₂` gives an isotopy `μ₂(x,y) = C μ₁(Aᵀx, Bᵀy)`.
   For unital associative finite-dimensional algebras an isotopy
   `f(x)g(y) = h(xy)` yields the isomorphism `x ↦ f(1)⁻¹ h(x) g(1)⁻¹`. In
   `B(adj)` the nilpotent elements are exactly the arrow span `J`
@@ -41,7 +41,7 @@ The encoder is the structure tensor of `B(adj)` in a fixed slot order.
   the primitive idempotents of `B/J ≅ ℚ^{m+p}`, and preserves the dimensions
   of the corners `e J e'`, which are `[adj u v]` on vertex idempotents and
   `0` on padding. This recovers the digraph up to isolated vertices, which
-  are matched by counting.
+  are matched by `Equiv.extendSubtype`.
 
 **Petrank–Roth style (codeword sets), proved.** For simple graphs, a
 permutation mapping `prEncode m G` into `prEncode m G'` maps it onto it and
