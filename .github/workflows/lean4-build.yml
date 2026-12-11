@@ -55,7 +55,7 @@ jobs:
         run: lake exe cache get || true
 
       - name: Build
-        run: lake build TorsorLib TorsorSig LESS
+        run: lake build TorsorLib TorsorSig
 
       - name: Verify no sorry
         # Comment-aware fast pre-filter: strip (nested) block comments and
@@ -75,7 +75,7 @@ jobs:
               printf '%s\n' "$hits" | sed 's/^/  /'
               fail=1
             fi
-          done < <(find TorsorLib TorsorSig LESS -name '*.lean' -print0)
+          done < <(find TorsorLib TorsorSig -name '*.lean' -print0)
           if [ "$fail" -ne 0 ]; then
             exit 1
           fi
@@ -85,7 +85,7 @@ jobs:
           # Lean axiom declarations have the form: axiom <identifier> [params] : <type>
           # Use -P (Perl regex) to match declarations (identifier followed by type annotation)
           # This avoids false positives from "axiom" appearing in docstrings
-          if grep -Prn "^axiom\s+\w+\s*[\[({:]" TorsorLib/ TorsorSig/ LESS/ --include="*.lean"; then
+          if grep -Prn "^axiom\s+\w+\s*[\[({:]" TorsorLib/ TorsorSig/ --include="*.lean"; then
             echo "ERROR: unexpected axiom declaration found in source files"
             exit 1
           fi
@@ -214,7 +214,7 @@ jobs:
 
       - name: Axiom audit (every project declaration)
         # `scripts/AxiomAudit.lean` walks every constant defined in a
-        # `TorsorLib.*`, `TorsorSig.*` or `LESS.*` module, collects the axioms it depends on, and fails
+        # `TorsorLib.*` or `TorsorSig.*` module, collects the axioms it depends on, and fails
         # unless they are among `propext`, `Classical.choice`, `Quot.sound`.
         # A hidden `sorry` appears as `sorryAx` and fails this step.
         run: lake env lean scripts/AxiomAudit.lean

@@ -34,7 +34,7 @@ depend on it as a Lake package:
 | Repository | Contents | When |
 |------------|----------|------|
 | this repository, `torsor` (core, `TorsorLib`) | `GroupAction/*`, `Hardness/*` (reductions), generic `TorsorSig/*` (relations, Σ-protocols, parallel repetition, Fiat–Shamir, canonical forms) | Phases 1–2 |
-| `torsor-less`: LESS / MEDS specification checking | LESS instance (monomial action on codes, RREF canonical form), later MEDS (matrix-code action), seed trees, byte-level reference specs | Developed here under a separate `lean_lib` (`LESS`) during Phase 2; extracted to its own repository once the core Σ-protocol and Fiat–Shamir interfaces are stable (milestone 2H) |
+| `torsor-less`: LESS / MEDS specification checking | LESS instance (monomial action on codes, RREF canonical form), later MEDS (matrix-code action), seed trees, byte-level reference specs | Developed here under a separate `lean_lib` (`LESS`) during Phase 2; extracted to github.com/swva-technologies/torsor-less at milestone 2H |
 | `torsor-isogeny`: isogeny protocols | Abstract commutative action, CSIDH key exchange, CSI-FiSh, threshold and ring signatures, class-revealing encryption case study | Phase 3; starts fresh against a tagged release of the core |
 
 Rules: the core never imports a downstream library; the separate `lean_lib`
@@ -681,6 +681,11 @@ After 2F (Adam, 2026-12-11) comes verified Gauss–Jordan elimination
 `gaussJordanCanonicalForm`, the first step toward checking the LESS
 reference specification.
 
+2H (2026-12-11): the `LESS` library moved to
+github.com/swva-technologies/torsor-less, which requires this repository at a
+pinned commit; the paths above now refer to that repository. The core keeps
+no `LESS` modules, scripts or CI steps.
+
 ### 7.4 Milestones
 
 | Step | Content | Estimate |
@@ -692,7 +697,7 @@ reference specification.
 | 2E | Canonical-form variant (done, one key and `s` keys) | 1–2 weeks |
 | 2F | Linear-code instance (done: monomial action, one-key and `s`-key instances, the code-equivalence iffs, RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
-| 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
+| 2H | Extract the `LESS` `lean_lib` to its own repository, `torsor-less`, which pins a core commit (done; a release tag can replace the commit pin) | 2–3 days |
 
 Response compression (sending only the information-set part of a monomial
 matrix) is a byte-level encoding question; treat it as a stretch goal.

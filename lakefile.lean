@@ -50,13 +50,3 @@ lean_lib TorsorSig where
   globs := #[
     .andSubmodules `TorsorSig
   ]
-
--- LESS specification checking: the linear-code instance of the signature
--- library. Developed here and later extracted to its own repository; core
--- modules (`TorsorLib`, `TorsorSig`) never import it.
-@[default_target]
-lean_lib LESS where
-  srcDir := "."
-  globs := #[
-    .andSubmodules `LESS
-  ]
