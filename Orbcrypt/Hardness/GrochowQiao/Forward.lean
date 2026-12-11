@@ -327,9 +327,9 @@ theorem pathSlotStructureConstant_equivariant
   | some d =>
       simp only [Option.map_some]
       by_cases h_eq : d = c
-      · rw [if_pos h_eq, if_pos]
+      · rw [ite_eq_left h_eq, ite_eq_left]
         rw [h_eq]
-      · rw [if_neg h_eq, if_neg]
+      · rw [ite_eq_right h_eq, ite_eq_right]
         intro h_eq'
         exact h_eq (quiverMap_injective m σ h_eq')
 

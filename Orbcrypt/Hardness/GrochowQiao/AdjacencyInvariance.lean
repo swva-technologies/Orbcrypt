@@ -84,9 +84,9 @@ theorem arrowElement_sandwich (m : ℕ) (u v : Fin m) :
   show pathAlgebraMul m (pathAlgebraMul m (vertexIdempotent m u)
         (arrowElement m u v)) (vertexIdempotent m v) = arrowElement m u v
   rw [vertexIdempotent_mul_arrowElement]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   rw [arrowElement_mul_vertexIdempotent]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 -- ============================================================================
 -- T-API-9.2 — Inner conjugation by `1 + j` fixes arrow elements (J²=0).

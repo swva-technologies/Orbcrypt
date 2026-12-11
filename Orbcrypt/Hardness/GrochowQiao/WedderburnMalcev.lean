@@ -176,8 +176,8 @@ theorem arrowElement_mul_anything_mem_radical (m : ℕ) (u v : Fin m)
     show pathAlgebraMul m (arrowElement m u v) (vertexIdempotent m w) ∈ _
     rw [arrowElement_mul_vertexIdempotent]
     by_cases h : v = w
-    · rw [if_pos h]; exact arrowElement_mem_pathAlgebraRadical m u v
-    · rw [if_neg h]; exact Submodule.zero_mem _
+    · rw [ite_eq_left h]; exact arrowElement_mem_pathAlgebraRadical m u v
+    · rw [ite_eq_right h]; exact Submodule.zero_mem _
   · -- α(u, v) * arrowPart: each arrow * arrow = 0.
     rw [Finset.mul_sum]
     apply Submodule.sum_mem
@@ -440,8 +440,8 @@ theorem coi_vertexPerm_eval
     (h_nz : ∀ i, e' i ≠ 0) (v z : Fin m) :
     (e' v) (.id z) = if z = coi_vertexPerm h_coi h_nz v then 1 else 0 := by
   by_cases h : z = coi_vertexPerm h_coi h_nz v
-  · rw [if_pos h, h]; exact coi_vertexPerm_active h_coi h_nz v
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]; exact coi_vertexPerm_active h_coi h_nz v
+  · rw [ite_eq_right h]
     -- Use binary property: either 0 or 1, and ≠ 1 (since 1 would imply z = σv).
     rcases coi_vertex_coef_zero_or_one h_coi v z with h_zero | h_one
     · exact h_zero
@@ -552,7 +552,7 @@ theorem coi_conjugator_apply_edge
         rw [← Equiv.symm_apply_apply σ p.1, h_match.1]
       have h2 : p.2 = t := h_match.2
       ext <;> simp_all
-    · rw [if_neg h_match, mul_zero]
+    · rw [ite_eq_right h_match, mul_zero]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 -- ============================================================================
@@ -671,8 +671,8 @@ theorem coi_conjugation_identity
     rw [zero_mul, mul_zero, add_zero, sub_zero]
     rw [vertexIdempotent_apply_id, coi_vertexPerm_eval h_coi h_nz v w]
     by_cases h : coi_vertexPerm h_coi h_nz v = w
-    · rw [if_pos h, h, if_pos rfl]
-    · rw [if_neg h, if_neg (fun h_eq => h h_eq.symm)]
+    · rw [ite_eq_left h, h, ite_eq_left rfl]
+    · rw [ite_eq_right h, ite_eq_right (fun h_eq => h h_eq.symm)]
   | edge u t =>
     show (vertexIdempotent m (coi_vertexPerm h_coi h_nz v) +
           pathAlgebraMul m (coi_conjugator h_coi h_nz)
@@ -697,7 +697,7 @@ theorem coi_conjugation_identity
     by_cases hu : coi_vertexPerm h_coi h_nz v = u
     · by_cases ht : coi_vertexPerm h_coi h_nz v = t
       · -- σv = u and σv = t (so u = t = σv).
-        rw [if_pos hu, if_pos ht]
+        rw [ite_eq_left hu, ite_eq_left ht]
         ring_nf
         -- Goal: 0 = (e' v)(.edge u t) for u = t = σv (self-loop).
         have h_ut : u = t := by rw [← hu, ht]
@@ -707,7 +707,7 @@ theorem coi_conjugation_identity
         rw [pathAlgebra_idempotent_self_loop_zero (e' v) (h_coi.idem v)
               (coi_vertexPerm_active h_coi h_nz v)]
       · -- σv = u, σv ≠ t.
-        rw [if_pos hu, if_neg ht]
+        rw [ite_eq_left hu, ite_eq_right ht]
         ring_nf
         -- Goal: (e' (σ.symm u))(.edge u t) = (e' v)(.edge u t)
         have h_v : (coi_vertexPerm h_coi h_nz).symm u = v := by
@@ -715,20 +715,20 @@ theorem coi_conjugation_identity
         rw [h_v]
     · by_cases ht : coi_vertexPerm h_coi h_nz v = t
       · -- σv ≠ u, σv = t.
-        rw [if_neg hu, if_pos ht]
+        rw [ite_eq_right hu, ite_eq_left ht]
         ring_nf
         -- Goal: -(e' (σ.symm u))(.edge u t) = (e' v)(.edge u t)
         rw [coi_cross_arrow_compat h_coi h_nz ht.symm (fun h => hu h.symm)]
       · -- σv ≠ u, σv ≠ t.
-        rw [if_neg hu, if_neg ht]
+        rw [ite_eq_right hu, ite_eq_right ht]
         ring_nf
         -- Goal: 0 = (e' v)(.edge u t) (off-diag arrow with non-active endpoints).
         have h_u : (e' v) (.id u) = 0 := by
           rw [coi_vertexPerm_eval h_coi h_nz]
-          rw [if_neg (fun h_eq => hu h_eq.symm)]
+          rw [ite_eq_right (fun h_eq => hu h_eq.symm)]
         have h_t : (e' v) (.id t) = 0 := by
           rw [coi_vertexPerm_eval h_coi h_nz]
-          rw [if_neg (fun h_eq => ht h_eq.symm)]
+          rw [ite_eq_right (fun h_eq => ht h_eq.symm)]
         rw [pathAlgebra_idempotent_offdiag_arrow_zero (e' v) (h_coi.idem v) h_u h_t]
 
 -- ============================================================================

@@ -231,14 +231,14 @@ theorem otherVertex_ne_self (m : ℕ) (u : Fin m) (k : Fin (m - 1)) :
   · -- otherVertex returns ⟨k.val, _⟩, so .val = k.val < u.val,
     -- but heq says .val = u.val, contradiction.
     have h1 : (otherVertex m u k).val = k.val := by
-      unfold otherVertex; rw [dif_pos hlt]
+      unfold otherVertex; rw [dite_eq_left hlt]
     rw [h1] at h
     exact absurd h (Nat.ne_of_lt hlt)
   · -- otherVertex returns ⟨k.val + 1, _⟩, so .val = k.val + 1.
     -- But heq says .val = u.val and ¬ k.val < u.val (so u.val ≤ k.val),
     -- giving k.val + 1 = u.val ≤ k.val, contradiction.
     have h1 : (otherVertex m u k).val = k.val + 1 := by
-      unfold otherVertex; rw [dif_neg hlt]
+      unfold otherVertex; rw [dite_eq_right hlt]
     rw [h1] at h
     omega
 
@@ -263,11 +263,11 @@ theorem otherVertex_otherVertexInverse (m : ℕ) (u v : Fin m) (h : v ≠ u) :
   · -- otherVertexInverse returns ⟨v.val, _⟩, whose .val < u.val,
     -- so otherVertex returns ⟨v.val, _⟩.
     have h1 : (otherVertexInverse m u v h).val = v.val := by
-      unfold otherVertexInverse; rw [dif_pos hlt]
+      unfold otherVertexInverse; rw [dite_eq_left hlt]
     have h2 : (otherVertexInverse m u v h).val < u.val := h1 ▸ hlt
     show (otherVertex m u (otherVertexInverse m u v h)).val = v.val
     unfold otherVertex
-    rw [dif_pos h2]
+    rw [dite_eq_left h2]
     exact h1
   · -- otherVertexInverse returns ⟨v.val - 1, _⟩, whose .val ≥ u.val
     -- (because u.val < v.val gives u.val ≤ v.val - 1).
@@ -275,11 +275,11 @@ theorem otherVertex_otherVertexInverse (m : ℕ) (u v : Fin m) (h : v ≠ u) :
     have hge : u.val ≤ v.val := Nat.le_of_not_lt hlt
     have hgt : u.val < v.val := lt_of_le_of_ne hge (Ne.symm hne)
     have h1 : (otherVertexInverse m u v h).val = v.val - 1 := by
-      unfold otherVertexInverse; rw [dif_neg hlt]
+      unfold otherVertexInverse; rw [dite_eq_right hlt]
     have h2 : ¬ (otherVertexInverse m u v h).val < u.val := by rw [h1]; omega
     show (otherVertex m u (otherVertexInverse m u v h)).val = v.val
     unfold otherVertex
-    rw [dif_neg h2]
+    rw [dite_eq_right h2]
     show (otherVertexInverse m u v h).val + 1 = v.val
     rw [h1]; omega
 
@@ -290,21 +290,21 @@ theorem otherVertexInverse_otherVertex (m : ℕ) (u : Fin m) (k : Fin (m - 1)) :
   · -- otherVertex returns ⟨k.val, _⟩, whose .val is < u.val,
     -- so otherVertexInverse returns ⟨k.val, _⟩ in the lt branch.
     have h1 : (otherVertex m u k).val = k.val := by
-      unfold otherVertex; rw [dif_pos hlt]
+      unfold otherVertex; rw [dite_eq_left hlt]
     have h2 : (otherVertex m u k).val < u.val := h1 ▸ hlt
     show (otherVertexInverse m u (otherVertex m u k) _).val = k.val
     unfold otherVertexInverse
-    rw [dif_pos h2]
+    rw [dite_eq_left h2]
     exact h1
   · -- otherVertex returns ⟨k.val + 1, _⟩, whose .val is ≥ u.val,
     -- so otherVertexInverse goes to the else branch and returns
     -- ⟨(k.val + 1) - 1, _⟩, whose .val = k.val.
     have h1 : (otherVertex m u k).val = k.val + 1 := by
-      unfold otherVertex; rw [dif_neg hlt]
+      unfold otherVertex; rw [dite_eq_right hlt]
     have h2 : ¬ (otherVertex m u k).val < u.val := by rw [h1]; omega
     show (otherVertexInverse m u (otherVertex m u k) _).val = k.val
     unfold otherVertexInverse
-    rw [dif_neg h2]
+    rw [dite_eq_right h2]
     show (otherVertex m u k).val - 1 = k.val
     rw [h1]; omega
 
@@ -464,7 +464,7 @@ theorem prCoordKind_prCoord (m : ℕ) (k : PRCoordKind m) :
   | vertex v =>
       have hv : (prCoord m (.vertex v)).val < m := by
         rw [prCoord_vertex_val]; exact v.isLt
-      simp only [prCoordKind, dif_pos hv]
+      simp only [prCoordKind, dite_eq_left hv]
       congr 1
   | incid e =>
       have he := e.isLt
@@ -472,7 +472,7 @@ theorem prCoordKind_prCoord (m : ℕ) (k : PRCoordKind m) :
         rw [prCoord_incid_val]; omega
       have hi : (prCoord m (.incid e)).val < m + numEdges m := by
         rw [prCoord_incid_val]; omega
-      simp only [prCoordKind, dif_neg hv, dif_pos hi]
+      simp only [prCoordKind, dite_eq_right hv, dite_eq_left hi]
       congr 1
       apply Fin.ext
       show (prCoord m (.incid e)).val - m = e.val
@@ -490,7 +490,7 @@ theorem prCoordKind_prCoord (m : ℕ) (k : PRCoordKind m) :
         rw [prCoord_marker_val]; omega
       have hm : (prCoord m (.marker e k)).val < m + 4 * numEdges m := by
         rw [prCoord_marker_val]; omega
-      simp only [prCoordKind, dif_neg hv, dif_neg hi, dif_pos hm]
+      simp only [prCoordKind, dite_eq_right hv, dite_eq_right hi, dite_eq_left hm]
       -- Goal: PRCoordKind.marker ⟨...val.../3, _⟩ ⟨...val...%3, _⟩ = .marker e k.
       -- The `(prCoord m (.marker e k)).val` reduces by simp to
       -- `m + numEdges m + 3*e.val + k.val`, and the offset
@@ -515,7 +515,7 @@ theorem prCoordKind_prCoord (m : ℕ) (k : PRCoordKind m) :
         rw [prCoord_sentinel_val]; omega
       have hm : ¬ (prCoord m (PRCoordKind.sentinel : PRCoordKind m)).val < m + 4 * numEdges m := by
         rw [prCoord_sentinel_val]; omega
-      simp only [prCoordKind, dif_neg hv, dif_neg hi, dif_neg hm]
+      simp only [prCoordKind, dite_eq_right hv, dite_eq_right hi, dite_eq_right hm]
 
 /-- Bijection `PRCoordKind m ≃ Fin (dimPR m)`. -/
 def prCoordEquiv (m : ℕ) : PRCoordKind m ≃ Fin (dimPR m) where

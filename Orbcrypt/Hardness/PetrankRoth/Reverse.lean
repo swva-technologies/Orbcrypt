@@ -417,7 +417,7 @@ theorem petrankRoth_reducesToCodewordSetEquiv : GIReducesToCodewordSetEquiv :=
 self-loop. -/
 theorem prEncode_one_eq (adj₁ adj₂ : Fin 1 → Fin 1 → Bool) :
     prEncode 1 adj₁ = prEncode 1 adj₂ := by
-  haveI : IsEmpty (Fin (numEdges 1)) := by
+  have : IsEmpty (Fin (numEdges 1)) := by
     rw [show numEdges 1 = 0 from rfl]
     infer_instance
   unfold prEncode

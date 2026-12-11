@@ -177,7 +177,7 @@ private theorem pathOnlySummand_zero_of_not_path_algebra
   rw [grochowQiaoEncode_padding_right m adj i' j' a ha_not]
   unfold ambientSlotStructureConstant
   -- Goal: (if i' = j' ∧ j' = a then 2 else 0) * encode a k' l' = 0
-  rw [if_neg]
+  rw [ite_eq_right]
   · simp
   · rintro ⟨_hij, hja⟩
     -- hja : j' = a; but j' is path-algebra, a is not → contradiction.
@@ -198,7 +198,7 @@ private theorem pathOnlySummand_zero_of_not_path_algebra'
   -- because j' ≠ a (j' path, a padding).
   rw [grochowQiaoEncode_padding_right m adj j' k' a ha_not]
   unfold ambientSlotStructureConstant
-  rw [if_neg]
+  rw [ite_eq_right]
   · simp
   · rintro ⟨_hjk, hka⟩
     rw [hka] at hk'

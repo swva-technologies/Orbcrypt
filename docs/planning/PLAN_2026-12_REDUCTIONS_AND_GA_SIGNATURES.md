@@ -584,12 +584,20 @@ module and a byte-level spec layer after 2G.
 
 | Dependency | Current | Target | Notes |
 |------------|---------|--------|-------|
-| Lean | `v4.30.0-rc1` | `v4.36.0` | VCVio's `lean-toolchain` on 2026-12-11 |
-| Mathlib | `fa6418a8` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (tag `v4.36.0`) | VCVio's manifest pin |
+| Lean | `v4.36.0` (was `v4.30.0-rc1`) | `v4.36.0` | Latest stable release and VCVio's `lean-toolchain` on 2026-12-11; `v4.37.0` is still at release candidates |
+| Mathlib | `fc4f59e` (tag `v4.36.0`; was `fa6418a8`) | same | VCVio's manifest pin |
+| elan | `v4.5.0` (was `v4.2.1`) | latest release | Pinned with SHA-256 in `scripts/setup_lean_env.sh` |
 | VCVio | — | `Verified-zkEVM/VCV-io@38a4f70a0d2f0f92a83ef0856d75130474ca5f18` (2026-12-11) | Pin a commit; bump deliberately. VCVio pulls `QuantumFoundations` and `PolyFun` |
 
-Policy: one bump PR per quarter, following VCVio's Mathlib pin, never ahead
-of it. The reductions library (Phase 1) does not depend on VCVio; keep it
+Policy: stay on the latest stable Lean and Mathlib release that VCVio
+supports, never ahead of VCVio's pin; check at least monthly (Adam,
+2026-12-11: only up-to-date, stable dependencies).
+
+**Module system.** Mathlib `v4.36.0` is built for Lean's module system. The
+files here do not use `module` headers yet; `allowNonModules := true` in
+`lakefile.lean` records that choice and silences the per-import warning.
+Moving to `module` / `public import` is a follow-up after Phase 1B, when the
+GrochowQiao subtree has been pruned. The reductions library (Phase 1) does not depend on VCVio; keep it
 importable without VCVio so the paper artefact stays small.
 
 Project layout after Phase 0 (two libraries in one Lake package):

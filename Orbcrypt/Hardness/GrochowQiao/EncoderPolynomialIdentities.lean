@@ -273,7 +273,7 @@ theorem encoder_padding_diag_only
     by_contra h_not
     -- If not (j = i ∧ k = i), then the if-then-else returns 0.
     have h_if_zero : (if i = j ∧ j = k then (2 : ℚ) else 0) = 0 := by
-      apply if_neg
+      apply ite_eq_right
       rintro ⟨hij, hjk⟩
       apply h_not
       exact ⟨hij.symm, by rw [← hjk, ← hij]⟩

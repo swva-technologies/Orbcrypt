@@ -463,7 +463,7 @@ theorem paut_equivalence_set_eq_coset
     {ρ : Equiv.Perm (Fin n) | ∀ c ∈ C₁, permuteCodeword ρ c ∈ C₂}
       = {ρ : Equiv.Perm (Fin n) | ∃ τ ∈ PAut C₁, ρ = σ * τ} := by
   ext ρ
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   refine ⟨fun hρ => ?_, ?_⟩
   · -- Forward: ρ maps C₁ → C₂. Witness τ := σ⁻¹ * ρ; then ρ = σ * τ
     -- (mul_assoc + mul_inv_cancel) and τ ∈ PAut C₁ because:

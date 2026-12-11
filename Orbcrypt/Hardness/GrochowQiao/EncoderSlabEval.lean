@@ -279,7 +279,7 @@ theorem encoder_zero_at_remaining_path_triples
       apply h_no_match
       rw [h_p, h_eq]
     show (if d = slotToArrow m (slotEquiv m k) then (1 : ℚ) else 0) = 0
-    exact if_neg h_ne
+    exact ite_eq_right h_ne
 
 -- ============================================================================
 -- Layer 1.1.6 — Encoder is zero at mixed (path/padding) triples.
@@ -510,7 +510,7 @@ private theorem encoder_factor_eq_one_at_pathMul_match
   rw [h_match]
   show (if slotToArrow m (slotEquiv m a) = slotToArrow m (slotEquiv m a) then
           (1 : ℚ) else 0) = 1
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 -- ============================================================================
 -- Layer 1.2.1 — Closed form for the LHS of associativity.
@@ -559,7 +559,7 @@ theorem encoder_associativity_lhs_eq_pathMul_chain
     rw [show ((none : Option (QuiverArrow m)).bind
               (fun ab => pathMul m ab (slotToArrow m (slotEquiv m k)))) =
              (none : Option (QuiverArrow m)) from rfl]
-    rw [if_neg (by intro h; cases h)]
+    rw [ite_eq_right (by intro h; cases h)]
     apply Finset.sum_eq_zero
     intro a _
     have h_T_zero : grochowQiaoEncode m adj i j a = 0 :=
@@ -611,7 +611,7 @@ theorem encoder_associativity_lhs_eq_pathMul_chain
           rw [show (Option.bind (some d)
                     (fun ab => pathMul m ab (slotToArrow m (slotEquiv m k)))) =
                     pathMul m d (slotToArrow m (slotEquiv m k)) from rfl]
-          rw [h_q, if_neg (by intro h; cases h)]
+          rw [h_q, ite_eq_right (by intro h; cases h)]
       | some e =>
           show (if e = slotToArrow m (slotEquiv m l) then (1 : ℚ) else 0) =
                 if Option.bind (some d)
@@ -623,7 +623,7 @@ theorem encoder_associativity_lhs_eq_pathMul_chain
           rw [h_q]
           by_cases h_eq : e = slotToArrow m (slotEquiv m l)
           · subst h_eq; simp
-          · rw [if_neg h_eq, if_neg]
+          · rw [ite_eq_right h_eq, ite_eq_right]
             intro h_some
             exact h_eq (Option.some.inj h_some)
     · -- For `a ≠ a*`, T(i, j, a) is zero.
@@ -677,7 +677,7 @@ theorem encoder_associativity_rhs_eq_pathMul_chain
     rw [show ((none : Option (QuiverArrow m)).bind
               (fun bc => pathMul m (slotToArrow m (slotEquiv m i)) bc)) =
              (none : Option (QuiverArrow m)) from rfl]
-    rw [if_neg (by intro h; cases h)]
+    rw [ite_eq_right (by intro h; cases h)]
     apply Finset.sum_eq_zero
     intro a _
     have h_T_zero : grochowQiaoEncode m adj j k a = 0 :=
@@ -717,7 +717,7 @@ theorem encoder_associativity_rhs_eq_pathMul_chain
           rw [show (Option.bind (some d)
                     (fun bc => pathMul m (slotToArrow m (slotEquiv m i)) bc)) =
                     pathMul m (slotToArrow m (slotEquiv m i)) d from rfl]
-          rw [h_q, if_neg (by intro h; cases h)]
+          rw [h_q, ite_eq_right (by intro h; cases h)]
       | some e =>
           show (if e = slotToArrow m (slotEquiv m l) then (1 : ℚ) else 0) =
                 if Option.bind (some d)
@@ -729,7 +729,7 @@ theorem encoder_associativity_rhs_eq_pathMul_chain
           rw [h_q]
           by_cases h_eq : e = slotToArrow m (slotEquiv m l)
           · subst h_eq; simp
-          · rw [if_neg h_eq, if_neg]
+          · rw [ite_eq_right h_eq, ite_eq_right]
             intro h_some
             exact h_eq (Option.some.inj h_some)
     · -- For `a ≠ a*`, T(j, k, a) is zero.
@@ -817,8 +817,8 @@ private theorem encoder_nonneg
     intro i' j' k'
     unfold ambientSlotStructureConstant
     by_cases h_eq : i' = j' ∧ j' = k'
-    · rw [if_pos h_eq]; norm_num
-    · rw [if_neg h_eq]
+    · rw [ite_eq_left h_eq]; norm_num
+    · rw [ite_eq_right h_eq]
   cases hi_b : isPathAlgebraSlot m adj i with
   | false =>
       rw [grochowQiaoEncode_padding_left m adj i j k hi_b]
@@ -848,8 +848,8 @@ private theorem encoder_nonneg
               · -- match → if-then-else
                 show (0 : ℚ) ≤ (if d = slotToArrow m (slotEquiv m k) then (1 : ℚ) else 0)
                 by_cases h_eq : d = slotToArrow m (slotEquiv m k)
-                · rw [if_pos h_eq]; exact zero_le_one
-                · rw [if_neg h_eq]
+                · rw [ite_eq_left h_eq]; exact zero_le_one
+                · rw [ite_eq_right h_eq]
 
 -- ============================================================================
 -- Layer 1.3.1 — Encoder triple-diagonal at a vertex slot evaluates to one.

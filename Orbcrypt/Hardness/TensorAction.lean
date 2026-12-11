@@ -296,7 +296,7 @@ theorem areTensorIsomorphic_symm {T₁ T₂ : Tensor3 n F}
     **Status: statement only** until `GrochowQiaoRigidity` is proved; the
     Grochow–Qiao encoder inhabits it conditionally
     (`grochowQiao_isInhabitedKarpReduction_under_rigidity`). -/
-def GIReducesToTI [Field F] : Prop :=
+def GIReducesToTI : Prop :=
   ∃ (dim : ℕ → ℕ)
     (encode : (m : ℕ) → (Fin m → Fin m → Bool) → Tensor3 (dim m) F),
     -- Non-degeneracy: for non-empty graphs (m ≥ 1), the encoder

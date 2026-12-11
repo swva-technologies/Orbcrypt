@@ -581,7 +581,7 @@ noncomputable def linearEquivOfBasisChange
     (h_rel : IsBasisChangeRelated (structureTensor b_A) (structureTensor b_B)
               P P_inv) :
     A ≃ₗ[F] B :=
-  LinearEquiv.ofLinear (linearMapOfBasisChange b_A b_B P)
+  LinearEquiv.ofLinearMap (linearMapOfBasisChange b_A b_B P)
     (linearMapOfBasisChange b_B b_A P_inv)
     (linearMapOfBasisChange_right_inv b_A b_B P P_inv h_rel.inv_left)
     (linearMapOfBasisChange_left_inv b_A b_B P P_inv h_rel.inv_right)

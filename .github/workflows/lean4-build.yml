@@ -87,8 +87,8 @@ jobs:
         # apparent dependencies don't match the documented ones. CI must
         # detect this discrepancy.
         #
-        # The audit-plan C4 skeleton suggested `lake update --dry-run`,
-        # but Lake at v4.30.0-rc1 has no `--dry-run` flag (`lake update
+        # `lake update --dry-run` would be the natural check, but Lake
+        # has no `--dry-run` flag (`lake update
         # --help` documents only the bare invocation, which mutates the
         # manifest). The structural cross-check below is exact: it
         # compares the two files directly without invoking Lake.
@@ -117,13 +117,15 @@ jobs:
             echo "  (re-generate with \`lake update\`)"
             exit 1
           fi
-          # Extract every direct `require ... @ git "<rev>"` from lakefile.lean.
-          # The format is one require-directive per line:
-          #   `require "leanprover-community" / "mathlib" @ git "<40-hex>"`
-          # We capture the `name` (last path-segment of the package spec)
-          # and the `rev` (the 40-hex git-revision literal).
+          # Extract every direct git-pinned require from lakefile.lean, one
+          # directive per line, in either form:
+          #   `require "scope" / "name" @ git "<40-hex>"`
+          #   `require name from git "<url>" @ "<40-hex>"`
+          # We capture the package name and the 40-hex revision.
           mapfile -t requires < <(perl -ne '
             if (/^\s*require\s+"[^"]+"\s*\/\s*"([^"]+)"\s*@\s*git\s+"([a-f0-9]{40})"/) {
+              print "$1 $2\n";
+            } elsif (/^\s*require\s+([A-Za-z0-9_]+)\s+from\s+git\s+"[^"]+"\s*@\s*"([a-f0-9]{40})"/) {
               print "$1 $2\n";
             }
           ' lakefile.lean)

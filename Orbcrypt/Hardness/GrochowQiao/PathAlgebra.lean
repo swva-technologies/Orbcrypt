@@ -476,7 +476,7 @@ theorem pathMul_quiverMap (m : ℕ) (σ : Equiv.Perm (Fin m))
           by_cases h : u = v
           · subst h; simp
           · have h' : σ u ≠ σ v := fun heq => h (σ.injective heq)
-            rw [if_neg h, if_neg h']
+            rw [ite_eq_right h, ite_eq_right h']
             rfl
       | edge va vb =>
           -- pathMul (id u) (edge va vb) = if u = va then some (edge va vb) else none.
@@ -486,7 +486,7 @@ theorem pathMul_quiverMap (m : ℕ) (σ : Equiv.Perm (Fin m))
           by_cases h : u = va
           · subst h; simp
           · have h' : σ u ≠ σ va := fun heq => h (σ.injective heq)
-            rw [if_neg h, if_neg h']
+            rw [ite_eq_right h, ite_eq_right h']
             rfl
   | edge ua va =>
       cases b with
@@ -496,7 +496,7 @@ theorem pathMul_quiverMap (m : ℕ) (σ : Equiv.Perm (Fin m))
           by_cases h : va = w
           · subst h; simp
           · have h' : σ va ≠ σ w := fun heq => h (σ.injective heq)
-            rw [if_neg h, if_neg h']
+            rw [ite_eq_right h, ite_eq_right h']
             rfl
       | edge ub vb =>
           -- pathMul (edge _ _) (edge _ _) = none unconditionally.

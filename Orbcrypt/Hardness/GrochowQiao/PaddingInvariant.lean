@@ -210,7 +210,7 @@ theorem paddingRankInvariant_eq_paddingSlotIndices_card
       · -- i = j = k: returns 2 (≠ 0), so we need (j = i ∧ k = i).
         right
         exact ⟨h.1.symm, by rw [← h.2, ← h.1]⟩
-      · left; exact if_neg h
+      · left; exact ite_eq_right h
     · -- ∀ j k, T(j, i, k) = 0 ∨ (j = i ∧ k = i).
       intro j k
       -- Encoder at slot triple (j, i, k).  If j is path-algebra, the
@@ -238,7 +238,7 @@ theorem paddingRankInvariant_eq_paddingSlotIndices_card
         · -- j = i and i = k.
           right
           exact ⟨h.1, h.2.symm⟩
-        · left; exact if_neg h
+        · left; exact ite_eq_right h
     · -- ∀ j k, T(j, k, i) = 0 ∨ (j = i ∧ k = i).
       intro j k
       by_cases hj_path : isPathAlgebraSlot m adj j = true
@@ -260,7 +260,7 @@ theorem paddingRankInvariant_eq_paddingSlotIndices_card
         · right
           -- h : j = k ∧ k = i.  Need to show j = i ∧ k = i.
           exact ⟨h.1.trans h.2, h.2⟩
-        · left; exact if_neg h
+        · left; exact ite_eq_right h
 
 end GrochowQiao
 end Orbcrypt
