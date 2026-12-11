@@ -524,7 +524,7 @@ isomorphism between the encodings of two graphs yields a graph
 isomorphism. -/
 theorem grochowQiaoEncode_reverse (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
     (h : AreTensorIsomorphic (grochowQiaoEncode m adj₁) (grochowQiaoEncode m adj₂)) :
-    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) := by
+    DigraphIso adj₁ adj₂ := by
   -- Strategy: encoder = structure tensor; tensor iso ⇒ algebra iso (Albert);
   -- algebra iso ⇒ link-preserving bijection; read off the graph iso.
   rw [← structureTensor_encoderBasis m adj₁, ← structureTensor_encoderBasis m adj₂] at h

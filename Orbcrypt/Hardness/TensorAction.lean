@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Data.Matrix.Basic
+public import Orbcrypt.Hardness.GraphIso
 
 @[expose] public section
 
@@ -25,7 +26,7 @@ The action of `GL(n,F)³` on 3-tensors by trilinear contraction, its
 * `Orbcrypt.tensorContract` — trilinear contraction by three matrices
 * `Orbcrypt.tensorAction` — `MulAction` of `GL(n,F)³` on `Tensor3 n F`
 * `Orbcrypt.AreTensorIsomorphic` — tensor isomorphism relation
-* `Orbcrypt.GIReducesToTI` — statement of a many-one reduction from
+* `Orbcrypt.DigraphIsoReducesToTI` — statement of a many-one reduction from
   directed-graph isomorphism (loops allowed) to TI, with a non-zero-encoder
   side condition. The Grochow–Qiao encoder inhabits it over `ℚ`
   (`GrochowQiao.grochowQiao_reducesToTI` in `Orbcrypt/Hardness/GrochowQiao.lean`).
@@ -298,7 +299,7 @@ theorem areTensorIsomorphic_symm {T₁ T₂ : Tensor3 n F}
     The non-zero field excludes the degenerate encoder `fun _ _ _ => 0`.
 
     Over `ℚ` it is proved by `GrochowQiao.grochowQiao_reducesToTI`. -/
-def GIReducesToTI : Prop :=
+def DigraphIsoReducesToTI : Prop :=
   ∃ (dim : ℕ → ℕ)
     (encode : (m : ℕ) → (Fin m → Fin m → Bool) → Tensor3 (dim m) F),
     -- Non-degeneracy: for non-empty graphs (m ≥ 1), the encoder
@@ -307,7 +308,7 @@ def GIReducesToTI : Prop :=
     (∀ m, 1 ≤ m → ∀ adj, encode m adj ≠ (fun _ _ _ => 0)) ∧
     -- The Karp reduction itself.
     (∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
-      (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) ↔
+      DigraphIso adj₁ adj₂ ↔
       @AreTensorIsomorphic (dim m) F _
         (encode m adj₁) (encode m adj₂))
 

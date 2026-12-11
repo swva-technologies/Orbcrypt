@@ -33,7 +33,9 @@ are `GL³`-isomorphic.
 ## Main results
 
 * `GrochowQiao.grochowQiaoEncode_iff_areTensorIsomorphic`.
-* `GrochowQiao.grochowQiao_reducesToTI : @GIReducesToTI ℚ _`.
+* `GrochowQiao.grochowQiao_reducesToTI : @DigraphIsoReducesToTI ℚ _`.
+* `GrochowQiao.grochowQiaoEncode_simpleGraph_iff`: the same for Mathlib
+  `SimpleGraph`s and `≃g`.
 
 ## References
 
@@ -50,7 +52,7 @@ open Orbcrypt
 isomorphism of the encodings: the triple of permutation matrices of the
 slot permutation lifted from `σ⁻¹`. -/
 theorem grochowQiaoEncode_forward (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
-    (h : ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
+    (h : DigraphIso adj₁ adj₂) :
     AreTensorIsomorphic (grochowQiaoEncode m adj₁) (grochowQiaoEncode m adj₂) := by
   obtain ⟨σ, hσ⟩ := h
   exact ⟨(liftedSigmaGL m σ⁻¹, liftedSigmaGL m σ⁻¹, liftedSigmaGL m σ⁻¹),
@@ -60,15 +62,25 @@ theorem grochowQiaoEncode_forward (m : ℕ) (adj₁ adj₂ : Fin m → Fin m →
 (self-loops allowed) are isomorphic exactly when their encodings are
 `GL³`-isomorphic. -/
 theorem grochowQiaoEncode_iff_areTensorIsomorphic (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool) :
-    (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) ↔
+    DigraphIso adj₁ adj₂ ↔
     AreTensorIsomorphic (grochowQiaoEncode m adj₁) (grochowQiaoEncode m adj₂) :=
   ⟨grochowQiaoEncode_forward m adj₁ adj₂, grochowQiaoEncode_reverse m adj₁ adj₂⟩
 
-/-- **GI ≤ TI over `ℚ`.** `GIReducesToTI` is inhabited by the Grochow–Qiao
+/-- **GI ≤ TI over `ℚ`.** `DigraphIsoReducesToTI` is inhabited by the Grochow–Qiao
 encoder, with no hypotheses. -/
-theorem grochowQiao_reducesToTI : @GIReducesToTI ℚ _ :=
+theorem grochowQiao_reducesToTI : @DigraphIsoReducesToTI ℚ _ :=
   ⟨dimGQ, grochowQiaoEncode, grochowQiaoEncode_nonzero_of_pos_dim,
     grochowQiaoEncode_iff_areTensorIsomorphic⟩
+
+/-- **GI ≤ TI for simple graphs.** Two simple graphs on `Fin m` are
+isomorphic exactly when the Grochow–Qiao encodings of their adjacency
+matrices are `GL³`-isomorphic. -/
+theorem grochowQiaoEncode_simpleGraph_iff {m : ℕ} (G₁ G₂ : SimpleGraph (Fin m)) :
+    Nonempty (G₁ ≃g G₂) ↔
+      AreTensorIsomorphic (grochowQiaoEncode m (adjBool G₁))
+        (grochowQiaoEncode m (adjBool G₂)) :=
+  (digraphIso_adjBool_iff G₁ G₂).symm.trans
+    (grochowQiaoEncode_iff_areTensorIsomorphic m (adjBool G₁) (adjBool G₂))
 
 end GrochowQiao
 end Orbcrypt
