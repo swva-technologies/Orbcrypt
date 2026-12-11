@@ -98,17 +98,22 @@ def sigmaUnit : SigmaProtocol ProbComp Stmt Wit Unit Unit Unit Unit rel where
 /-- The transcript simulator of `sigmaUnit`. -/
 def unitSimTranscript (_x : Stmt) : ProbComp (Unit × Unit × Unit) := pure ((), (), ())
 
+/-- The trivial protocol is perfectly complete: its verifier accepts everything. -/
 theorem sigmaUnit_perfectlyComplete :
     (sigmaUnit (Stmt := Stmt) (Wit := Wit) (rel := rel)).PerfectlyComplete := by
   rw [perfectlyComplete_iff_forall_support]
   intros
   rfl
 
+/-- The trivial protocol is specially sound, vacuously: its challenge space has one
+element, so there are no two distinct challenges. -/
 theorem sigmaUnit_speciallySound :
     SigmaProtocol.SpeciallySound (sigmaUnit (Stmt := Stmt) (Wit := Wit) (rel := rel)) := by
   intro _ _ ω₁ ω₂ _ _ hne
   exact absurd rfl hne
 
+/-- The trivial protocol is perfectly HVZK: both transcripts are the single point
+`((), (), ())`. -/
 theorem sigmaUnit_perfectHVZK :
     (sigmaUnit (Stmt := Stmt) (Wit := Wit) (rel := rel)).PerfectHVZK unitSimTranscript := by
   intro x w _
@@ -116,6 +121,8 @@ theorem sigmaUnit_perfectHVZK :
   show ($ᵗ Unit >>= fun _ => (pure ((), (), ()) : ProbComp _)) =ᵈ unitSimTranscript x
   exact OracleComp.EvalDistEq.bind_const (spec := unifSpec) _ _
 
+/-- The trivial protocol has commitment predictability `1`, the bound every
+probability satisfies. -/
 theorem sigmaUnit_simCommitPredictability :
     (sigmaUnit (Stmt := Stmt) (Wit := Wit) (rel := rel)).simCommitPredictability
       unitSimTranscript 1 :=
@@ -167,6 +174,8 @@ variable [DecidableEq Ch₁]
   {σ₁ : SigmaProtocol ProbComp Stmt Wit C₁ P₁ Ch₁ R₁ rel}
   {σ₂ : SigmaProtocol ProbComp Stmt Wit C₂ P₂ Ch₂ R₂ rel}
 
+/-- Side-by-side composition preserves perfect completeness: each half of an
+honest transcript verifies. -/
 theorem sigmaProd_perfectlyComplete (h₁ : σ₁.PerfectlyComplete) (h₂ : σ₂.PerfectlyComplete) :
     (sigmaProd σ₁ σ₂).PerfectlyComplete := by
   rw [perfectlyComplete_iff_forall_support] at h₁ h₂ ⊢
@@ -177,6 +186,8 @@ theorem sigmaProd_perfectlyComplete (h₁ : σ₁.PerfectlyComplete) (h₂ : σ�
   simp only [sigmaProd, Bool.and_eq_true]
   exact ⟨h₁ x w hw ω.1 a.1 a.2 ha r hr, h₂ x w hw ω.2 b.1 b.2 hb q hq⟩
 
+/-- Side-by-side composition preserves special soundness: distinct challenge
+pairs differ in one half, and that half's extractor returns a witness. -/
 theorem sigmaProd_speciallySound (h₁ : SigmaProtocol.SpeciallySound σ₁)
     (h₂ : SigmaProtocol.SpeciallySound σ₂) :
     SigmaProtocol.SpeciallySound (sigmaProd σ₁ σ₂) := by
@@ -218,6 +229,9 @@ theorem evalDistEq_interleave {α₁ α₂ β₁ β₂ γ₁ γ₂ δ : Type}
   refine (OracleComp.EvalDistEq.bind_bind_swap c₂ u₁ _).trans ?_
   exact EvalDistEq.bind_right u₁ fun ω₁ => OracleComp.EvalDistEq.bind_bind_swap c₂ (r₁ a ω₁) _
 
+/-- Side-by-side composition preserves perfect HVZK: after reordering the
+independent draws (`evalDistEq_interleave`), the honest transcript is two
+independent honest transcripts, each replaced by its simulator. -/
 theorem sigmaProd_perfectHVZK [SampleableType Ch₁] [SampleableType Ch₂] {S₁ : Stmt → ProbComp (C₁ × Ch₁ × R₁)}
     {S₂ : Stmt → ProbComp (C₂ × Ch₂ × R₂)}
     (h₁ : σ₁.PerfectHVZK S₁) (h₂ : σ₂.PerfectHVZK S₂) :
@@ -236,6 +250,9 @@ theorem sigmaProd_perfectHVZK [SampleableType Ch₁] [SampleableType Ch₂] {S�
   exact ((h₁ x w hw).bind_left _).trans
     (EvalDistEq.bind_right _ fun _ => (h₂ x w hw).bind_left _)
 
+/-- Predictability bounds multiply under side-by-side composition: the two
+simulated commitments are independent, so a pair is hit with probability at
+most `β₁ * β₂`. -/
 theorem sigmaProd_simCommitPredictability {S₁ : Stmt → ProbComp (C₁ × Ch₁ × R₁)}
     {S₂ : Stmt → ProbComp (C₂ × Ch₂ × R₂)} {β₁ β₂ : ℝ≥0∞}
     (h₁ : σ₁.simCommitPredictability S₁ β₁) (h₂ : σ₂.simCommitPredictability S₂ β₂) :
@@ -276,6 +293,7 @@ def mapSimTranscript (eC : C ≃ C') (eCh : Ch ≃ Ch') (eR : R ≃ R')
 variable {σ : SigmaProtocol ProbComp Stmt Wit C P Ch R rel}
   (eC : C ≃ C') (eP : P ≃ P') (eCh : Ch ≃ Ch') (eR : R ≃ R')
 
+/-- Renaming preserves perfect completeness. -/
 theorem sigmaMap_perfectlyComplete (h : σ.PerfectlyComplete) :
     (sigmaMap σ eC eP eCh eR).PerfectlyComplete := by
   rw [perfectlyComplete_iff_forall_support] at h ⊢
@@ -286,12 +304,16 @@ theorem sigmaMap_perfectlyComplete (h : σ.PerfectlyComplete) :
   simp only [sigmaMap, Equiv.symm_apply_apply] at hr ⊢
   exact h x w hw _ p.1 p.2 hp r hr
 
+/-- Renaming preserves special soundness: distinct renamed challenges come from
+distinct original challenges. -/
 theorem sigmaMap_speciallySound (h : SigmaProtocol.SpeciallySound σ) :
     SigmaProtocol.SpeciallySound (sigmaMap σ eC eP eCh eR) := by
   intro x y c c' r r' hne hv hv' w hw
   exact h x (eC.symm y) (eCh.symm c) (eCh.symm c') (eR.symm r) (eR.symm r')
     (fun heq => hne (eCh.symm.injective heq)) hv hv' w hw
 
+/-- Renaming preserves perfect HVZK. The renamed challenge is uniform because
+`eCh` is a bijection (`SampleableType.map_uniformSample_evalDistEq_of_bijective`). -/
 theorem sigmaMap_perfectHVZK [SampleableType Ch] [SampleableType Ch']
     {S : Stmt → ProbComp (C × Ch × R)} (h : σ.PerfectHVZK S) :
     (sigmaMap σ eC eP eCh eR).PerfectHVZK (mapSimTranscript eC eCh eR S) := by
@@ -309,6 +331,8 @@ theorem sigmaMap_perfectHVZK [SampleableType Ch] [SampleableType Ch']
     exact EvalDistEq.rfl
   exact hreal.trans ((h x w hw).map _)
 
+/-- Renaming preserves the commitment predictability bound: `eC` is injective,
+so hitting `y` is hitting `eC.symm y` before renaming. -/
 theorem sigmaMap_simCommitPredictability {S : Stmt → ProbComp (C × Ch × R)} {β : ℝ≥0∞}
     (h : σ.simCommitPredictability S β) :
     (sigmaMap σ eC eP eCh eR).simCommitPredictability (mapSimTranscript eC eCh eR S) β := by
@@ -348,18 +372,22 @@ def parallelSimTranscript (S : Stmt → ProbComp (C × Ch × R)) :
 
 variable {σ : SigmaProtocol ProbComp Stmt Wit C P Ch R rel}
 
+/-- `t` copies of a perfectly complete protocol are perfectly complete. -/
 theorem sigmaParallel_perfectlyComplete (h : σ.PerfectlyComplete) (t : ℕ) :
     (sigmaParallel σ t).PerfectlyComplete := by
   induction t with
   | zero => exact sigmaMap_perfectlyComplete _ _ _ _ sigmaUnit_perfectlyComplete
   | succ t ih => exact sigmaMap_perfectlyComplete _ _ _ _ (sigmaProd_perfectlyComplete h ih)
 
+/-- `t` copies of a specially sound protocol are specially sound. -/
 theorem sigmaParallel_speciallySound (h : SigmaProtocol.SpeciallySound σ) (t : ℕ) :
     SigmaProtocol.SpeciallySound (sigmaParallel σ t) := by
   induction t with
   | zero => exact sigmaMap_speciallySound _ _ _ _ sigmaUnit_speciallySound
   | succ t ih => exact sigmaMap_speciallySound _ _ _ _ (sigmaProd_speciallySound h ih)
 
+/-- `t` copies of a perfectly HVZK protocol are perfectly HVZK, with `t`
+independent runs of the simulator (`parallelSimTranscript`). -/
 theorem sigmaParallel_perfectHVZK [SampleableType Ch] {S : Stmt → ProbComp (C × Ch × R)}
     (h : σ.PerfectHVZK S) (t : ℕ) :
     (sigmaParallel σ t).PerfectHVZK (parallelSimTranscript S t) := by
