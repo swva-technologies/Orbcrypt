@@ -20,8 +20,27 @@ are real:
 |-------|-------------|--------|
 | **Phase 0** | Delete the cipher, correct the literature, harden CI, move to the VCVio toolchain | Prerequisite; 1–2 weeks |
 | **Phase 1** | GI ≤ TI (Grochow–Qiao) and GI ≤ PCE (code equivalence), **both directions**, with no hypotheses | ITP 2027 or CPP 2028 paper |
-| **Phase 2** | LESS-style group-action signatures on VCVio: Σ-protocol, multi-key + parallel repetition, Fiat–Shamir EUF-CMA bound, canonical-form compression, code-equivalence instance | Paper (CSF / CCS-workshop / CPP) and upstream PRs to VCVio |
-| **Phase 3** | Class-revealing encryption case study (CSIDH diagonal action, weak-PRF EGA) and an optional short negative-result note on the hidden-group assumption | Library example; ePrint note |
+| **Phase 2** | Generic group-action signatures on VCVio in the core library (Σ-protocol, multi-key + parallel repetition, Fiat–Shamir EUF-CMA bound, canonical-form compression), with the LESS instance in a separate `lean_lib` of this repository that is later extracted to its own repository | Paper (CSF / CCS-workshop / CPP) and upstream PRs to VCVio |
+| **Phase 3** | Isogeny protocols in a downstream repository: abstract commutative (effective / restricted effective) action, standard assumptions, CSIDH key exchange, CSI-FiSh on the shared Σ-protocol, then threshold and ring signatures; concrete isogeny mathematics as a separate long-term track | Downstream library; ePrint note on the hidden-group assumption (optional) |
+
+### 0.1 Repository structure (Adam, 2026-12-11)
+
+This repository becomes the **core library**: the abstract group-action
+interface and assumptions (including effective versus restricted effective
+actions), the generic Σ-protocol and Fiat–Shamir results, and the mechanised
+isomorphism reductions. Applications live in **downstream repositories** that
+depend on it as a Lake package:
+
+| Repository | Contents | When |
+|------------|----------|------|
+| this repository (core) | `GroupAction/*`, `Hardness/*` (reductions), generic `GASig/*` (relations, Σ-protocols, parallel repetition, Fiat–Shamir, canonical forms) | Phases 1–2 |
+| LESS / MEDS specification checking | LESS instance (monomial action on codes, RREF canonical form), later MEDS (matrix-code action), seed trees, byte-level reference specs | Developed here under a separate `lean_lib` (`LESS`) during Phase 2; extracted to its own repository once the core Σ-protocol and Fiat–Shamir interfaces are stable (milestone 2H) |
+| Isogeny protocols | Abstract commutative action, CSIDH key exchange, CSI-FiSh, threshold and ring signatures, class-revealing encryption case study | Phase 3; starts fresh against a tagged release of the core |
+
+Rules: the core never imports a downstream library; the separate `lean_lib`
+for LESS may import the core but not vice versa, so extraction is a file move
+plus a `require`; the core is tagged before each extraction or downstream
+start, and downstream repositories pin that tag.
 
 Three findings from the survey change the shape of Phase 1 and are the most
 important content of this plan:
@@ -539,6 +558,10 @@ formulation of Persichetti–Santini, ASIACRYPT 2023).
 
 ### 7.2 Modules (new Lake library, working name `GASig`; see D1)
 
+All modules below are in the core except `GASig/Instances/LinearCode.lean`,
+which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
+`LESS/Instance.lean`.
+
 ```
 GASig/Relation.lean            GA relations, GenerableRelation instances (VCVio HardRelation)
 GASig/Sigma/Basic.lean         gaSigma; completeness, special soundness, perfect HVZK, β bound
@@ -579,6 +602,7 @@ orbit–stabiliser lemma already in `GroupAction/Basic.lean`.
 | 2E | Canonical-form variant | 1–2 weeks |
 | 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
+| 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |
 
 Response compression (sending only the information-set part of a monomial
 matrix) is a byte-level encoding question; treat it as a stretch goal.
@@ -706,18 +730,35 @@ are retired. New labels for `docs/API_SURFACE.md`:
 
 ---
 
-## 12. Phase 3 (after the signatures)
+## 12. Phase 3 — isogeny protocols (downstream repository)
 
-- **3A Class-revealing encryption case study.** Effective group action
-  abstraction for a commutative group (`CommGroupAction`-style), the diagonal
-  action on `X × X`, IND-style security from a weak-PRF assumption on the
-  action, proved with VCVio games. A library example, not a paper.
-  Reference sketch: https://claude.ai/artifact/RqeDHs3s6YP1FvqbhS9PPH
-- **3B Negative-result note (optional).** "Hiding the group does not hide the
+Started after milestone 2H, in a new repository that requires a tagged
+release of the core. The cryptography is proved against an abstract
+commutative action, so it does not wait on formalised isogeny mathematics.
+
+- **3A Abstract commutative action.** A commutative group acting freely and
+  transitively (`CommGroupAction`-style), with effective and restricted
+  effective variants (Alamati–De Feo–Montgomery–Patranabis, ASIACRYPT 2020).
+  Standard assumptions as `Prop` hypotheses: vectorisation, parallelisation
+  (computational and decisional), and weak pseudorandomness.
+- **3B CSIDH-style key exchange.** Correctness from commutativity; security
+  under the decisional parallelisation assumption, as VCVio games.
+- **3C CSI-FiSh.** The core Σ-protocol and Fiat–Shamir results instantiated at
+  the commutative action with a known class-group structure; multi-key and
+  parallel repetition from the core.
+- **3D Threshold and ring signatures.** Threshold CSI-FiSh (De Feo–Meyer) and
+  group-action ring signatures (Beullens–Katsumata–Pintore), reusing the
+  core Σ-protocol layer.
+- **3E Class-revealing encryption case study.** The diagonal action on
+  `X × X` with secret orbit labels, IND-style security from weak
+  pseudorandomness. A library example, not a paper. Reference sketch:
+  https://claude.ai/artifact/RqeDHs3s6YP1FvqbhS9PPH
+- **Long-term track: concrete isogeny mathematics.** Supersingular curves over
+  `𝔽_p`, the class-group action, and a model of evaluation. Separate from the
+  protocol work and not on its critical path.
+- **Optional negative-result note.** "Hiding the group does not hide the
   orbit": the overlap distinguisher, the affine-hull test, low-degree
-  invariants. Short ePrint note based on `docs/CIPHER_RETROSPECTIVE.md`;
-  optionally a small Lean proof that an unbounded-adversary OIA is false for
-  ε < 1 whenever two orbits differ.
+  invariants. Short ePrint note based on `docs/CIPHER_RETROSPECTIVE.md`.
 
 ---
 
@@ -730,6 +771,7 @@ are retired. New labels for `docs/API_SURFACE.md`:
 | D3 | Toolchain bump timing | Right after the Phase 0 cleanup PR, in parallel with Phase 1A |
 | D4 | Venue | ITP 2027 if Phase 1D lands in time, else CPP 2028 |
 | D5 | Cipher history in-tree | Only `docs/HISTORY.md` and `docs/CIPHER_RETROSPECTIVE.md`; git keeps the rest |
+| D6 | One repository or several | Core library here; LESS/MEDS checking and isogeny protocols in downstream repositories (§ 0.1). LESS starts here as a separate `lean_lib` and is extracted at 2H |
 
 ---
 
