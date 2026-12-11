@@ -13,6 +13,7 @@ public import TorsorSig.Sigma.SpecialHVZK
 public import TorsorSig.Sigma.FixedWeight
 public import TorsorSig.Sigma.MultiKey
 public import TorsorSig.Signature
+public import TorsorSig.MultiTarget
 
 /-!
 # TorsorSig
@@ -31,4 +32,7 @@ Group-action identification and signature schemes on VCVio. Kept apart from
   `Fin s`), its honest and multi-target relations, and relabelling.
 * `TorsorSig.Signature` — the `t`-round Fiat–Shamir signatures (one key and
   `s` keys), their fixed-weight variants, and their EUF-CMA bounds.
+* `TorsorSig.MultiTarget` — the random self-reduction from the two-key
+  problem to the multi-target problem, and the multi-key bounds restated on
+  the two-key problem.
 -/

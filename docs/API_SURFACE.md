@@ -83,5 +83,7 @@ hard for the key distribution.
 | `TorsorSig.SparseChallenge.toDigits_injective`, `SparseChallenge.card` (`C(t, w) · n ^ w` challenges) | `Sigma/FixedWeight.lean` | Proved |
 | `TorsorSig.mkSignature_perfectlyComplete`, `mkSignature_euf_cma_bound` (`s` keys, challenge term `s⁻ᵗ`) | `Signature.lean` | Proved (a bound on the multi-target problem) |
 | `TorsorSig.mkSignatureSparse_perfectlyComplete`, `mkSignatureSparse_euf_cma_bound` (LESS shape, challenge term `1 / (C(t, w) · n ^ w)`) | `Signature.lean` | Proved (a bound on the multi-target problem) |
+| `TorsorSig.mkSelfReduction_bound` (multi-target success ≤ 2 · two-key success of the named reduction `mkSelfReduction`) | `MultiTarget.lean` | Proved |
+| `TorsorSig.mkSignature_euf_cma_twoKey_bound`, `mkSignatureSparse_euf_cma_twoKey_bound` (the multi-key bounds on the two-key problem of `gaGenerable`, factor `2`) | `MultiTarget.lean` | Proved (a bound on the two-key problem, as for `gaSignature`) |
 
 No declaration listed here is Statement only.

@@ -575,7 +575,7 @@ formulation of Persichetti–Santini, ASIACRYPT 2023).
 - Multi-key (challenge `c ∈ Fin s`, public keys `x_i = g_i • x₀`), relation
   "a `g` with `g • x_i = x_j` for some `i ≠ j`" (special soundness gives
   exactly that); reduce the single-target problem to it by random
-  self-reduction (proof obligation, see 2B).
+  self-reduction (done: `mkSelfReduction_bound`, factor 2).
 - Parallel repetition (`t` rounds, challenge `Fin t → Fin s`), and the
   fixed-weight challenge variant used by LESS.
 - Canonical-form variant: actions of `G` and `H` on `X` with
@@ -597,7 +597,8 @@ which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
 
 ```
 TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
-TorsorSig/Sigma/MultiKey.lean      s-key variant; honest and multi-target relations; relabelling (done); random self-reduction
+TorsorSig/Sigma/MultiKey.lean      s-key variant; honest and multi-target relations; relabelling (done)
+TorsorSig/MultiTarget.lean         random self-reduction, two-key ≤ multi-target, factor 2 (done)
 TorsorSig/Sigma/Parallel.lean  generic t-fold parallel repetition of a VCVio SigmaProtocol (done; upstream candidate)
 TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
 TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
@@ -645,15 +646,19 @@ assumes HVZK only on generated keys (`FiatShamir.euf_cma_bound_of_hvzkOn`):
 VCVio's single-relation theorem cannot express a protocol whose special
 soundness extracts a weaker relation than the prover needs. The patch is
 proposed upstream; until it merges, Torsor pins VCVio to the
-`swva-technologies/VCVio` fork, which is upstream main plus the patch (§ 8). Next: the random self-reduction from the two-key problem to the
-multi-target problem (rest of 2B).
+`swva-technologies/VCVio` fork, which is upstream main plus the patch (§ 8). `TorsorSig/MultiTarget.lean` proves the random self-reduction:
+`mkSelfReduction adv` embeds a two-key instance into `s` keys with random
+flags, and `mkSelfReduction_bound` bounds multi-target success by twice its
+two-key success, so `mkSignature_euf_cma_twoKey_bound` and
+`mkSignatureSparse_euf_cma_twoKey_bound` hold on the same problem as
+`gaSignature`. This completes 2B. Next: the canonical-form variant (2E).
 
 ### 7.4 Milestones
 
 | Step | Content | Estimate |
 |------|---------|----------|
 | 2A | Port `GroupAction/*` to the VCVio toolchain (done in 0.4), add `SMulCommClass` lemmas | 2 days |
-| 2B | `gaSigma` + four properties (done); multi-key (done, pending the VCVio patch); random self-reduction | 2–3 weeks |
+| 2B | `gaSigma` + four properties (done); multi-key (done, on the VCVio fork until the patch merges); random self-reduction (done) | 2–3 weeks |
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant | 1–2 weeks |
