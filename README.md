@@ -10,15 +10,19 @@
 
 **Mechanised isomorphism reductions and verified group-action cryptography in Lean 4.**
 
-Torsor (formerly Orbcrypt) is a Lean 4 / Mathlib development with two goals.
-Its Lean library is `TorsorLib`, because Mathlib already defines a `Torsor`
-class.
+Torsor is a Lean 4 / Mathlib development with two goals. Its Lean library is
+`TorsorLib`, because Mathlib already defines a `Torsor` class.
+
+> Torsor began as Orbcrypt, a symmetric cipher (HGOE) that turned out to be
+> broken and was removed in December 2026; see
+> [`docs/CIPHER_RETROSPECTIVE.md`](docs/CIPHER_RETROSPECTIVE.md). Nothing in
+> this repository should be used to encrypt anything.
 
 1. **Isomorphism reductions.** Machine-checked many-one reductions from
    graph isomorphism (GI) to tensor isomorphism (TI, via Grochow–Qiao) and
-   to permutation code equivalence (CE, via Petrank–Roth style incidence
-   codes), in both
-   directions and without hypotheses.
+   to permutation and monomial equivalence of linear codes (CE, via
+   Petrank–Roth style incidence codes), in both directions and without
+   hypotheses.
 2. **Group-action signatures.** A verified library of LESS-style
    identification and signature schemes built on group actions, on top of
    [VCVio](https://github.com/Verified-zkEVM/VCV-io): Σ-protocol,
@@ -61,23 +65,6 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 "Proved" means no hypotheses beyond the theorem's arguments. "Statement
 only" means a `Prop` with no inhabitant yet; it is never cited as a result.
 See [`docs/API_SURFACE.md`](docs/API_SURFACE.md).
-
----
-
-## History: Orbcrypt the cipher
-
-Orbcrypt began as a symmetric encryption scheme, *Hidden-Group Orbit
-Encryption* (HGOE): a message was an orbit of a secret permutation group
-and a ciphertext a random element of that orbit. **The scheme is broken.**
-Low-degree invariants separate the orbits without knowledge of the group:
-a one-ciphertext overlap test wins about 92% of the time at the proposed
-parameters, and with about n encryption queries an affine-hull test wins
-with certainty. The formal security chain was also vacuous: its
-assumption quantified over unbounded distinguishers and so was false for
-every ε < 1. The cipher code was removed in December 2026; the full
-account, including two false claims in the old design document, is in
-[`docs/CIPHER_RETROSPECTIVE.md`](docs/CIPHER_RETROSPECTIVE.md). Nothing in
-this repository should be used to encrypt anything.
 
 ---
 
