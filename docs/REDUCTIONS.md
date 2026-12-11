@@ -72,7 +72,9 @@ elsewhere. Loops and orientation are encoded faithfully.
 | `grochowQiaoEncode_nonzero_of_pos_dim` | Proved |
 | `grochowQiao_forwardObligation`: digraph isomorphism ⇒ `GL³` isomorphism | Proved |
 | `pathOnlySubalgebraGraphIsoObligation_discharge`: algebra isomorphism of path-only subalgebras ⇒ digraph isomorphism | Proved |
-| `GrochowQiaoRigidity`: `GL³` isomorphism ⇒ digraph isomorphism | Statement only; Phase 1B |
+| `nonempty_algEquiv_of_isotopy`: isotopic unital algebras are isomorphic (Albert) | Proved |
+| `nonempty_algEquiv_of_areTensorIsomorphic`: `GL³`-isomorphic structure tensors ⇒ algebra isomorphism | Proved |
+| `GrochowQiaoRigidity`: `GL³` isomorphism ⇒ digraph isomorphism | Statement only; Phase 1B (remaining: encoder = structure tensor of `B(adj)`, and `B(adj₁) ≃ₐ B(adj₂)` ⇒ digraph isomorphism) |
 | `grochowQiao_isInhabitedKarpReduction_under_rigidity` | Proved under assumption (`GrochowQiaoRigidity`) |
 
 **Planned proof of rigidity (Phase 1B).** The encoder is the structure

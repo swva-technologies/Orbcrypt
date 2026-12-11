@@ -12,6 +12,8 @@ import Orbcrypt.GroupAction.CanonicalLexMin
 import Orbcrypt.GroupAction.Invariant
 import Orbcrypt.Hardness.CodeEquivalence
 import Orbcrypt.Hardness.TensorAction
+import Orbcrypt.Hardness.Isotopy
+import Orbcrypt.Hardness.TensorIsotopy
 import Orbcrypt.Hardness.PetrankRoth.BitLayout
 import Orbcrypt.Hardness.PetrankRoth
 import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
