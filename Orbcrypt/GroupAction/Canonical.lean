@@ -6,7 +6,11 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Orbcrypt.GroupAction.Basic
+module
+
+public import Orbcrypt.GroupAction.Basic
+
+@[expose] public section
 
 /-!
 # Orbcrypt.GroupAction.Canonical

@@ -18,7 +18,11 @@ of Stages 2-3 to the vertex-level conclusion of `GrochowQiaoRigidity`
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 2 T-API-6.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.SlotBijection
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.SlotBijection
+
+@[expose] public section
 
 /-!
 # Vertex permutation descent

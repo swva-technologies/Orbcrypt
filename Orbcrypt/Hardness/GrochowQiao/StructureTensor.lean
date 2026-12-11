@@ -22,11 +22,15 @@ See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` § "R-TI
 Layer T2" for the work-unit decomposition.
 -/
 
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Data.Rat.Defs
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
-import Orbcrypt.Hardness.TensorAction
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Data.Rat.Defs
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+public import Orbcrypt.Hardness.TensorAction
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao structure tensor encoder (Layer T2)

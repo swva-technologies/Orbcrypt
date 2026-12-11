@@ -23,10 +23,14 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.5.1 — Abstract structure tensor" for the work-unit specification.
 -/
 
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 /-!
 # Abstract algebra structure tensor (Sub-task A.5.1)

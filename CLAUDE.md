@@ -109,8 +109,14 @@ docs/
 - **Maximal Mathlib reuse.** Never redefine what Mathlib provides. Import
   only the Mathlib modules needed, never `import Mathlib`.
 - **Import discipline.** Use full project paths
-  (`import Orbcrypt.GroupAction.Basic`) and add new modules to
+  (`public import Orbcrypt.GroupAction.Basic`) and add new modules to
   `Orbcrypt.lean`.
+- **Module system.** Every file under `Orbcrypt/` starts (after the licence
+  comment) with `module`, imports its API with `public import` (proof-only
+  tactics such as `Mathlib.Tactic.Ring` with plain `import`), and opens
+  `@[expose] public section` after the imports. A `private` declaration
+  cannot be used in the body of an exposed definition; make it public
+  instead. `scripts/*.lean` are not modules.
 - **Git practices.** One commit per completed work unit; every commit builds.
 - **No `axiom` / no `sorry`.** Hardness and cryptographic assumptions are
   `Prop`-valued hypotheses, never `axiom`s.

@@ -21,9 +21,13 @@ See `docs/planning/R_TI_RESEARCH_SCOPE_DISCHARGE_PLAN.md` § "Phase 1 —
 Encoder structural foundation" for the work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 /-!
 # Encoder slab evaluation, associativity identity, path-identity pairing

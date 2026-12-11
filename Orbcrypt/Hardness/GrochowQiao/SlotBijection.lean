@@ -19,7 +19,11 @@ extraction once the Prop is granted.
 See `docs/planning/R_TI_PHASE_C_THROUGH_H_PLAN.md` § Stage 2 T-API-5.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+
+@[expose] public section
 
 /-!
 # Partition-preserving permutations and slot bijections

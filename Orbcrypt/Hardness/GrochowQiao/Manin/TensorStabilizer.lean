@@ -21,9 +21,14 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.5.3 — Tensor stabilizer theorem" + "A.5.4 — Upgrade to AlgEquiv".
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Algebra.Algebra.Hom
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Algebra.Algebra.Hom
+import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Manin tensor-stabilizer theorem (Sub-tasks A.5.3 + A.5.4)

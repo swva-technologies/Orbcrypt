@@ -593,11 +593,13 @@ Policy: stay on the latest stable Lean and Mathlib release that VCVio
 supports, never ahead of VCVio's pin; check at least monthly (Adam,
 2026-12-11: only up-to-date, stable dependencies).
 
-**Module system.** Mathlib `v4.36.0` is built for Lean's module system. The
-files here do not use `module` headers yet; `allowNonModules := true` in
-`lakefile.lean` records that choice and silences the per-import warning.
-Moving to `module` / `public import` is a follow-up after Phase 1B, when the
-GrochowQiao subtree has been pruned. The reductions library (Phase 1) does not depend on VCVio; keep it
+**Module system.** Every library file uses Lean's module system, like
+Mathlib `v4.36.0`: a `module` header, `public import` for the API it builds
+on (plain `import` for proof-only tactics such as `Mathlib.Tactic.Ring`),
+and `@[expose] public section` so definitions unfold downstream. Converted
+in PR #94 (Adam, 2026-12-11: convert before further work).
+
+The reductions library (Phase 1) does not depend on VCVio; keep it
 importable without VCVio so the paper artefact stays small.
 
 Project layout after Phase 0 (two libraries in one Lake package):

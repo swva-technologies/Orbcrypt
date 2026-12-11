@@ -22,8 +22,12 @@ See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` § "R-TI
 Layer T3" for the work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+public import Mathlib.Logic.Equiv.Basic
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao forward direction (Layer T3)

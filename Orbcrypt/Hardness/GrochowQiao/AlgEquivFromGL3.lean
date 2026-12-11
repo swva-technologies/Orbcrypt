@@ -27,8 +27,12 @@ See `docs/planning/R_TI_RESEARCH_SCOPE_DISCHARGE_PLAN.md`
 for the headline-theorem statement.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
-import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
+public import Orbcrypt.Hardness.GrochowQiao.AlgEquivLift
+
+@[expose] public section
 
 /-!
 # GL³ → AlgEquiv on the path subspace (Sub-task A.6, partial-discharge)

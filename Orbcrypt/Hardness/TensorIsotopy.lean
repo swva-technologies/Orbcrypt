@@ -6,11 +6,15 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Mathlib.LinearAlgebra.Basis.Bilinear
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Orbcrypt.Hardness.Isotopy
-import Orbcrypt.Hardness.TensorAction
-import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+module
+
+public import Mathlib.LinearAlgebra.Basis.Bilinear
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Orbcrypt.Hardness.Isotopy
+public import Orbcrypt.Hardness.TensorAction
+public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+
+@[expose] public section
 
 /-!
 # Isomorphic structure tensors give isotopic algebras

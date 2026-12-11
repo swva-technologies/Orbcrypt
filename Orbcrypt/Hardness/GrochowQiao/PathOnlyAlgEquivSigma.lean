@@ -35,10 +35,14 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.6.4 — Subalgebra σ-extraction" for the work-unit specification.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
-import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
-import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
-import Orbcrypt.Hardness.GrochowQiao.Discharge
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
+public import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
+public import Orbcrypt.Hardness.GrochowQiao.Discharge
+
+@[expose] public section
 
 /-!
 # Subalgebra σ-extraction for path-only AlgEquivs
@@ -908,7 +912,7 @@ theorem pathOnlySubalgebraGraphIsoObligation_discharge :
 
 If `σ : Equiv.Perm (Fin m)` satisfies `∀ i j, adj₁ i j = adj₂ (σ i) (σ j)`,
 then σ⁻¹ satisfies `∀ i j, adj₂ i j = adj₁ (σ⁻¹ i) (σ⁻¹ j)`. -/
-private theorem graph_iso_inv (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+theorem graph_iso_inv (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
     (σ : Equiv.Perm (Fin m))
     (h_iso : ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
     ∀ i j, adj₂ i j = adj₁ (σ⁻¹ i) (σ⁻¹ j) := by

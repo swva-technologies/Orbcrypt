@@ -6,7 +6,11 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Mathlib.Algebra.Algebra.Equiv
+module
+
+public import Mathlib.Algebra.Algebra.Equiv
+
+@[expose] public section
 
 /-!
 # Isotopic unital algebras are isomorphic

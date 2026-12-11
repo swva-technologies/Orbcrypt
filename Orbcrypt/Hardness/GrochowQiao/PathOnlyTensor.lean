@@ -22,8 +22,12 @@ See `docs/planning/R_TI_RESEARCH_SCOPE_DISCHARGE_PLAN.md`
 work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
-import Orbcrypt.Hardness.GrochowQiao.TensorIdentityPreservation
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
+public import Orbcrypt.Hardness.GrochowQiao.TensorIdentityPreservation
+
+@[expose] public section
 
 /-!
 # Path-only structure tensor (Sub-task A.4)

@@ -18,13 +18,17 @@ collapses to coordinate permutation. Closes the
 `GrochowQiaoForwardObligation` Prop unconditionally.
 -/
 
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Data.Matrix.PEquiv
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Forward
-import Orbcrypt.Hardness.TensorAction
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Data.Matrix.PEquiv
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Forward
+public import Orbcrypt.Hardness.TensorAction
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao GL³ matrix-action verification (Layer T3.6)

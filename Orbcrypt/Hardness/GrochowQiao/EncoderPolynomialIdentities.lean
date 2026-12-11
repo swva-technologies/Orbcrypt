@@ -24,7 +24,11 @@ See `docs/planning/R_TI_RESEARCH_SCOPE_DISCHARGE_PLAN.md`
 work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+
+@[expose] public section
 
 /-!
 # Encoder polynomial identities (Sub-task A.1)

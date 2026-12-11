@@ -23,8 +23,12 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.5.2 — Basis-change formula" for the work-unit specification.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
+public import Mathlib.Data.Matrix.Basic
+
+@[expose] public section
 
 /-!
 # Basis-change relation for structure tensors (Sub-task A.5.2)

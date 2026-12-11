@@ -27,7 +27,11 @@ See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
 § "A.1.5 — Encoder unit-compatibility" for the work-unit specification.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.EncoderPolynomialIdentities
+
+@[expose] public section
 
 /-!
 # Encoder unit-compatibility identity (Sub-task A.1.5)

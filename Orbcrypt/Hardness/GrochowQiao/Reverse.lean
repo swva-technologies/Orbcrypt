@@ -33,10 +33,14 @@ proof sketch of the rigidity argument, and
 Layers T4 + T5" for the work-unit decomposition.
 -/
 
-import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
-import Orbcrypt.Hardness.GrochowQiao.StructureTensor
-import Orbcrypt.Hardness.GrochowQiao.Forward
-import Orbcrypt.Hardness.TensorAction
+module
+
+public import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
+public import Orbcrypt.Hardness.GrochowQiao.StructureTensor
+public import Orbcrypt.Hardness.GrochowQiao.Forward
+public import Orbcrypt.Hardness.TensorAction
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao Reverse direction skeleton (Layers T4 + T5)

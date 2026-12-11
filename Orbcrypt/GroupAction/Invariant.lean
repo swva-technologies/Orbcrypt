@@ -6,8 +6,12 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Orbcrypt.GroupAction.Basic
-import Orbcrypt.GroupAction.Canonical
+module
+
+public import Orbcrypt.GroupAction.Basic
+public import Orbcrypt.GroupAction.Canonical
+
+@[expose] public section
 
 /-!
 # Orbcrypt.GroupAction.Invariant

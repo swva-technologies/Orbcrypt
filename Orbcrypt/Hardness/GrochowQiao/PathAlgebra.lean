@@ -22,14 +22,18 @@ See `docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` § "R-TI
 Layer T1" for the work-unit decomposition.
 -/
 
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Card
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.GroupTheory.Perm.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.GroupTheory.Perm.Basic
+
+@[expose] public section
 
 /-!
 # Grochow–Qiao path algebra `F[Q_G] / J²` (Layer T1)

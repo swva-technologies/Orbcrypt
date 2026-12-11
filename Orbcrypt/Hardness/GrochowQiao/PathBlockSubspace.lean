@@ -22,12 +22,16 @@ Path-block linear restriction (parametric in π)" for the work-unit
 decomposition.
 -/
 
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Algebra.Module.Equiv.Basic
-import Orbcrypt.Hardness.GrochowQiao.PermMatrix
-import Orbcrypt.Hardness.GrochowQiao.SlotSignature
-import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
-import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+module
+
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Orbcrypt.Hardness.GrochowQiao.PermMatrix
+public import Orbcrypt.Hardness.GrochowQiao.SlotSignature
+public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
+public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
+
+@[expose] public section
 
 /-!
 # Path-block subspace, path-block matrix, and bridge to `pathAlgebraQuotient`

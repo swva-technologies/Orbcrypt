@@ -6,14 +6,18 @@
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -/
 
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Data.Finset.Defs
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Sets
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Combinatorics.SimpleGraph.Maps
+module
+
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+@[expose] public section
 
 /-!
 # Orbcrypt.Hardness.CodeEquivalence
