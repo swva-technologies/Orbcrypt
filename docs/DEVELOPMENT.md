@@ -14,7 +14,8 @@ removed because the cipher is broken; see `docs/CIPHER_RETROSPECTIVE.md`.
      loops, over ℚ and ideally any field of characteristic ≠ 2);
    - GI ≤ codeword-set equivalence via the Petrank–Roth style encoder
      (simple graphs);
-   - GI ≤ permutation equivalence of linear codes (new encoder).
+   - GI ≤ permutation equivalence of linear codes over any field (proved,
+     `GraphCode.graphCode_reducesToLinearCE`).
 2. **Group-action signatures** on VCVio: an identification protocol for a
    finite group acting on a finite set, its multi-key and parallel versions,
    a canonical-form quotient variant, the Fiat–Shamir signature with an
@@ -51,9 +52,15 @@ endpoint vertex columns weight at least 2, so vertex columns go to vertex
 columns along edges. Isolated vertices are matched by
 `Equiv.extendSubtype`. See `docs/REDUCTIONS.md` § 2.
 
-**Linear codes.** Open design item: an encoder whose minimum-weight (or
-fixed-weight) codewords are characterised, so that a coordinate permutation
-between the linear codes restricts to a bijection of those words.
+**Linear codes** (`Orbcrypt/Hardness/LinearCode.lean`,
+`Orbcrypt/Hardness/GraphCode.lean`, proved). A code is a
+`Submodule F (ι → F)`; `ArePermEquivalentLinear C₁ C₂` is
+`∃ π, C₁.map (permCode π) = C₂`. The encoder spans one weight-4 vertex row
+per vertex and one weight-5 edge row per edge, each with three private
+coordinates. Codewords of weight at most 5 are multiples of single rows, so a
+coordinate permutation between codes matches vertex rows with vertex rows and
+edge rows with edge rows, which yields the graph isomorphism. See
+`docs/REDUCTIONS.md` § 3.
 
 ## 3. Group-action signatures (design)
 

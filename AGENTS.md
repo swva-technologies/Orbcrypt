@@ -33,8 +33,9 @@ reintroduce cipher code or describe the project as an encryption scheme.
 
 **Status.** GI ≤ codeword-set equivalence is proved in both directions for
 simple graphs. GI ≤ TI is proved in both directions over `ℚ`
-(`GrochowQiao.grochowQiao_reducesToTI`). GI ≤ linear code
-equivalence is Phase 1D. The signature library is
+(`GrochowQiao.grochowQiao_reducesToTI`). GI ≤ permutation equivalence of
+linear codes is proved over every field
+(`GraphCode.graphCode_reducesToLinearCE`). The signature library is
 not started. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
@@ -82,6 +83,8 @@ Orbcrypt/
     Invariant.lean                  G-invariant functions, separating invariants
   Hardness/
     CodeEquivalence.lean            Codeword-set permutation equivalence, PAut, GIReducesToCodewordSetEquiv
+    LinearCode.lean                 Linear codes, ArePermEquivalentLinear, GIReducesToLinearCE statement
+    GraphCode.lean                  Linear-code encoder of simple graphs, both directions, any field
     TensorAction.lean               Tensor3, GL³ MulAction, AreTensorIsomorphic, GIReducesToTI statement
     Isotopy.lean                    Isotopy of algebras; Albert: isotopic unital algebras are isomorphic
     TensorIsotopy.lean              GL³-isomorphic structure tensors ⇒ isotopy ⇒ algebra isomorphism

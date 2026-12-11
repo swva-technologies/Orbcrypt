@@ -12,7 +12,7 @@ Statement only).
 | Digraph isomorphism | `adj₁ adj₂ : Fin m → Fin m → Bool` | `∃ σ, ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)` (loops count) | used inline |
 | Graph isomorphism (GI) | `G₁ G₂ : SimpleGraph (Fin m)` | `Nonempty (G₁ ≃g G₂)` | Phase 1A |
 | Codeword-set permutation equivalence | `C₁ C₂ : Finset (Fin n → F)` | `∃ σ, ∀ c ∈ C₁, σ • c ∈ C₂` | `ArePermEquivalent` |
-| Permutation code equivalence (PCE) | linear codes `C₁ C₂ ≤ F^n` | `∃ σ, σ • C₁ = C₂` | Phase 1D |
+| Permutation code equivalence (PCE) | linear codes `C₁ C₂ ≤ F^n` | `∃ σ, σ • C₁ = C₂` | `ArePermEquivalentLinear` |
 | Tensor isomorphism (TI) | `T₁ T₂ : Tensor3 n F` | `∃ (A,B,C) ∈ GL(n,F)³, (A,B,C) • T₁ = T₂` | `AreTensorIsomorphic` |
 
 Codeword-set equivalence is weaker than PCE: two sets of words can be
@@ -40,7 +40,7 @@ pair, and a sentinel.
 | Reverse direction for directed graphs with loops | **False** for this encoder (see below) |
 | `prEncode_reverse`, `prEncodeGraph_iff`: reverse direction and iff for simple graphs | Proved |
 | `petrankRoth_reducesToCodewordSetEquiv`: inhabits `GIReducesToCodewordSetEquiv` (simple graphs, `≃g`) | Proved |
-| GI ≤ PCE for linear codes | Phase 1D, needs a new encoder: the F₂-span of `prEncode m adj` is all of `F₂^n` |
+| GI ≤ PCE for linear codes | Not by this encoder (the F₂-span of `prEncode m adj` is all of `F₂^n`); see § 3 |
 
 **Why the directed statement fails.** Self-loops are never read
 (`numEdges m = m(m−1)`), so at `m = 1` the looped and loopless graphs encode
@@ -60,7 +60,39 @@ to those of `a, b`. This defines a bijection on non-isolated vertices (its
 inverse comes from `π⁻¹`), which `Equiv.extendSubtype` extends to a
 permutation of all vertices; that permutation is an isomorphism.
 
-## 3. Grochow–Qiao encoder (`Orbcrypt/Hardness/GrochowQiao*`)
+## 3. Linear-code encoder (`Orbcrypt/Hardness/GraphCode.lean`)
+
+`GraphCode.code F G` is a linear code over any field `F` with coordinates
+`(RowIndex m × Fin 3) ⊕ Fin m`, where `RowIndex m = Fin m ⊕ Sym2 (Fin m)`:
+three private coordinates for each vertex and each unordered pair, and one
+shared coordinate per vertex, so length `3·(m + m(m+1)/2) + m`. It is spanned
+by a *vertex row* for each vertex `v` (private coordinates of `v` and the
+shared coordinate of `v`; weight 4) and an *edge row* for each edge
+`s(a, b)` of `G` (private coordinates of the pair and the shared coordinates
+of `a` and `b`; weight 5). It is the Petrank–Roth incidence code with the
+vertex rows added.
+
+| Statement | Status |
+|-----------|--------|
+| `eq_sum_of_mem_code`: every codeword is the combination of the rows with coefficients read off the private coordinates | Proved |
+| `exists_support_eq_of_mem_code`: a non-zero codeword of weight ≤ 5 has the support of a single row | Proved |
+| `arePermEquivalentLinear_of_iso`: graph isomorphism ⇒ permutation-equivalent codes | Proved |
+| `nonempty_iso_of_arePermEquivalentLinear`: the converse | Proved |
+| `code_iff`, `graphCode_reducesToLinearCE`: GI ≤ PCE over every field | Proved |
+
+**Proof of the reverse direction.** Two rows with non-zero coefficients
+give six non-zero private coordinates, so a codeword of weight at most 5 is
+a multiple of one row. A coordinate permutation `π` between the codes
+preserves weight, so it maps the support of each vertex row onto the support
+of a vertex row (weight 4), which defines a vertex map `τ`, and the support
+of each edge row onto that of an edge row (weight 5). The edge row of
+`s(a, b)` meets exactly the vertex rows of `a` and `b`, so `τ` maps edges to
+edges. The same argument for `π⁻¹` gives `τ'` with `τ' ∘ τ = id` (vertex
+rows have distinct supports), so `τ` is a graph isomorphism. Unlike the
+codeword-set proof there are no column-weight or isolated-vertex cases: the
+vertex rows identify every vertex, isolated or not.
+
+## 4. Grochow–Qiao encoder (`Orbcrypt/Hardness/GrochowQiao*`)
 
 `grochowQiaoEncode m adj : Tensor3 (m + m²) ℚ` has entry `[a_i · a_j = a_k]`
 on path-algebra slots (vertices and present arrows of the radical-square-zero
@@ -97,7 +129,7 @@ The earlier conditional route (a `GrochowQiaoRigidity` hypothesis discharged
 through Wedderburn–Mal'cev conjugacy and Manin's tensor-stabilizer theorem) was
 deleted once this proof landed; it remains in the git history.
 
-## 4. What these results do not say
+## 5. What these results do not say
 
 They are worst-case many-one reductions with polynomial-size encoders. They
 say nothing about the average-case hardness that a cryptographic scheme
