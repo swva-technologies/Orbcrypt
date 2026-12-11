@@ -599,7 +599,8 @@ which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
 TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
 TorsorSig/Sigma/MultiKey.lean      s-key variant; multi-target relation; random self-reduction
 TorsorSig/Sigma/Parallel.lean  generic t-fold parallel repetition of a VCVio SigmaProtocol (done; upstream candidate)
-TorsorSig/Sigma/FixedWeight.lean   fixed-weight challenge sets (LESS)
+TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
+TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
 TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant
 TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
 TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation
@@ -633,8 +634,12 @@ public key (base code and its image) is a statement without change.
 `TorsorSig/Sigma/Parallel.lean` adds generic `t`-fold parallel repetition
 (`sigmaParallel`, from `sigmaUnit`, `sigmaProd` and `sigmaMap`), preserving
 all four properties with predictability `β ^ t`; the signature is now the
-`t`-round one, with challenge term `2⁻ᵗ`. Next: fixed-weight challenges over
-`s` keys (the rest of 2C) and the upstream PR to VCVio.
+`t`-round one, with challenge term `2⁻ᵗ`. Fixed-weight challenges are done
+for two keys: `FixedWeight t w` restricts `sigmaParallel` through VCVio's
+`restrictChallenges`, and special HVZK (`TorsorSig/Sigma/SpecialHVZK.lean`)
+supplies the simulator, giving `gaSignatureFixedWeight_euf_cma_bound` with
+challenge term `1 / C(t, w)`. Next: the multi-key relation with `s` keys and
+its random self-reduction (rest of 2B), then the upstream PR to VCVio.
 
 ### 7.4 Milestones
 
@@ -642,7 +647,7 @@ all four properties with predictability `β ^ t`; the signature is now the
 |------|---------|----------|
 | 2A | Port `GroupAction/*` to the VCVio toolchain (done in 0.4), add `SMulCommClass` lemmas | 2 days |
 | 2B | `gaSigma` + four properties (done); multi-key; random self-reduction | 2–3 weeks |
-| 2C | Parallel repetition (done) + fixed-weight challenges; upstream PR to VCVio | 2–3 weeks |
+| 2C | Parallel repetition (done) + fixed-weight challenges (done for two keys); upstream PR to VCVio | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant | 1–2 weeks |
 | 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |

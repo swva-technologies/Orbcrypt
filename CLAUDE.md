@@ -42,8 +42,9 @@ linear codes, and to their monomial equivalence (the LESS problem), is proved
 over every field (`GraphCode.graphCode_reducesToLinearCE`,
 `GraphCode.graphCode_reducesToMonomialCE`). The signature library
 `TorsorSig` (on VCVio) has the group-action Σ-protocol with its four
-properties, generic parallel repetition, and the `t`-round Fiat–Shamir
-EUF-CMA bound; fixed-weight challenges are next. Read the plan before starting work:
+properties, generic parallel repetition, special HVZK for restricted
+challenge sets, and EUF-CMA bounds for the `t`-round and fixed-weight
+(LESS-style) Fiat–Shamir signatures; the multi-key relation is next. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
 For state, see:
@@ -109,7 +110,9 @@ TorsorSig.lean                       Root import file of the signature library (
 TorsorSig/
   Sigma/Basic.lean                  Group-action Σ-protocol: completeness, special soundness, HVZK, β
   Sigma/Parallel.lean               Product, renaming, t-fold parallel repetition of any Σ-protocol
-  Signature.lean                    t-round Fiat–Shamir signature, EUF-CMA bound via VCVio
+  Sigma/SpecialHVZK.lean            Special HVZK, its preservation, HVZK of restricted challenges
+  Sigma/FixedWeight.lean            Fixed-weight challenge sets (weight-w subsets of t rounds)
+  Signature.lean                    t-round and fixed-weight signatures, EUF-CMA bounds via VCVio
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
