@@ -8,14 +8,27 @@
 
 name: Lean 4 Build
 
-on: [push, pull_request]
+# Pushes to main and pull requests. Feature-branch pushes are covered by
+# their pull request, so they are not built twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request or branch cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install elan (with SHA-256 integrity verification)
         # Delegate to the canonical setup script so the elan installer's
@@ -28,7 +41,7 @@ jobs:
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Cache Mathlib
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.elan/toolchains
