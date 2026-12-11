@@ -1,5 +1,5 @@
 #
-# Orbcrypt  - Symmetry Keyed Encryption
+# Orbcrypt  - mechanised isomorphism reductions
 # Copyright (C) 2026  Adam Hall
 # This program comes with ABSOLUTELY NO WARRANTY.
 # This is free software, and you are welcome to redistribute it
@@ -43,54 +43,9 @@ jobs:
         run: lake build Orbcrypt
 
       - name: Verify no sorry
-        # Audit finding F-03: previously the check was `grep -rn "sorry" ...`,
-        # which would red-card CI if any docstring, module header, or proof
-        # comment ever mentioned the word `sorry`. The hardened check below
-        # is *comment-aware*: it strips all block comments (`/- … -/`,
-        # including docstrings `/-- … -/` and module docstrings `/-! … -/`,
-        # **and arbitrarily nested `/- ... /- inner -/ ... -/` blocks**)
-        # and all line comments (`-- …`) from each `.lean` file using a
-        # Perl slurp, and only then searches the remaining source for
-        # `sorry` with identifier word-boundaries on both sides.
-        #
-        # This accepts only genuine uses of the `sorry` tactic or term
-        # (what we actually want to ban); it never flags English prose in
-        # comments or docstrings. Multi-line docstrings are handled
-        # correctly because the Perl strip is file-wide (`-0777`), not
-        # line-wide.
-        #
-        # Implementation note (Workstream C / C3 of audit 2026-04-29):
-        # the strip pattern below is a Perl **recursive** regex that
-        # matches `/- ... -/` blocks with arbitrary nesting depth. The
-        # pre-C3 non-greedy `/-.*?-/` pattern stripped the *innermost*
-        # delimiter pair on every match, which on a fragment of the form
-        #
-        #     /- a /- b -/ sorry /- c -/ -/
-        #
-        # produced two non-greedy strips (`/- a /- b -/` and `/- c -/`)
-        # leaving a literal ` sorry  -/` trailer with the keyword
-        # exposed — even though the entire fragment was inside the
-        # outermost block comment in the original Lean source. The C3
-        # recursive pattern below correctly recognises the outermost
-        # `/- ... -/` span and strips the entire nested block atomically.
-        #
-        # Pattern anatomy:
-        #   `(\/\-(?:[^\/\-]++|\-(?!\/)|\/(?!\-)|(?1))*+\-\/)`
-        # captures the outermost block as group 1, then matches its body
-        # as a sequence of: any non-`/`-non-`-` character (possessive
-        # `++` to avoid catastrophic backtracking on long bodies), or a
-        # `-` not followed by `/`, or a `/` not followed by `-`, or a
-        # recursive `(?1)` reference matching another nested block.
-        # Possessive `*+` on the body's outer alternation eliminates
-        # backtracking once a body character has been consumed, keeping
-        # complexity O(n) on well-formed input.
-        #
-        # See `docs/dev_history/AUDIT_2026-04-29_COMPREHENSIVE_WORKSTREAM_PLAN.md`
-        # § 7.3 (Workstream C / C3) for the audit context. The C3
-        # recursive regex landed alongside C1, C2, C4, C5 of the same
-        # plan as a defense-in-depth upgrade. The build step above
-        # remains the definitive `sorry` guard via Lean's own parser;
-        # this check is a fast pre-filter, not a security boundary.
+        # Comment-aware fast pre-filter: strip (nested) block comments and
+        # line comments with a recursive Perl regex, then look for `sorry` as
+        # a whole word. The axiom audit below is the definitive check.
         run: |
           set -e
           fail=0
@@ -240,125 +195,28 @@ jobs:
           set -e
           python3 scripts/audit_hypothesis_consumption.py
 
-      - name: Phase 16 axiom-transparency audit
-        # Run the consolidated Phase 16 audit script:
-        # `#print axioms` over every headline result in Phases 1–14, plus
-        # non-vacuity witnesses for KEM correctness, hybrid correctness,
-        # AEAD correctness, INT_CTXT, and the probabilistic ε-bound
-        # reductions. The script type-checks against the production build
-        # (no `sorry`, no custom axioms). CI fails if:
-        #  - any axiom-print output mentions `sorryAx` (a hidden `sorry`
-        #    in the dependency chain), or
-        #  - any axiom-print output references an axiom outside the
-        #    standard Lean trio (`propext`, `Classical.choice`,
-        #    `Quot.sound`).
-        # See `docs/VERIFICATION_REPORT.md` for the prose summary and
-        # `scripts/audit_phase_16.lean` for the script itself.
-        run: |
-          set -e
-          out="$(lake env lean scripts/audit_phase_16.lean 2>&1)"
-          echo "$out"
-          # Fail fast on `sorryAx` anywhere in the script's output.
-          if printf '%s\n' "$out" | grep -Fq sorryAx; then
-            echo "ERROR: sorryAx detected by Phase 16 audit script"
-            exit 1
-          fi
-          # Lean wraps long axiom lists across multiple lines, e.g.
-          #   'Orbcrypt.X' depends on axioms: [propext,
-          #    Classical.choice,
-          #    Quot.sound]
-          # A naive line-oriented scan would only see `[propext,` on the
-          # first line and miss a custom axiom hiding on lines 2–3. We
-          # therefore *de-wrap* the output first — collapse
-          # `,<newline><whitespace>` into `, ` — so every
-          # `depends on axioms: [...]` entry occupies a single logical line
-          # before we parse it.
-          dewrapped="$(printf '%s\n' "$out" | perl -0777 -pe 's/,\n\s+/, /g')"
-          # Walk the (now one-line) axiom-print entries and reject any
-          # axiom outside the standard Lean trio.
-          fail=0
-          while IFS= read -r line; do
-            # Strip everything up to and including the colon-space header.
-            axioms_part="${line#*depends on axioms: }"
-            # Tokenise: drop leading `[`, trailing `]`, and split on commas.
-            axioms_part="${axioms_part#[}"
-            axioms_part="${axioms_part%]}"
-            IFS=',' read -ra tokens <<< "$axioms_part"
-            for tok in "${tokens[@]}"; do
-              # Trim whitespace.
-              tok="$(echo "$tok" | tr -d '[:space:]')"
-              case "$tok" in
-                propext|Classical.choice|Quot.sound|"") : ;;
-                *) echo "ERROR: unexpected axiom: $tok in line: $line"; fail=1 ;;
-              esac
-            done
-          done < <(printf '%s\n' "$dewrapped" | grep -E "depends on axioms")
-          if [ "$fail" -ne 0 ]; then
-            exit 1
-          fi
+      - name: Axiom audit (every project declaration)
+        # `scripts/AxiomAudit.lean` walks every constant defined in an
+        # `Orbcrypt.*` module, collects the axioms it depends on, and fails
+        # unless they are among `propext`, `Classical.choice`, `Quot.sound`.
+        # A hidden `sorry` appears as `sorryAx` and fails this step.
+        run: lake env lean scripts/AxiomAudit.lean
 
-      - name: GAP–Lean canonical-image correspondence
-        # Workstream 3 (sub-unit 3C) of structural review 2026-05-06
-        # (plan `docs/dev_history/AUDIT_2026-05-06_STRUCTURAL_REVIEW.md`
-        # § 1 row 3). Closes the runtime-correspondence trust gap
-        # between Lean's `CanonicalForm.ofLexMin` (proved correct under
-        # `bitstringLinearOrder` in
-        # `Orbcrypt.GroupAction.CanonicalLexMin`) and the GAP reference
-        # implementation's `CanonicalImage(G, support, OnSets)` from
-        # the `images` package.
-        #
-        # Trust chain:
-        #   1. The committed file `implementation/gap/lean_test_vectors.txt`
-        #      is regenerated by `scripts/generate_test_vectors.lean`
-        #      via `#eval` on Lean's `hgoeScheme.ofLexMin.canonForm.canon`
-        #      at every `Bitstring n` for n ∈ {3, 4} under the full
-        #      symmetric group and the trivial subgroup (48 records).
-        #   2. The `TestLeanVectors()` function in
-        #      `implementation/gap/orbcrypt_test.g` reads the file,
-        #      runs GAP's `CanonicalImage` on each input, and verifies
-        #      bit-exact agreement with the Lean-computed canonical.
-        #
-        # GAP install path (matches `scripts/setup_lean_env.sh`'s
-        # `install_gap_environment` function):
-        #   * `apt-get install gap` brings `gap-core` + the standard
-        #     sub-package family. Ubuntu 24.04 ships GAP 4.12.1.
-        #   * The `images` package is NOT in the Ubuntu apt
-        #     distribution. We `git clone -b v1.3.3` from
-        #     `github.com/gap-packages/images` (master requires GAP
-        #     >= 4.13; v1.3.3 is the most recent tag compatible with
-        #     GAP 4.12).
-        #
-        # We re-run the setup script here even though the lean-build
-        # step already invoked it: idempotent installers exit early if
-        # state is already correct, so this is a no-op if the GAP
-        # tooling was preserved between steps. It also makes the GAP
-        # gate self-contained — the step's success is independent of
-        # any state inherited from earlier in the same job.
+      - name: Headline statement freeze
+        # `scripts/HeadlineStatements.lean` restates every headline theorem
+        # verbatim as `example : <statement> := @name`. Changing what a
+        # headline theorem claims requires editing this file in the same PR.
+        run: lake env lean scripts/HeadlineStatements.lean
+
+      - name: Naming rule (declarations added by this pull request)
+        if: github.event_name == 'pull_request'
         run: |
-          set -e
-          # `setup_lean_env.sh --quiet` is idempotent. After this call,
-          # `gap` and `~/.gap/pkg/images` are guaranteed present (or
-          # the script exits non-zero with a clear diagnostic).
-          bash scripts/setup_lean_env.sh --quiet
-          # Run the test-vector validator. Capture output for both
-          # diagnosability and the final pass/fail check.
-          set +e
-          (cd implementation/gap && gap -q -b -c '
-            Read("orbcrypt_test.g");
-            ok := TestLeanVectors();
-            Print("\nFINAL: ", ok, "\n");
-            QUIT;
-          ' 2>&1) | tee /tmp/gap_correspondence.log
-          set -e
-          # `TestLeanVectors` ends with `(N/N vectors passed)` plus a
-          # `FINAL: true|false`. Fail the step on any FAIL line, and on
-          # any FINAL: that is not literally `true`.
-          if grep -E '^    FAIL: ' /tmp/gap_correspondence.log; then
-            echo "ERROR: TestLeanVectors flagged at least one mismatched canonical-image record"
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          hits="$(git diff -U0 FETCH_HEAD -- '*.lean' \
+            | grep -E '^\+(private |protected |noncomputable |@\[[^]]*\] )*(def|theorem|structure|class|instance|abbrev|lemma) ' \
+            | grep -iE 'workstream|\bws[0-9_a-z]*|\bwu[0-9_a-z]*|\bphase[0-9_]|audit|\bf[0-9]{2}\b|\bstep[0-9]|\btmp\b|\btodo\b|\bfixme\b|claude_|session_' || true)"
+          if [ -n "$hits" ]; then
+            echo "ERROR: new declarations with process-marker names:"
+            printf '%s\n' "$hits"
             exit 1
           fi
-          if ! grep -q '^FINAL: true$' /tmp/gap_correspondence.log; then
-            echo "ERROR: TestLeanVectors did not report 'FINAL: true'"
-            exit 1
-          fi
-          echo "GAP–Lean canonical-image correspondence verified."

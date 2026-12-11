@@ -1,0 +1,8 @@
+# History
+
+| Date | Event |
+|------|-------|
+| 2026-04 to 2026-11 | Orbcrypt developed as a symmetric encryption scheme (HGOE) with a Lean 4 formalisation of its correctness and of a probabilistic security chain, a GAP prototype, KEM/AEAD layers and partial Petrank–Roth and Grochow–Qiao reductions. |
+| 2026-12-11 | Audit of commit `e7e289b`: HGOE is broken, the security chain is vacuous, two design-document claims are false. See `docs/CIPHER_RETROSPECTIVE.md`. |
+| 2026-12-11 | New direction adopted: mechanised isomorphism reductions and verified group-action signatures. Plan: `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`. |
+| 2026-12-11 | Cipher code, GAP prototype, cipher documentation and per-workstream changelogs removed. Everything removed remains available in git history at `e7e289b`. |

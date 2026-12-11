@@ -1,5 +1,5 @@
 /-
-  Orbcrypt  - Symmetry Keyed Encryption
+  Orbcrypt  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
@@ -7,26 +7,11 @@
 -/
 
 /-
-Column-weight invariant infrastructure for the Petrank–Roth (1997)
-GI ≤ CE Karp reduction — the "marker-forcing" reverse direction.
-
-Layer 3 (column-weight definition + invariance under `permuteCodeword`)
-is implemented here as the foundational infrastructure for Layer 4
-(extracting the GI permutation σ from any CE-witness π).
-
-**Status.**  Layer 3 provides the column-weight invariance machinery;
-Layer 4 (full marker-forcing endpoint recovery → `prEncode_reverse`
-→ headline `petrankRoth_isInhabitedKarpReduction`) is the multi-week
-residual work cleanly factored out as research-scope
-**R-15-residual-CE-reverse** per the audit-plan Risk Gate
-(`docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md` § "R-CE
-Layer 4 risk register").  Once Layer 4 lands, the iff in
-`Orbcrypt.GIReducesToCE` is provable for arbitrary (possibly
-asymmetric) `adj` thanks to the post-refactor direction-faithful
-encoder (see `PetrankRoth.lean`'s "Encoder design" section).
-
-The forward direction (Layer 2, `prEncode_forward`) is fully landed
-in `Orbcrypt/Hardness/PetrankRoth.lean`.
+Column-weight infrastructure for the Petrank–Roth style encoder: column
+weights, their invariance under coordinate permutations, the column-weight
+signatures of the four codeword families, and the cardinality-forced
+surjectivity bridge. Used by the simple-graph reverse direction (Phase 1A of
+`docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`).
 -/
 
 import Orbcrypt.Hardness.PetrankRoth
@@ -70,39 +55,14 @@ infrastructure underlying that argument.
   one-sided `ArePermEquivalent` witness to a two-sided "every C₂
   codeword has a C₁ preimage" statement (Sub-task 4.0).
 
-## Layer-4 obligations (residual research scope, R-15-residual-CE-reverse)
+## Scope of the reverse direction
 
-The following Layer-4 results — extracting σ from a CE-witness π and
-discharging the reverse iff direction — are documented at
-`docs/planning/AUDIT_2026-04-25_R15_KARP_REDUCTIONS_PLAN.md`
-sub-tasks 4.1–4.10 and tracked as research scope:
-
-* `extractVertexPerm`, `extractEdgePerm`, `extractMarkerPerm_within_block`
-* `extractEdgePerm_eq_liftedEdgePerm_extractVertexPerm` (the
-  marker-forcing core; ~300 line single sub-task)
-* `adj_recovery_from_edgeCodeword`,
-  `prEncode_reverse_empty_graph`, `prEncode_reverse`
-* assembly: `prEncode_iff` (Layer 5) and the headline
-  `petrankRoth_isInhabitedKarpReduction` (Layer 7)
-
-The Layer 3.3 column-weight signatures and the Layer 4.0
-surjectivity bridge landed in this module are the foundational
-infrastructure those sub-tasks consume.  In particular, Layer-4 work
-will use the `colWeight_prEncode_at_*` family to build the
-column-kind discriminator that classifies each `Fin (dimPR m)` index
-into one of {vertex, incid, marker, sentinel}, and
-`prEncode_surjectivity` to lift one-sided CE witnesses into two-
-sided image equalities.
-
-## Encoder design
-
-The `prEncode` encoder (in `PetrankRoth.lean`) is direction-faithful:
-the Layer-0 enumeration uses `numEdges m = m * (m - 1)` directed
-edge slots, so each ordered pair `(u, v)` with `u ≠ v` produces a
-distinct codeword whose presence is `edgePresent m adj e =
-adj p.1 p.2` (directly asymmetric).  Layer-4 work inhabiting the
-full iff in `Orbcrypt.GIReducesToCE` therefore extends to arbitrary
-(possibly asymmetric) `adj`.
+The encoder is not faithful on self-loops or on edge orientation (see
+`PetrankRoth.lean`, "Faithfulness"), so a reverse direction exists only for
+simple graphs. For a simple graph each undirected edge `{u, v}` yields two
+weight-3 words (one per orientation), so a non-isolated vertex column has
+weight `1 + 2·deg v ≥ 3` while every incidence, marker and sentinel column
+has weight 1.
 
 ## Naming
 

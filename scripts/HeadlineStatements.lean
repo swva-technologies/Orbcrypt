@@ -1,0 +1,67 @@
+/-
+  Orbcrypt  - mechanised isomorphism reductions
+  Copyright (C) 2026  Adam Hall
+  This program comes with ABSOLUTELY NO WARRANTY.
+  This is free software, and you are welcome to redistribute it
+  under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
+-/
+
+import Orbcrypt
+
+/-!
+# Headline statement freeze
+
+Each `example` below restates a headline theorem and proves it by the
+theorem itself. Propositions are written out in full, never through a named
+`Prop` alias, so that weakening the alias also breaks this file. If a pull
+request changes what a headline theorem claims, this file stops compiling, and the edit to this file is the place
+where reviewers see the change of claim. Run with
+`lake env lean scripts/HeadlineStatements.lean` (CI does).
+
+Every theorem listed here is **Proved** (no hypotheses beyond its
+arguments), in the status vocabulary of `docs/API_SURFACE.md`.
+-/
+
+open Orbcrypt
+
+-- Petrank–Roth style encoder: forward direction, for arbitrary adjacency.
+example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+    (h : ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
+    ArePermEquivalent (PetrankRoth.prEncode m adj₁) (PetrankRoth.prEncode m adj₂) :=
+  PetrankRoth.prEncode_forward m adj₁ adj₂ h
+
+-- Petrank–Roth style encoder: uniform code size.
+example (m : ℕ) (adj : Fin m → Fin m → Bool) :
+    (PetrankRoth.prEncode m adj).card = PetrankRoth.codeSizePR m :=
+  PetrankRoth.prEncode_card m adj
+
+-- Grochow–Qiao encoder: forward direction at the GL³ level. The
+-- proposition is spelled out, so a change to `GrochowQiaoForwardObligation`
+-- breaks this file.
+example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
+    (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) →
+    AreTensorIsomorphic
+      (GrochowQiao.grochowQiaoEncode m adj₁) (GrochowQiao.grochowQiaoEncode m adj₂) :=
+  GrochowQiao.grochowQiao_forwardObligation
+
+-- Grochow–Qiao encoder: non-zero on non-empty graphs.
+example (m : ℕ) (h_m : 1 ≤ m) (adj : Fin m → Fin m → Bool) :
+    GrochowQiao.grochowQiaoEncode m adj ≠ (fun _ _ _ => 0) :=
+  GrochowQiao.grochowQiaoEncode_nonzero_of_pos_dim m h_m adj
+
+-- Grochow–Qiao: an algebra isomorphism of path-only subalgebras yields a
+-- digraph isomorphism.
+-- (Spelled out for the same reason.)
+example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
+    Nonempty (↥(GrochowQiao.pathOnlyAlgebraSubalgebra m adj₁) ≃ₐ[ℚ]
+              ↥(GrochowQiao.pathOnlyAlgebraSubalgebra m adj₂)) →
+    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
+  GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge
+
+-- Codeword-set equivalence: the set of witnesses is a PAut coset.
+example {n : ℕ} {F : Type*} [DecidableEq F] (C₁ C₂ : Finset (Fin n → F))
+    (σ : Equiv.Perm (Fin n)) (hσ : ∀ c ∈ C₁, permuteCodeword σ c ∈ C₂)
+    (hcard : C₁.card = C₂.card) :
+    {ρ : Equiv.Perm (Fin n) | ∀ c ∈ C₁, permuteCodeword ρ c ∈ C₂}
+      = {ρ : Equiv.Perm (Fin n) | ∃ τ ∈ PAut C₁, ρ = σ * τ} :=
+  paut_equivalence_set_eq_coset C₁ C₂ σ hσ hcard
