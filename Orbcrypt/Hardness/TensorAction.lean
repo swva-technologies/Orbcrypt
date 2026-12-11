@@ -27,8 +27,8 @@ The action of `GL(n,F)³` on 3-tensors by trilinear contraction, its
 * `Orbcrypt.AreTensorIsomorphic` — tensor isomorphism relation
 * `Orbcrypt.GIReducesToTI` — statement of a many-one reduction from
   directed-graph isomorphism (loops allowed) to TI, with a non-zero-encoder
-  side condition. The Grochow–Qiao encoder discharges it conditionally on
-  `GrochowQiaoRigidity`; see `Orbcrypt/Hardness/GrochowQiao.lean`.
+  side condition. The Grochow–Qiao encoder inhabits it over `ℚ`
+  (`GrochowQiao.grochowQiao_reducesToTI` in `Orbcrypt/Hardness/GrochowQiao.lean`).
 
 ## Main results
 
@@ -297,9 +297,7 @@ theorem areTensorIsomorphic_symm {T₁ T₂ : Tensor3 n F}
 
     The non-zero field excludes the degenerate encoder `fun _ _ _ => 0`.
 
-    **Status: statement only** until `GrochowQiaoRigidity` is proved; the
-    Grochow–Qiao encoder inhabits it conditionally
-    (`grochowQiao_isInhabitedKarpReduction_under_rigidity`). -/
+    Over `ℚ` it is proved by `GrochowQiao.grochowQiao_reducesToTI`. -/
 def GIReducesToTI : Prop :=
   ∃ (dim : ℕ → ℕ)
     (encode : (m : ℕ) → (Fin m → Fin m → Bool) → Tensor3 (dim m) F),

@@ -33,14 +33,10 @@ public import Mathlib.Logic.Equiv.Basic
 # Grochow–Qiao forward direction (Layer T3)
 
 This module establishes the forward direction of the Grochow–Qiao
-GI ≤ TI Karp reduction at the *slot-permutation* level (T3.1–T3.3).
-The full forward action verification (T3.6
-`grochowQiaoEncode_forward_action` showing
-`g • grochowQiaoEncode m adj₁ = grochowQiaoEncode m adj₂`) requires
-matrix-multiplication algebra over GL³ that depends on the
-`Tensor3` action's Mathlib infrastructure; we land its statement
-plus an explicit slot-permutation witness, with the full GL³
-action verification deferred as research-scope.
+GI ≤ TI Karp reduction at the *slot-permutation* level. The GL³
+form, `(P_σ, P_σ, P_σ) • T_{adj₁} = T_{adj₂}`, is
+`grochowQiaoEncode_gl_isomorphic` in `PermMatrix.lean`, and
+`grochowQiaoEncode_forward` in `GrochowQiao.lean` packages it.
 
 ## Slot permutation
 
@@ -352,12 +348,9 @@ grochowQiaoEncode m adj₂ (liftedSigma σ i, liftedSigma σ j, liftedSigma σ k
 ```
 
 This is the encoder-level equivariance statement of the forward
-direction. The full Layer T3.6 also restates this as a GL³ matrix
-action `(P_σ, P_σ, P_σ) • T_{adj₁} = T_{adj₂}` after constructing
-the permutation matrix `P_σ` from `liftedSigma σ`; the
-matrix-action restatement is research-scope (audit plan T3.6
-~400-line budget) since it requires the GL³ `tensorContract`
-unfolding.
+direction. `PermMatrix.lean` restates it as the GL³ matrix action
+`(P_σ, P_σ, P_σ) • T_{adj₁} = T_{adj₂}`, with `P_σ` the permutation
+matrix of `liftedSigma σ`.
 
 **Why this version is sufficient for the iff direction.**
 `AreTensorIsomorphic` over `Tensor3` is the existence of a GL³
@@ -420,24 +413,3 @@ theorem grochowQiaoEncode_equivariant
         · -- All three are path-algebra; contradicts h_path.
           exact absurd ⟨h_b_i, h_b_j, h_b_k⟩ h_path
 
-/-- **Encoder equivariance restated as encoder equality (Layer T3.7
-forward iff direction at the encoder-equality level).**
-
-Under the GI hypothesis, applying `liftedSigma σ⁻¹` to all three
-tensor indices of `grochowQiaoEncode m adj₂` produces
-`grochowQiaoEncode m adj₁`. This is the encoder-equality form of
-the GL³ tensor isomorphism `(P_σ, P_σ, P_σ) • T_{adj₁} =
-T_{adj₂}`. -/
-theorem grochowQiaoEncode_pull_back_under_iso
-    (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
-    (σ : Equiv.Perm (Fin m))
-    (h : ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
-    ∀ i j k, grochowQiaoEncode m adj₁ i j k =
-             grochowQiaoEncode m adj₂
-               (liftedSigma m σ i)
-               (liftedSigma m σ j)
-               (liftedSigma m σ k) :=
-  grochowQiaoEncode_equivariant m adj₁ adj₂ σ h
-
-end GrochowQiao
-end Orbcrypt

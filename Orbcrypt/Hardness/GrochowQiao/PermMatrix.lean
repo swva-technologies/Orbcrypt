@@ -14,8 +14,8 @@ R-TI Layer T3.6 (Sub-tasks B.1 through B.8 of the
 2026-04-26 implementation plan) — lifts the slot permutation
 `liftedSigma m σ : Equiv.Perm (Fin (dimGQ m))` to a permutation
 matrix in `GL (Fin (dimGQ m)) ℚ` and verifies the GL³ tensor-action
-collapses to coordinate permutation. Closes the
-`GrochowQiaoForwardObligation` Prop unconditionally.
+collapses to coordinate permutation. This gives the forward direction of
+the reduction (`grochowQiaoEncode_gl_isomorphic`).
 -/
 
 module
@@ -57,8 +57,8 @@ encoder-equivariance lemma `grochowQiaoEncode_equivariant` from
 * `tensorContract_permMatrix_triple` — full GL³ collapse.
 * `gl_triple_permMatrix_smul` — `MulAction`-level statement of the
   same collapse.
-* **`grochowQiao_forwardObligation`** — closes
-  `GrochowQiaoForwardObligation` unconditionally.
+* `grochowQiaoEncode_gl_isomorphic` — the forward direction: a graph
+  isomorphism gives a permutation-matrix triple mapping one encoding to the other.
 
 ## Status
 
@@ -220,7 +220,7 @@ theorem gl_triple_liftedSigmaGL_smul (m : ℕ) (σ : Equiv.Perm (Fin m))
   exact tensorContract_permMatrix_triple (dimGQ m) (liftedSigma m σ) T
 
 -- ============================================================================
--- B.8 — Discharge `GrochowQiaoForwardObligation`.
+-- B.8 — The forward direction at the GL³ level.
 -- ============================================================================
 
 /-- **Layer T3.6 main theorem (B.8 — structural form).**
@@ -230,10 +230,8 @@ isomorphism σ between `adj₁` and `adj₂`, the GL³ triple
 `(liftedSigmaGL σ⁻¹, liftedSigmaGL σ⁻¹, liftedSigmaGL σ⁻¹)` maps
 `grochowQiaoEncode m adj₁` to `grochowQiaoEncode m adj₂`.
 
-This is the structural content discharging
-`GrochowQiaoForwardObligation` (defined in the top-level
-`Orbcrypt/Hardness/GrochowQiao.lean`). The Prop-level discharge
-is in that module to avoid an import cycle.
+`grochowQiaoEncode_forward` in `Orbcrypt/Hardness/GrochowQiao.lean`
+packages it as `AreTensorIsomorphic`.
 
 **Proof outline.** With `P = liftedSigmaGL σ⁻¹`:
 ```

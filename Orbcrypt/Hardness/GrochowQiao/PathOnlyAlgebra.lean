@@ -18,26 +18,15 @@ indexed by `Fin (pathSlotIndices m adj).card`, and proves the bridge
 between Manin's abstract `structureTensor` (on this basis) and the
 encoder's `pathOnlyStructureTensor m adj`.
 
-This module is the missing connection that lets the **Manin tensor-
-stabilizer theorem** (`Manin/TensorStabilizer.lean`, Sub-task A.5.3 +
-A.5.4) drive the discharge of `GL3InducesAlgEquivOnPathSubspace`
-from the **partition-cardinality preservation** Prop instead of the
-bundled `GrochowQiaoRigidity`.
-
-See `docs/planning/AUDIT_2026-04-28_PHASE_3_PROP_DISCHARGE_PLAN.md`
-§ "A.5.5 — Specialization to pathAlgebraQuotient" + "A.6.1 — Bridge"
-+ "A.6.2 — Lift AlgEquiv".
+It also provides the vertex idempotents and arrow elements as
+elements of that subalgebra.
 -/
 
 module
 
 public import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
-public import Orbcrypt.Hardness.GrochowQiao.PathBlockSubspace
-public import Orbcrypt.Hardness.GrochowQiao.PathOnlyTensor
+public import Orbcrypt.Hardness.GrochowQiao.PresentArrows
 public import Orbcrypt.Hardness.GrochowQiao.Manin.StructureTensor
-public import Orbcrypt.Hardness.GrochowQiao.Manin.BasisChange
-public import Orbcrypt.Hardness.GrochowQiao.Manin.TensorStabilizer
-public import Orbcrypt.Hardness.GrochowQiao.EncoderSlabEval
 
 @[expose] public section
 
@@ -661,57 +650,93 @@ theorem pathOnlyAlgebraBasis_structureTensor_eq_pathOnlyStructureTensor
       exact h_eq
 
 -- ============================================================================
--- A.6.2 — Identity-case witnesses for the Manin-discharge chain.
+-- Vertex idempotents and arrows inside the path-only subalgebra.
 -- ============================================================================
 
-/-- **Identity-case witness for the GL³-to-basis-change reduction at
-matched cardinality.**
+/-- The vertex idempotent `e_v` lifted into the path-only Subalgebra.
 
-For any adjacency `adj`, the path-only structure tensor of `adj` is
-`(1, 1, 1)`-basis-change-related to itself via
-`Manin.IsBasisChangeRelated.id`.  This is the unconditional starting
-point of the discharge chain. -/
-theorem pathOnlyStructureTensor_basisChangeRelated_self
+Always inhabits the Subalgebra because `vertexIdempotent_mem_presentArrowsSubspace`
+holds for all `v` regardless of `adj`. -/
+noncomputable def vertexIdempotentSubalgebra
+    (m : ℕ) (adj : Fin m → Fin m → Bool) (v : Fin m) :
+    ↥(pathOnlyAlgebraSubalgebra m adj) :=
+  ⟨vertexIdempotent m v, vertexIdempotent_mem_presentArrowsSubspace m adj v⟩
+
+/-- Underlying value of the lifted vertex idempotent equals the
+unlifted vertex idempotent. -/
+@[simp] theorem vertexIdempotentSubalgebra_val
+    (m : ℕ) (adj : Fin m → Fin m → Bool) (v : Fin m) :
+    (vertexIdempotentSubalgebra m adj v).val = vertexIdempotent m v := rfl
+
+/-- The lifted vertex idempotent is non-zero (since the unlifted one
+is, and `Subalgebra` subtype is injective). -/
+theorem vertexIdempotentSubalgebra_ne_zero
+    (m : ℕ) (adj : Fin m → Fin m → Bool) (v : Fin m) :
+    vertexIdempotentSubalgebra m adj v ≠ 0 := by
+  intro h
+  have h_val : (vertexIdempotentSubalgebra m adj v).val = 0 := by
+    rw [h]; rfl
+  rw [vertexIdempotentSubalgebra_val] at h_val
+  exact vertexIdempotent_ne_zero m v h_val
+
+/-- The family of vertex idempotents lifted into the Subalgebra is a
+`CompleteOrthogonalIdempotents` structure.
+
+The COI properties (`idem`, `ortho`, `complete`) follow definitionally
+from the corresponding properties in `pathAlgebraQuotient m`
+(`vertexIdempotent_completeOrthogonalIdempotents`), since the
+Subalgebra-multiplication is the restriction of the full-algebra
+multiplication. -/
+theorem vertexIdempotentSubalgebra_completeOrthogonalIdempotents
     (m : ℕ) (adj : Fin m → Fin m → Bool) :
-    Manin.IsBasisChangeRelated
-        (pathOnlyStructureTensor m adj)
-        (pathOnlyStructureTensor m adj)
-        (1 : Matrix (Fin (pathSlotIndices m adj).card)
-                    (Fin (pathSlotIndices m adj).card) ℚ)
-        (1 : Matrix (Fin (pathSlotIndices m adj).card)
-                    (Fin (pathSlotIndices m adj).card) ℚ) :=
-  Manin.IsBasisChangeRelated.id _
+    CompleteOrthogonalIdempotents (vertexIdempotentSubalgebra m adj) where
+  idem v := by
+    -- IsIdempotentElem (vertexIdempotentSubalgebra m adj v).
+    -- Unfolds to (vertexIdempotentSubalgebra m adj v) * (...) = (...).
+    apply Subtype.ext
+    show vertexIdempotent m v * vertexIdempotent m v = vertexIdempotent m v
+    exact (vertexIdempotent_completeOrthogonalIdempotents m).idem v
+  ortho := by
+    intro v w h_ne
+    apply Subtype.ext
+    show vertexIdempotent m v * vertexIdempotent m w = 0
+    exact (vertexIdempotent_completeOrthogonalIdempotents m).ortho h_ne
+  complete := by
+    -- ∑ v, vertexIdempotentSubalgebra m adj v = (1 : ↥sub_adj).
+    apply Subtype.ext
+    -- After Subtype.ext: (∑ v, ...).val = (1 : ↥sub_adj).val = (1 : pathAlgebraQuotient m).
+    rw [AddSubmonoidClass.coe_finsetSum]
+    -- Goal: ∑ v, (vertexIdempotentSubalgebra m adj v).val = ↑1 = 1.
+    show ∑ v : Fin m, vertexIdempotent m v = (1 : pathAlgebraQuotient m)
+    exact (vertexIdempotent_completeOrthogonalIdempotents m).complete
 
-/-- **Identity-case unit-compatibility witness.**
+/-- The arrow element `α(u, v)` lifted into the path-only Subalgebra
+when `adj u v = true`. -/
+noncomputable def arrowElementSubalgebra
+    (m : ℕ) (adj : Fin m → Fin m → Bool) (u v : Fin m)
+    (h : adj u v = true) :
+    ↥(pathOnlyAlgebraSubalgebra m adj) :=
+  ⟨arrowElement m u v, arrowElement_mem_presentArrowsSubspace m adj u v h⟩
 
-For any adjacency `adj`, the unit element `1 : pathAlgebraQuotient m`
-under the path-only Subalgebra basis is unit-compatible at `P = 1`
-(definitionally: both sides equal the basis representation of `1`). -/
-theorem pathOnlyAlgebraBasis_unitCompatible_self
-    (m : ℕ) (adj : Fin m → Fin m → Bool) :
-    Manin.IsUnitCompatible
-        (pathOnlyAlgebraBasis m adj)
-        (pathOnlyAlgebraBasis m adj)
-        (1 : Matrix (Fin (pathSlotIndices m adj).card)
-                    (Fin (pathSlotIndices m adj).card) ℚ) := by
-  intro k
-  -- (b.repr 1) k = ∑ v, (b.repr 1) v * (1 : Matrix) v k
-  -- where (1 : Matrix) v k = if v = k then 1 else 0.
-  -- So the sum collapses to (b.repr 1) k.
-  rw [show (∑ v, (pathOnlyAlgebraBasis m adj).repr 1 v *
-              (1 : Matrix (Fin (pathSlotIndices m adj).card)
-                          (Fin (pathSlotIndices m adj).card) ℚ) v k) =
-        ∑ v, (pathOnlyAlgebraBasis m adj).repr 1 v *
-              (if v = k then (1 : ℚ) else 0) from by
-    apply Finset.sum_congr rfl
-    intro v _
-    rw [Matrix.one_apply]]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro v _ h_v_ne
-    rw [ite_eq_right h_v_ne, mul_zero]
-  · intro h_not_mem
-    exact absurd (Finset.mem_univ k) h_not_mem
+/-- Underlying value of the lifted arrow element. -/
+@[simp] theorem arrowElementSubalgebra_val
+    (m : ℕ) (adj : Fin m → Fin m → Bool) (u v : Fin m)
+    (h : adj u v = true) :
+    (arrowElementSubalgebra m adj u v h).val = arrowElement m u v := rfl
+
+/-- The lifted arrow element is non-zero. -/
+theorem arrowElementSubalgebra_ne_zero
+    (m : ℕ) (adj : Fin m → Fin m → Bool) (u v : Fin m)
+    (h : adj u v = true) :
+    arrowElementSubalgebra m adj u v h ≠ 0 := by
+  intro h_zero
+  have h_val : (arrowElementSubalgebra m adj u v h).val = 0 := by
+    rw [h_zero]; rfl
+  rw [arrowElementSubalgebra_val] at h_val
+  have h_at : arrowElement m u v (.edge u v) = (1 : ℚ) := by
+    simp [arrowElement]
+  rw [h_val] at h_at
+  exact one_ne_zero h_at.symm
 
 end GrochowQiao
 end Orbcrypt

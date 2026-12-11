@@ -67,28 +67,18 @@ example : ¬ ∀ adj₁ adj₂ : Fin 1 → Fin 1 → Bool,
       ∃ σ : Equiv.Perm (Fin 1), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
   PetrankRoth.prEncode_not_faithful_on_loops
 
--- Grochow–Qiao encoder: forward direction at the GL³ level. The
--- proposition is spelled out, so a change to `GrochowQiaoForwardObligation`
--- breaks this file.
-example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
-    (∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) →
-    AreTensorIsomorphic
-      (GrochowQiao.grochowQiaoEncode m adj₁) (GrochowQiao.grochowQiaoEncode m adj₂) :=
-  GrochowQiao.grochowQiao_forwardObligation
+-- Grochow–Qiao encoder: forward direction at the GL³ level.
+example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+    (h : ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
+    ∃ g : GL (Fin (GrochowQiao.dimGQ m)) ℚ × GL (Fin (GrochowQiao.dimGQ m)) ℚ ×
+        GL (Fin (GrochowQiao.dimGQ m)) ℚ,
+      g • GrochowQiao.grochowQiaoEncode m adj₁ = GrochowQiao.grochowQiaoEncode m adj₂ :=
+  GrochowQiao.grochowQiaoEncode_forward m adj₁ adj₂ h
 
 -- Grochow–Qiao encoder: non-zero on non-empty graphs.
 example (m : ℕ) (h_m : 1 ≤ m) (adj : Fin m → Fin m → Bool) :
     GrochowQiao.grochowQiaoEncode m adj ≠ (fun _ _ _ => 0) :=
   GrochowQiao.grochowQiaoEncode_nonzero_of_pos_dim m h_m adj
-
--- Grochow–Qiao: an algebra isomorphism of path-only subalgebras yields a
--- digraph isomorphism.
--- (Spelled out for the same reason.)
-example : ∀ (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool),
-    Nonempty (↥(GrochowQiao.pathOnlyAlgebraSubalgebra m adj₁) ≃ₐ[ℚ]
-              ↥(GrochowQiao.pathOnlyAlgebraSubalgebra m adj₂)) →
-    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
-  GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge
 
 -- Albert: an isotopy between unital associative algebras yields an algebra
 -- isomorphism.
