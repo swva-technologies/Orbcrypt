@@ -1,5 +1,5 @@
 /-
-  Orbcrypt  - mechanised isomorphism reductions
+  Torsor  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
@@ -9,7 +9,7 @@
 import Lake
 open Lake DSL
 
-package "orbcrypt" where
+package "torsor" where
   version := v!"0.5.0"
   leanOptions := #[
     ⟨`autoImplicit, false⟩,           -- Enforce explicit universe/variable declarations
@@ -24,11 +24,11 @@ package "orbcrypt" where
 require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 -- The explicit `andSubmodules` glob bounds the default target to the root
--- module `Orbcrypt` and every `Orbcrypt.*` submodule, so stray files outside
--- `Orbcrypt/` are never built.
+-- module `TorsorLib` and every `TorsorLib.*` submodule, so stray files outside
+-- `TorsorLib/` are never built.
 @[default_target]
-lean_lib Orbcrypt where
+lean_lib TorsorLib where
   srcDir := "."
   globs := #[
-    .andSubmodules `Orbcrypt
+    .andSubmodules `TorsorLib
   ]

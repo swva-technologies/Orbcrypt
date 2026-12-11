@@ -52,8 +52,8 @@ endpoint vertex columns weight at least 2, so vertex columns go to vertex
 columns along edges. Isolated vertices are matched by
 `Equiv.extendSubtype`. See `docs/REDUCTIONS.md` § 2.
 
-**Linear codes** (`Orbcrypt/Hardness/LinearCode.lean`,
-`Orbcrypt/Hardness/GraphCode.lean`, proved). A code is a
+**Linear codes** (`TorsorLib/Hardness/LinearCode.lean`,
+`TorsorLib/Hardness/GraphCode.lean`, proved). A code is a
 `Submodule F (ι → F)`; `ArePermEquivalentLinear C₁ C₂` is
 `∃ π, C₁.map (permCode π) = C₂`. The encoder spans one weight-4 vertex row
 per vertex and one weight-5 edge row per edge, each with three private

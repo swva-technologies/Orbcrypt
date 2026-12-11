@@ -1,19 +1,23 @@
 <!--
-  Orbcrypt  - mechanised isomorphism reductions
+  Torsor  - mechanised isomorphism reductions
   Copyright (C) 2026  Adam Hall
   This program comes with ABSOLUTELY NO WARRANTY.
   This is free software, and you are welcome to redistribute it
   under certain conditions. See: https://github.com/hatter6822/Orbcrypt/blob/main/LICENSE
 -->
 
-# CLAUDE.md — Orbcrypt project guidance
+# CLAUDE.md — Torsor project guidance
 
 > This file and `AGENTS.md` must remain byte-identical below this header. When
 > updating one, update both in the same commit.
 
 ## What this project is
 
-Orbcrypt is a Lean 4 / Mathlib development with two goals:
+Torsor (formerly Orbcrypt) is a Lean 4 / Mathlib development with two goals.
+The Lean library, module root and namespace are `TorsorLib`: Mathlib already
+has a `Torsor` class, so never declare anything in a top-level `Torsor`
+namespace. Downstream repositories are named `torsor-*`.
+The two goals:
 
 1. **Mechanised isomorphism reductions**: hypothesis-free proofs, in both
    directions, of graph isomorphism (GI) ≤ tensor isomorphism (Grochow–Qiao)
@@ -27,7 +31,7 @@ developed here in a separate `lean_lib` and later extracted; isogeny protocols
 go in a downstream repository (plan § 0.1). Core modules never import those
 libraries.
 
-Orbcrypt began as a symmetric cipher (HGOE). **The cipher is broken** and its
+Torsor began as Orbcrypt, a symmetric cipher (HGOE). **The cipher is broken** and its
 code was removed in December 2026; see `docs/CIPHER_RETROSPECTIVE.md`. Do not
 reintroduce cipher code or describe the project as an encryption scheme.
 
@@ -52,7 +56,7 @@ For state, see:
 source ~/.elan/env
 lake exe cache get              # Mathlib build cache (blocked in some cloud sessions)
 lake build                      # whole library
-lake build Orbcrypt.Hardness.PetrankRoth   # one module
+lake build TorsorLib.Hardness.PetrankRoth   # one module
 lake env lean scripts/AxiomAudit.lean
 lake env lean scripts/HeadlineStatements.lean
 ```
@@ -69,13 +73,13 @@ from source; CI on GitHub Actions is the source of truth for merges.
 
 Before committing any `.lean` file, build that module:
 `lake build <Module.Path>`. `lake build` alone only covers modules reachable
-from `Orbcrypt.lean`.
+from `TorsorLib.lean`.
 
 ## Source layout
 
 ```
-Orbcrypt.lean                       Root import file
-Orbcrypt/
+TorsorLib.lean                       Root import file
+TorsorLib/
   GroupAction/
     Basic.lean                      Orbits, stabilizers, orbit partition, orbit–stabilizer
     Canonical.lean                  CanonicalForm: definition, uniqueness, idempotence
@@ -98,7 +102,7 @@ Orbcrypt/
                                     encoder algebra ℚ[Q]/J² × ℚ^p and its reverse direction
 scripts/
   setup_lean_env.sh                 Lean environment setup
-  AxiomAudit.lean                   Axiom audit over every Orbcrypt.* constant
+  AxiomAudit.lean                   Axiom audit over every TorsorLib.* constant
   HeadlineStatements.lean           Headline statement freeze
   audit_hypothesis_consumption.py   Hypothesis-consumption gate
 docs/
@@ -120,9 +124,9 @@ docs/
 - **Maximal Mathlib reuse.** Never redefine what Mathlib provides. Import
   only the Mathlib modules needed, never `import Mathlib`.
 - **Import discipline.** Use full project paths
-  (`public import Orbcrypt.GroupAction.Basic`) and add new modules to
-  `Orbcrypt.lean`.
-- **Module system.** Every file under `Orbcrypt/` starts (after the licence
+  (`public import TorsorLib.GroupAction.Basic`) and add new modules to
+  `TorsorLib.lean`.
+- **Module system.** Every file under `TorsorLib/` starts (after the licence
   comment) with `module`, imports its API with `public import` (proof-only
   tactics such as `Mathlib.Tactic.Ring` with plain `import`), and opens
   `@[expose] public section` after the imports. A `private` declaration
@@ -253,8 +257,8 @@ discipline applied to release-facing prose.
   `docs/dev_history/` (e.g.
   `docs/dev_history/PLAN_R_01_07_08_14_16.md` § R-07);
 - the headline theorem name + file path (e.g.
-  `combinerDistinguisherAdvantage_ge_inv_card` in
-  `Orbcrypt/PublicKey/CombineImpossibility.lean`);
+  `graphCode_reducesToLinearCE` in
+  `TorsorLib/Hardness/GraphCode.lean`);
 - the `WORKSTREAM_CHANGELOG.md` or `VERIFICATION_REPORT.md` entry that
   records the work;
 - the relevant audit-script entry in `scripts/audit_phase_16.lean`.
@@ -289,8 +293,8 @@ forward-looking and not subject to retroactive scrubbing.
 
 Page through large files with `offset` and `limit` in chunks of at most 500
 lines. The largest Lean files are
-`Orbcrypt/Hardness/GrochowQiao/AlgebraWrapper.lean` (~1,500 lines) and
-`Orbcrypt/Hardness/PetrankRoth.lean` (~1,000 lines). When editing, read only the region around
+`TorsorLib/Hardness/GrochowQiao/AlgebraWrapper.lean` (~1,500 lines) and
+`TorsorLib/Hardness/PetrankRoth.lean` (~1,000 lines). When editing, read only the region around
 the target lines.
 
 ### Editing existing files
@@ -367,12 +371,12 @@ speed.
 
 CI (`.github/workflows/lean4-build.yml`) runs:
 
-1. `lake build Orbcrypt`.
+1. `lake build TorsorLib`.
 2. Comment-aware no-`sorry` grep.
 3. No `axiom` declarations.
 4. `lake-manifest.json` drift check.
 5. Hypothesis-consumption gate (`scripts/audit_hypothesis_consumption.py`).
-6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `Orbcrypt.*`
+6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `TorsorLib.*`
    constant depends only on `propext`, `Classical.choice`, `Quot.sound`.
 7. Headline statement freeze (`lake env lean scripts/HeadlineStatements.lean`).
 8. Naming rule on declarations added by the pull request.

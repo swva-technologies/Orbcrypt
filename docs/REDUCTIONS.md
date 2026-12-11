@@ -25,7 +25,7 @@ Known relations used for context, not formalised: GI ≤ PCE (Petrank–Roth
 GI ≤ TI and TI-completeness of many isomorphism problems (Grochow–Qiao
 2021/2023); reductions among CE variants (arXiv 2502.07916).
 
-## 2. Petrank–Roth style encoder (`Orbcrypt/Hardness/PetrankRoth*`)
+## 2. Petrank–Roth style encoder (`TorsorLib/Hardness/PetrankRoth*`)
 
 `prEncode m adj` is a set of `m + 4·m(m−1) + 1` words of length
 `m + 4·m(m−1) + 1` over `Bool`: one unit vector per vertex, one word per
@@ -50,7 +50,7 @@ the transitive tournament have encodings related by swapping the incidence
 columns of `(2,0)` and `(0,2)` (argued here, not formalised).
 
 **Proof of the simple-graph reverse direction**
-(`Orbcrypt/Hardness/PetrankRoth/Reverse.lean`). A coordinate permutation `π`
+(`TorsorLib/Hardness/PetrankRoth/Reverse.lean`). A coordinate permutation `π`
 mapping one encoding into the other maps it onto it (equal sizes), so it
 preserves column weights. For an edge `{u, v}` the word of slot `(u, v)` has
 three true coordinates; its image is therefore the word of a present slot
@@ -60,7 +60,7 @@ to those of `a, b`. This defines a bijection on non-isolated vertices (its
 inverse comes from `π⁻¹`), which `Equiv.extendSubtype` extends to a
 permutation of all vertices; that permutation is an isomorphism.
 
-## 3. Linear-code encoder (`Orbcrypt/Hardness/GraphCode.lean`)
+## 3. Linear-code encoder (`TorsorLib/Hardness/GraphCode.lean`)
 
 `GraphCode.code F G` is a linear code over any field `F` with coordinates
 `(RowIndex m × Fin 3) ⊕ Fin m`, where `RowIndex m = Fin m ⊕ Sym2 (Fin m)`:
@@ -92,7 +92,7 @@ rows have distinct supports), so `τ` is a graph isomorphism. Unlike the
 codeword-set proof there are no column-weight or isolated-vertex cases: the
 vertex rows identify every vertex, isolated or not.
 
-## 4. Grochow–Qiao encoder (`Orbcrypt/Hardness/GrochowQiao*`)
+## 4. Grochow–Qiao encoder (`TorsorLib/Hardness/GrochowQiao*`)
 
 `grochowQiaoEncode m adj : Tensor3 (m + m²) ℚ` has entry `[a_i · a_j = a_k]`
 on path-algebra slots (vertices and present arrows of the radical-square-zero
@@ -112,7 +112,7 @@ elsewhere. Loops and orientation are encoded faithfully.
 | `grochowQiaoEncode_simpleGraph_iff`: the same for `SimpleGraph` and `≃g` | Proved |
 
 **Proof of the reverse direction**
-(`Orbcrypt/Hardness/GrochowQiao/EncoderAlgebra.lean`). The encoder is the
+(`TorsorLib/Hardness/GrochowQiao/EncoderAlgebra.lean`). The encoder is the
 structure tensor of `B(adj) = ℚ[Q_adj]/J² × ℚ^p` in a basis made of the
 path-algebra basis and `2·δ_q` on each padding factor. A `GL³` isomorphism of
 structure tensors is an isotopy `f(x)·g(y) = h(x·y)`, and for unital

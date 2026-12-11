@@ -33,9 +33,9 @@ depend on it as a Lake package:
 
 | Repository | Contents | When |
 |------------|----------|------|
-| this repository (core) | `GroupAction/*`, `Hardness/*` (reductions), generic `GASig/*` (relations, Σ-protocols, parallel repetition, Fiat–Shamir, canonical forms) | Phases 1–2 |
-| LESS / MEDS specification checking | LESS instance (monomial action on codes, RREF canonical form), later MEDS (matrix-code action), seed trees, byte-level reference specs | Developed here under a separate `lean_lib` (`LESS`) during Phase 2; extracted to its own repository once the core Σ-protocol and Fiat–Shamir interfaces are stable (milestone 2H) |
-| Isogeny protocols | Abstract commutative action, CSIDH key exchange, CSI-FiSh, threshold and ring signatures, class-revealing encryption case study | Phase 3; starts fresh against a tagged release of the core |
+| this repository, `torsor` (core, `TorsorLib`) | `GroupAction/*`, `Hardness/*` (reductions), generic `GASig/*` (relations, Σ-protocols, parallel repetition, Fiat–Shamir, canonical forms) | Phases 1–2 |
+| `torsor-less`: LESS / MEDS specification checking | LESS instance (monomial action on codes, RREF canonical form), later MEDS (matrix-code action), seed trees, byte-level reference specs | Developed here under a separate `lean_lib` (`LESS`) during Phase 2; extracted to its own repository once the core Σ-protocol and Fiat–Shamir interfaces are stable (milestone 2H) |
+| `torsor-isogeny`: isogeny protocols | Abstract commutative action, CSIDH key exchange, CSI-FiSh, threshold and ring signatures, class-revealing encryption case study | Phase 3; starts fresh against a tagged release of the core |
 
 Rules: the core never imports a downstream library; the separate `lean_lib`
 for LESS may import the core but not vice versa, so extraction is a file move
@@ -309,7 +309,7 @@ parallel with Phase 1A, which touches only `PetrankRoth*` and is mostly
 
 ## 6. Phase 1 — mechanised isomorphism reductions
 
-### 6.0 Shared vocabulary (new module `Orbcrypt/Hardness/GraphIso.lean`)
+### 6.0 Shared vocabulary (new module `TorsorLib/Hardness/GraphIso.lean`)
 
 ```lean
 /-- Isomorphism of directed graphs with loops, as `Bool` adjacency. -/
@@ -575,7 +575,7 @@ formulation of Persichetti–Santini, ASIACRYPT 2023).
   fixed-weight challenge variant used by LESS.
 - Canonical-form variant: actions of `G` and `H` on `X` with
   `[SMulCommClass G H X]` and `cf : CanonicalForm H X` (from
-  `Orbcrypt/GroupAction/Canonical.lean`). Commit `cf.canon (h • x₀)`; verify
+  `TorsorLib/GroupAction/Canonical.lean`). Commit `cf.canon (h • x₀)`; verify
   `cf.canon (r • x_c) = commit`; relation
   `rel (x₀, x₁) g := decide (cf.canon (g • x₀) = cf.canon x₁)`.
 - Fiat–Shamir: VCVio's `FiatShamir.inROM` and its `euf_cma_bound`
@@ -672,7 +672,7 @@ importable without VCVio so the paper artefact stays small.
 Project layout after Phase 0 (two libraries in one Lake package):
 
 ```
-lean_lib Orbcrypt   -- reductions + group-action core (rename per D1)
+lean_lib TorsorLib  -- reductions + group-action core (renamed per D1)
 lean_lib GASig      -- signatures; requires VCVio
 ```
 
@@ -794,7 +794,7 @@ commutative action, so it does not wait on formalised isogeny mathematics.
 
 | # | Decision | Outcome |
 |---|----------|---------|
-| D1 | Rename the Lean library / repository | Rename the library after Phase 1A lands (e.g. `IsoReductions`); repository name kept |
+| D1 | Rename the Lean library / repository | Project renamed **Torsor** (2026-12-11). Lean library, module root and namespace `TorsorLib`, because Mathlib already has `class Torsor`; downstream repositories `torsor-*`; the GitHub repository is renamed by its owner |
 | D2 | Does the CE half of the paper require linear codes? | Yes. Phase 1D is in scope; if it slips past the deadline, CE leaves the title |
 | D3 | Toolchain bump timing | Right after the Phase 0 cleanup PR, in parallel with Phase 1A |
 | D4 | Venue | ITP 2027 if Phase 1D lands in time, else CPP 2028 |
