@@ -13,7 +13,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Module.Submodule.Basic
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Algebra.Module.BigOperators
-public import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Abel
 
 @[expose] public section
 

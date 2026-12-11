@@ -82,10 +82,12 @@ noncomputable def slotSumEquiv (m : ℕ) (adj : Fin m → Fin m → Bool) :
       (Equiv.refl _)).trans
     (Equiv.sumCompl fun i => isPathAlgebraSlot m adj i = true)
 
+/-- A path-only basis index goes to its path-algebra slot. -/
 @[simp] theorem slotSumEquiv_inl (m : ℕ) (adj : Fin m → Fin m → Bool)
     (a : Fin (pathSlotIndices m adj).card) :
     slotSumEquiv m adj (.inl a) = ((pathSlotIndices m adj).equivFin.symm a).val := rfl
 
+/-- A padding index goes to its own slot. -/
 @[simp] theorem slotSumEquiv_inr (m : ℕ) (adj : Fin m → Fin m → Bool)
     (p : PaddingSlot m adj) :
     slotSumEquiv m adj (.inr p) = p.val := rfl
@@ -191,22 +193,26 @@ noncomputable def pathOnlyRadical (m : ℕ) (adj : Fin m → Fin m → Bool) :
     show c * x.val (.id v) = 0
     rw [hx v, mul_zero]
 
+/-- Membership in the arrow part: all vertex coefficients vanish. -/
 theorem mem_pathOnlyRadical_iff (m : ℕ) (adj : Fin m → Fin m → Bool)
     (x : ↥(pathOnlyAlgebraSubalgebra m adj)) :
     x ∈ pathOnlyRadical m adj ↔ ∀ v, x.val (.id v) = 0 := Iff.rfl
 
+/-- The arrow part is a left ideal. -/
 theorem pathOnlyRadical_mul_mem_left (m : ℕ) (adj : Fin m → Fin m → Bool)
     (a x : ↥(pathOnlyAlgebraSubalgebra m adj)) (hx : x ∈ pathOnlyRadical m adj) :
     a * x ∈ pathOnlyRadical m adj := by
   intro v
   rw [pathOnly_val_mul, pathAlgebraMul_apply_id, hx v, mul_zero]
 
+/-- The arrow part is a right ideal. -/
 theorem pathOnlyRadical_mul_mem_right (m : ℕ) (adj : Fin m → Fin m → Bool)
     (a x : ↥(pathOnlyAlgebraSubalgebra m adj)) (hx : x ∈ pathOnlyRadical m adj) :
     x * a ∈ pathOnlyRadical m adj := by
   intro v
   rw [pathOnly_val_mul, pathAlgebraMul_apply_id, hx v, zero_mul]
 
+/-- The arrow part squares to zero (`J² = 0`). -/
 theorem pathOnlyRadical_mul_eq_zero (m : ℕ) (adj : Fin m → Fin m → Bool)
     (x y : ↥(pathOnlyAlgebraSubalgebra m adj)) (hx : x ∈ pathOnlyRadical m adj)
     (hy : y ∈ pathOnlyRadical m adj) : x * y = 0 := by
@@ -238,6 +244,7 @@ noncomputable def encoderIdempotent (m : ℕ) (adj : Fin m → Fin m → Bool) :
   | .inl v => (vertexIdempotentSubalgebra m adj v, 0)
   | .inr p => (0, Pi.single p 1)
 
+/-- The idempotents are pairwise orthogonal. -/
 theorem encoderIdempotent_mul (m : ℕ) (adj : Fin m → Fin m → Bool)
     (i j : Fin m ⊕ PaddingSlot m adj) :
     encoderIdempotent m adj i * encoderIdempotent m adj j =
@@ -261,6 +268,7 @@ theorem encoderIdempotent_mul (m : ℕ) (adj : Fin m → Fin m → Bool)
       funext r
       by_cases hr : r = p <;> simp [Pi.single_apply, hr, h]
 
+/-- The idempotents sum to `1`. -/
 theorem sum_encoderIdempotent (m : ℕ) (adj : Fin m → Fin m → Bool) :
     ∑ i, encoderIdempotent m adj i = 1 := by
   have hcoi := vertexIdempotentSubalgebra_completeOrthogonalIdempotents m adj
@@ -322,6 +330,8 @@ noncomputable def encoderSplitting (m : ℕ) (adj : Fin m → Fin m → Bool) :
       rfl
   exists_coeff := encoderIdempotent_exists_coeff m adj
 
+/-- The ideal of `encoderSplitting` is the arrow part of the path-only factor
+times zero. -/
 theorem mem_encoderSplitting_J (m : ℕ) (adj : Fin m → Fin m → Bool) (x : encoderAlgebra m adj) :
     x ∈ (encoderSplitting m adj).J ↔ x.1 ∈ pathOnlyRadical m adj ∧ x.2 = 0 := by
   show x ∈ (pathOnlyRadical m adj).prod ⊥ ↔ _
@@ -417,6 +427,7 @@ def LinkedSupport (L : Fin m ⊕ P → Fin m ⊕ P → Prop) (x : Fin m ⊕ P) :
 def NonIsolated (adj : Fin m → Fin m → Bool) (u : Fin m) : Prop :=
   ∃ v, adj u v = true ∨ adj v u = true
 
+/-- A vertex is in the support of `L` exactly when it is non-isolated. -/
 theorem linkedSupport_inl_iff (h : ∀ u v, L (.inl u) (.inl v) ↔ adj u v = true)
     (hl : ∀ p j, ¬ L (.inr p) j) (hr : ∀ i p, ¬ L i (.inr p)) (u : Fin m) :
     LinkedSupport L (.inl u) ↔ NonIsolated adj u := by
@@ -430,6 +441,7 @@ theorem linkedSupport_inl_iff (h : ∀ u v, L (.inl u) (.inl v) ↔ adj u v = tr
     · exact ⟨.inl v, Or.inl ((h u v).mpr hv)⟩
     · exact ⟨.inl v, Or.inr ((h v u).mpr hv)⟩
 
+/-- Extra points are never in the support of `L`. -/
 theorem not_linkedSupport_inr (hl : ∀ p j, ¬ L (.inr p) j) (hr : ∀ i p, ¬ L i (.inr p))
     (p : P) : ¬ LinkedSupport L (.inr p) := by
   rintro ⟨y, hy | hy⟩
@@ -449,6 +461,7 @@ noncomputable def nonIsolatedEquivLinkedSupport
       · exact ⟨⟨x, (linkedSupport_inl_iff h hl hr x).mp hx⟩, rfl⟩
       · exact absurd hx (not_linkedSupport_inr hl hr p)
 
+/-- `nonIsolatedEquivLinkedSupport` sends a vertex `u` to `Sum.inl u`. -/
 theorem nonIsolatedEquivLinkedSupport_apply_val
     (h : ∀ u v, L (.inl u) (.inl v) ↔ adj u v = true)
     (hl : ∀ p j, ¬ L (.inr p) j) (hr : ∀ i p, ¬ L i (.inr p)) (u : {u // NonIsolated adj u}) :
