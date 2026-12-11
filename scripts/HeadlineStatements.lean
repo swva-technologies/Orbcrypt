@@ -113,6 +113,15 @@ example : ∃ (dim : ℕ → ℕ) (encode : (m : ℕ) → (Fin m → Fin m → B
         g • encode m adj₁ = encode m adj₂) :=
   GrochowQiao.grochowQiao_reducesToTI
 
+-- GI ≤ TI for Mathlib simple graphs.
+example (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)) :
+    Nonempty (G₁ ≃g G₂) ↔
+      ∃ g : GL (Fin (GrochowQiao.dimGQ m)) ℚ × GL (Fin (GrochowQiao.dimGQ m)) ℚ ×
+          GL (Fin (GrochowQiao.dimGQ m)) ℚ,
+        g • GrochowQiao.grochowQiaoEncode m (adjBool G₁) =
+          GrochowQiao.grochowQiaoEncode m (adjBool G₂) :=
+  GrochowQiao.grochowQiaoEncode_simpleGraph_iff G₁ G₂
+
 -- Codeword-set equivalence: the set of witnesses is a PAut coset.
 example {n : ℕ} {F : Type*} [DecidableEq F] (C₁ C₂ : Finset (Fin n → F))
     (σ : Equiv.Perm (Fin n)) (hσ : ∀ c ∈ C₁, permuteCodeword σ c ∈ C₂)

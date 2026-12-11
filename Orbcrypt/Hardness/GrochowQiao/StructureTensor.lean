@@ -356,8 +356,7 @@ are always path-algebra). The path-algebra structure constant is
 hence `grochowQiaoEncode m adj (vertex 0, vertex 0, vertex 0) = 1
 ≠ 0`.
 
-This discharges the `encode_nonzero_of_pos_dim` field of the
-strengthened `GIReducesToTI` Prop (Workstream I5, audit J-08). -/
+This is the non-degeneracy field of `DigraphIsoReducesToTI`. -/
 theorem grochowQiaoEncode_nonzero_of_pos_dim (m : ℕ) (h_m : 1 ≤ m)
     (adj : Fin m → Fin m → Bool) :
     grochowQiaoEncode m adj ≠ (fun _ _ _ => 0) := by

@@ -51,6 +51,7 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 | `GL³`-isomorphic structure tensors ⇒ isomorphic unital algebras (via Albert's isotopy theorem) | `nonempty_algEquiv_of_areTensorIsomorphic` | Proved |
 | GI ≤ TI, reverse direction | `GrochowQiao.grochowQiaoEncode_reverse` | Proved |
 | GI ≤ TI over `ℚ` (digraphs with self-loops), both directions | `GrochowQiao.grochowQiao_reducesToTI` | Proved |
+| GI ≤ TI over `ℚ` for Mathlib simple graphs | `GrochowQiao.grochowQiaoEncode_simpleGraph_iff` | Proved |
 | Group-action signatures | — | Not started (Phase 2) |
 
 "Proved" means no hypotheses beyond the theorem's arguments. "Statement

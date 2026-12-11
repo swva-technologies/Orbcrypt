@@ -81,15 +81,16 @@ Orbcrypt/
     CanonicalLexMin.lean            CanonicalForm.ofLexMin constructor
     Invariant.lean                  G-invariant functions, separating invariants
   Hardness/
+    GraphIso.lean                   DigraphIso, adjBool, bridge to SimpleGraph isomorphism
     CodeEquivalence.lean            Codeword-set permutation equivalence, PAut, GIReducesToCodewordSetEquiv
-    TensorAction.lean               Tensor3, GL³ MulAction, AreTensorIsomorphic, GIReducesToTI statement
+    TensorAction.lean               Tensor3, GL³ MulAction, AreTensorIsomorphic, DigraphIsoReducesToTI statement
     Isotopy.lean                    Isotopy of algebras; Albert: isotopic unital algebras are isomorphic
     TensorIsotopy.lean              GL³-isomorphic structure tensors ⇒ isotopy ⇒ algebra isomorphism
     SquareZeroSplitting.lean        Algebra isomorphisms of radical-square-zero algebras preserve the quiver
     PetrankRoth.lean                Petrank–Roth style encoder, forward direction
     PetrankRoth/                    BitLayout, MarkerForcing (column weights),
                                     Reverse (simple-graph reverse direction, iff)
-    GrochowQiao.lean                Grochow–Qiao top level: both directions, grochowQiao_reducesToTI
+    GrochowQiao.lean                Grochow–Qiao top level: both directions, grochowQiao_reducesToTI, SimpleGraph form
     GrochowQiao/                    Path algebra, structure tensor, permutation matrices,
                                     encoder algebra ℚ[Q]/J² × ℚ^p and its reverse direction
 scripts/
