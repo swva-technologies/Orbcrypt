@@ -10,9 +10,7 @@ module
 
 public import Orbcrypt.Hardness.TensorIsotopy
 public import Orbcrypt.Hardness.SquareZeroSplitting
-public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgEquivSigma
-public import Orbcrypt.Hardness.GrochowQiao.AdjacencyInvariance
-public import Orbcrypt.Hardness.GrochowQiao.Reverse
+public import Orbcrypt.Hardness.GrochowQiao.PathOnlyAlgebra
 
 @[expose] public section
 
@@ -30,8 +28,7 @@ Combining this with `nonempty_algEquiv_of_areTensorIsomorphic` (a tensor
 isomorphism of structure tensors gives an algebra isomorphism) and
 `SquareZeroSplitting.exists_equiv_linked_iff` (an algebra isomorphism
 preserves the link relation) proves the reverse direction of the
-Grochow–Qiao reduction, `grochowQiaoEncode_reverse`, and so discharges
-`GrochowQiaoRigidity` (`grochowQiaoRigidity_holds`).
+Grochow–Qiao reduction, `grochowQiaoEncode_reverse`.
 
 Isolated vertices and padding factors are indistinguishable to the link
 relation; the graph isomorphism is read off the non-isolated vertices and
@@ -44,8 +41,7 @@ extended arbitrarily (`exists_perm_of_linked_equiv`).
 * `GrochowQiao.encoderSplitting` and its link relation
   (`encoderSplitting_linked_inl_iff`, `not_encoderSplitting_linked_inr_left`,
   `not_encoderSplitting_linked_inr_right`).
-* `GrochowQiao.grochowQiaoEncode_reverse`,
-  `GrochowQiao.grochowQiaoRigidity_holds`.
+* `GrochowQiao.grochowQiaoEncode_reverse`.
 -/
 
 namespace Orbcrypt
@@ -540,10 +536,6 @@ theorem grochowQiaoEncode_reverse (m : ℕ) (adj₁ adj₂ : Fin m → Fin m →
     (encoderSplitting_linked_inl_iff m adj₂)
     (not_encoderSplitting_linked_inr_left m adj₂) (not_encoderSplitting_linked_inr_right m adj₂)
     τ hτ
-
-/-- `GrochowQiaoRigidity` holds. -/
-theorem grochowQiaoRigidity_holds : GrochowQiaoRigidity :=
-  fun m adj₁ adj₂ h => grochowQiaoEncode_reverse m adj₁ adj₂ h
 
 end GrochowQiao
 end Orbcrypt

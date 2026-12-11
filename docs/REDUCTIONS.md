@@ -70,13 +70,12 @@ elsewhere. Loops and orientation are encoded faithfully.
 | Statement | Status |
 |-----------|--------|
 | `grochowQiaoEncode_nonzero_of_pos_dim` | Proved |
-| `grochowQiao_forwardObligation`: digraph isomorphism ⇒ `GL³` isomorphism | Proved |
-| `pathOnlySubalgebraGraphIsoObligation_discharge`: algebra isomorphism of path-only subalgebras ⇒ digraph isomorphism | Proved |
+| `grochowQiaoEncode_forward`: digraph isomorphism ⇒ `GL³` isomorphism | Proved |
 | `nonempty_algEquiv_of_isotopy`: isotopic unital algebras are isomorphic (Albert) | Proved |
 | `nonempty_algEquiv_of_areTensorIsomorphic`: `GL³`-isomorphic structure tensors ⇒ algebra isomorphism | Proved |
 | `SquareZeroSplitting.exists_equiv_linked_iff`: an algebra isomorphism of radical-square-zero algebras induces a bijection of idempotents preserving `e_u J e_v ≠ 0` | Proved |
 | `structureTensor_encoderBasis`: the encoder is the structure tensor of `B(adj) = ℚ[Q_adj]/J² × ℚ^p` | Proved |
-| `grochowQiaoEncode_reverse` (`GrochowQiaoRigidity`): `GL³` isomorphism ⇒ digraph isomorphism | Proved |
+| `grochowQiaoEncode_reverse`: `GL³` isomorphism ⇒ digraph isomorphism | Proved |
 | `grochowQiaoEncode_iff_areTensorIsomorphic`, `grochowQiao_reducesToTI`: GI ≤ TI over `ℚ` | Proved |
 
 **Proof of the reverse direction**
@@ -94,9 +93,9 @@ adjacency relation and on padding factors it is empty, so `τ` restricts to an
 isomorphism between the non-isolated parts of the two digraphs, which
 `Equiv.extendSubtype` extends to the isolated vertices.
 
-The earlier conditional infrastructure in `Orbcrypt/Hardness/GrochowQiao/`
-(the research-scope `Prop`s and the chains that consume `GrochowQiaoRigidity`)
-is now redundant and is scheduled for deletion (plan § 6.3).
+The earlier conditional route (a `GrochowQiaoRigidity` hypothesis discharged
+through Wedderburn–Mal'cev conjugacy and Manin's tensor-stabilizer theorem) was
+deleted once this proof landed; it remains in the git history.
 
 ## 4. What these results do not say
 

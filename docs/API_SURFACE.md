@@ -10,7 +10,7 @@ same diff.
 - **Proved**: no hypotheses beyond the theorem's explicit arguments and
   type-class context.
 - **Proved under assumption**: carries a named hypothesis `Prop` (for
-  example `GrochowQiaoRigidity`, or a hardness assumption). Every citation
+  example a hardness assumption). Every citation
   names the hypothesis.
 - **Statement only**: a `def … : Prop` with no inhabitant. Never cited as a
   result.
@@ -26,15 +26,13 @@ same diff.
 | `PetrankRoth.prEncodeGraph_iff` (`SimpleGraph`, `≃g`) | `Hardness/PetrankRoth/Reverse.lean` | Proved |
 | `GIReducesToCodewordSetEquiv` | `Hardness/CodeEquivalence.lean` | Proved by `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` |
 | `PetrankRoth.prEncode_not_faithful_on_loops` | `Hardness/PetrankRoth/Reverse.lean` | Proved (the encoder has no reverse direction on graphs with loops) |
-| `GrochowQiao.grochowQiao_forwardObligation` | `Hardness/GrochowQiao.lean` | Proved |
+| `GrochowQiao.grochowQiaoEncode_forward` (digraph isomorphism ⇒ `GL³` isomorphism) | `Hardness/GrochowQiao.lean` | Proved |
 | `GrochowQiao.grochowQiaoEncode_nonzero_of_pos_dim` | `Hardness/GrochowQiao/StructureTensor.lean` | Proved |
-| `GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge` | `Hardness/GrochowQiao/PathOnlyAlgEquivSigma.lean` | Proved |
 | `nonempty_algEquiv_of_isotopy` (Albert) | `Hardness/Isotopy.lean` | Proved |
 | `exists_isotopy_of_areTensorIsomorphic`, `nonempty_algEquiv_of_areTensorIsomorphic` | `Hardness/TensorIsotopy.lean` | Proved |
 | `SquareZeroSplitting.exists_equiv_linked_iff` (algebra isomorphisms of radical-square-zero algebras preserve the quiver) | `Hardness/SquareZeroSplitting.lean` | Proved |
 | `GrochowQiao.structureTensor_encoderBasis` (the encoder is the structure tensor of `ℚ[Q]/J² × ℚ^p`) | `Hardness/GrochowQiao/EncoderAlgebra.lean` | Proved |
 | `GrochowQiao.grochowQiaoEncode_reverse` | `Hardness/GrochowQiao/EncoderAlgebra.lean` | Proved |
-| `GrochowQiao.GrochowQiaoRigidity` | `Hardness/GrochowQiao/Reverse.lean` | Proved by `GrochowQiao.grochowQiaoRigidity_holds` |
 | `GrochowQiao.grochowQiaoEncode_iff_areTensorIsomorphic` | `Hardness/GrochowQiao.lean` | Proved |
 | `GIReducesToTI` (over `ℚ`, digraphs with self-loops allowed) | `Hardness/TensorAction.lean` | Proved by `GrochowQiao.grochowQiao_reducesToTI` |
 
@@ -47,8 +45,4 @@ same diff.
 | `tensorAction`, `AreTensorIsomorphic`, `areTensorIsomorphic_{refl,symm}` | `Hardness/TensorAction.lean` | Proved |
 | `CanonicalForm`, `CanonicalForm.ofLexMin` | `GroupAction/Canonical.lean`, `GroupAction/CanonicalLexMin.lean` | Proved |
 
-The research-scope `Prop`s in the GrochowQiao subtree
-(`GL3InducesArrowPreservingPerm`, `GL3InducesAlgEquivOnPathSubspace`,
-`RestrictedGL3OnPathOnlyTensor`, `PathOnlyAlgEquivObligation`) are
-Statement only. `GrochowQiaoRigidity` is now proved, so they and the
-conditional chains built on them are scheduled for deletion (plan § 6.3).
+No declaration listed here is Statement only.

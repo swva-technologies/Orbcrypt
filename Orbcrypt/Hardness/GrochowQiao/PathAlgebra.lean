@@ -96,24 +96,12 @@ constants (`pathStructureConstant`, Sub-task T1.5) gives the
 * `pathAlgebraDim_le` — upper bound `m + m * m`.
 * `pathMul_id_id`, `pathMul_id_edge`, `pathMul_edge_id`,
   `pathMul_edge_edge_none` — explicit multiplication-table lemmas.
-* `pathMul_idempotent_iff_id` — characterisation of idempotents in
-  the path-algebra basis (Sub-task T1.6 partial — the
-  full `pathAlgebra_idempotent_iff_vertex` over the basis-indexing
-  equivalence is research-scope; this module proves the
-  basis-element-level characterisation that downstream layers
-  consume).
 
 ## Status
 
-Workstream R-TI Layer T1, post-Decision-GQ-A landing
-(2026-04-26). Sub-tasks T1.1, T1.2, T1.4, T1.5, T1.6 (basis-element
-form) implemented unconditionally. Sub-task T1.3
-(`pathArrowEquiv` — the `Finset.equivFinOfCardEq` plumbing) and
-Sub-task T1.7 (associativity / unitality lemmas at the
-structure-constant level) are tracked as research-scope
-follow-ups; Layer T2's slot taxonomy bypasses them by indexing
-the encoder over `Fin (dimGQ m)` directly rather than through
-the path-algebra basis.
+Everything here is proved unconditionally. The encoder is indexed
+over `Fin (dimGQ m)` directly rather than through a path-algebra
+basis.
 
 ## Naming
 
@@ -167,16 +155,6 @@ instance fintype (m : ℕ) : Fintype (QuiverArrow m) where
 
 end QuiverArrow
 
-/-- Predicate: is the basis element `a` *present* in the path algebra
-of `adj`? Vertex idempotents are always present; arrow basis
-elements are present iff the corresponding adjacency entry is
-`true`. -/
-def isPresentArrow (m : ℕ) (adj : Fin m → Fin m → Bool)
-    (a : QuiverArrow m) : Bool :=
-  match a with
-  | .id _ => true
-  | .edge u v => adj u v
-
 /-- The Finset of basis elements present in the path algebra of
 `adj` — the union of the `m` vertex idempotents and the
 present-arrow basis elements (one per `(u, v)` with `adj u v = true`). -/
@@ -216,40 +194,9 @@ def presentArrows (m : ℕ) (adj : Fin m → Fin m → Bool) :
     right
     exact ⟨(u, v), h_adj, rfl⟩
 
-/-- The two image families in `presentArrows` are disjoint:
-`QuiverArrow.id` produces the `id`-constructor only,
-`QuiverArrow.edge` produces the `edge`-constructor only, and these
-two constructor families never coincide. -/
-theorem presentArrows_disjoint (m : ℕ) (adj : Fin m → Fin m → Bool) :
-    Disjoint (Finset.univ.image (QuiverArrow.id : Fin m → QuiverArrow m))
-      (((Finset.univ : Finset (Fin m × Fin m)).filter
-          (fun p => adj p.1 p.2 = true)).image
-        (fun p => QuiverArrow.edge p.1 p.2)) := by
-  rw [Finset.disjoint_left]
-  intro a ha hb
-  simp at ha
-  simp at hb
-  obtain ⟨v, hv⟩ := ha
-  obtain ⟨u', v', _, h_eq⟩ := hb
-  rw [← hv] at h_eq
-  cases h_eq
-
 -- ============================================================================
 -- Sub-task T1.2 — Path-algebra dimension.
 -- ============================================================================
-
-/-- Dimension of the radical-2 truncated path algebra `F[Q_G] / J²`:
-the cardinality of `presentArrows m adj`, equal to `m +
-(directedEdgeCount adj)`. -/
-def pathAlgebraDim (m : ℕ) (adj : Fin m → Fin m → Bool) : ℕ :=
-  (presentArrows m adj).card
-
-/-- The count of present directed arrows in `adj` — the cardinality
-of the filtered subset of `Fin m × Fin m` whose pairs `(u, v)`
-satisfy `adj u v = true`. -/
-def directedEdgeCount (m : ℕ) (adj : Fin m → Fin m → Bool) : ℕ :=
-  ((Finset.univ : Finset (Fin m × Fin m)).filter
-    (fun p => adj p.1 p.2 = true)).card
 
 /-- Injectivity of the `QuiverArrow.id` constructor as a function
 `Fin m → QuiverArrow m`. -/
@@ -266,35 +213,6 @@ theorem QuiverArrow.edge_pair_injective (m : ℕ) :
   intro p q h
   injection h with h1 h2
   exact Prod.ext h1 h2
-
-/-- Explicit `m + |E_directed|` decomposition of `pathAlgebraDim`. -/
-theorem pathAlgebraDim_apply (m : ℕ) (adj : Fin m → Fin m → Bool) :
-    pathAlgebraDim m adj = m + directedEdgeCount m adj := by
-  unfold pathAlgebraDim presentArrows directedEdgeCount
-  rw [Finset.card_union_of_disjoint (presentArrows_disjoint m adj)]
-  congr 1
-  · rw [Finset.card_image_of_injective _ (QuiverArrow.id_injective m)]
-    exact (Finset.card_univ (α := Fin m)).trans (Fintype.card_fin m)
-  · exact Finset.card_image_of_injective _ (QuiverArrow.edge_pair_injective m)
-
-/-- Upper bound: dimension is at most `m + m * m`. -/
-theorem pathAlgebraDim_le (m : ℕ) (adj : Fin m → Fin m → Bool) :
-    pathAlgebraDim m adj ≤ m + m * m := by
-  rw [pathAlgebraDim_apply]
-  apply Nat.add_le_add_left
-  unfold directedEdgeCount
-  calc ((Finset.univ : Finset (Fin m × Fin m)).filter
-          (fun p => adj p.1 p.2 = true)).card
-      ≤ (Finset.univ : Finset (Fin m × Fin m)).card := Finset.card_filter_le _ _
-    _ = m * m := by rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin]
-
-/-- Vertex idempotents alone give at least `m` basis elements; in
-particular `pathAlgebraDim` is strictly positive whenever `m ≥ 1`. -/
-theorem pathAlgebraDim_pos_of_pos_m (m : ℕ) (h : 1 ≤ m)
-    (adj : Fin m → Fin m → Bool) :
-    1 ≤ pathAlgebraDim m adj := by
-  rw [pathAlgebraDim_apply]
-  exact Nat.le_add_right_of_le h
 
 -- ============================================================================
 -- Sub-task T1.4 — Path-algebra multiplication table (`pathMul`).
@@ -348,50 +266,9 @@ theorem pathMul_id_self (m : ℕ) (u : Fin m) :
     pathMul m (.id u) (.id u) = some (.id u) := by
   simp
 
-/-- Vertex idempotents are pairwise orthogonal: `e_u · e_v = 0` when
-`u ≠ v`. -/
-theorem pathMul_id_id_ne (m : ℕ) (u v : Fin m) (h : u ≠ v) :
-    pathMul m (.id u) (.id v) = none := by
-  simp [pathMul, h]
-
-/-- Diagonal multiplication of an `edge`-type basis element kills
-itself in the radical-2 quotient. -/
-theorem pathMul_edge_self_none (m : ℕ) (u v : Fin m) :
-    pathMul m (.edge u v) (.edge u v) = none := rfl
-
 -- ============================================================================
 -- Sub-task T1.6 (basis-element form) — Idempotency characterisation.
 -- ============================================================================
-
-/-- **Vertex-idempotent characterisation at the basis-element level.**
-
-A basis element `a : QuiverArrow m` is *idempotent* in `pathMul`
-(`pathMul a a = some a`) if and only if `a` is a vertex idempotent
-`QuiverArrow.id v` for some `v`. The converse — that diagonal
-products of `edge`-type elements always return `none` — captures the
-J²-truncation's killing of length-2 paths.
-
-This is the basis-element-level characterisation underlying Layer T5's
-rigidity argument: any GL³ preserving the structure tensor must map
-idempotent basis triples to idempotent basis triples, hence vertex
-idempotents to vertex idempotents.
-
-**Status.** This basis-element form is unconditional. The full
-`pathAlgebra_idempotent_iff_vertex` over linear combinations
-(audit plan T1.6) requires the basis-indexing equivalence
-`pathArrowEquiv` (T1.3); tracked as research-scope. -/
-theorem pathMul_idempotent_iff_id (m : ℕ) (a : QuiverArrow m) :
-    pathMul m a a = some a ↔ ∃ v : Fin m, a = QuiverArrow.id v := by
-  cases a with
-  | id v =>
-    constructor
-    · intro _; exact ⟨v, rfl⟩
-    · intro _; exact pathMul_id_self m v
-  | edge u v =>
-    simp only [pathMul_edge_self_none]
-    constructor
-    · intro h; cases h
-    · rintro ⟨_, h⟩; cases h
 
 -- ============================================================================
 -- σ-action on quiver arrows + path-multiplication equivariance.
