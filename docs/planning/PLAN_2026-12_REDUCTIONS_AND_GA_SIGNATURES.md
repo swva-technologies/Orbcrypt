@@ -33,7 +33,7 @@ depend on it as a Lake package:
 
 | Repository | Contents | When |
 |------------|----------|------|
-| this repository, `torsor` (core, `TorsorLib`) | `GroupAction/*`, `Hardness/*` (reductions), generic `GASig/*` (relations, Σ-protocols, parallel repetition, Fiat–Shamir, canonical forms) | Phases 1–2 |
+| this repository, `torsor` (core, `TorsorLib`) | `GroupAction/*`, `Hardness/*` (reductions), generic `TorsorSig/*` (relations, Σ-protocols, parallel repetition, Fiat–Shamir, canonical forms) | Phases 1–2 |
 | `torsor-less`: LESS / MEDS specification checking | LESS instance (monomial action on codes, RREF canonical form), later MEDS (matrix-code action), seed trees, byte-level reference specs | Developed here under a separate `lean_lib` (`LESS`) during Phase 2; extracted to its own repository once the core Σ-protocol and Fiat–Shamir interfaces are stable (milestone 2H) |
 | `torsor-isogeny`: isogeny protocols | Abstract commutative action, CSIDH key exchange, CSI-FiSh, threshold and ring signatures, class-revealing encryption case study | Phase 3; starts fresh against a tagged release of the core |
 
@@ -589,22 +589,21 @@ formulation of Persichetti–Santini, ASIACRYPT 2023).
   predictability bound β. We prove those three for our protocols and get
   EUF-CMA as a corollary.
 
-### 7.2 Modules (new Lake library, working name `GASig`; see D1)
+### 7.2 Modules (Lake library `TorsorSig`; see D1)
 
-All modules below are in the core except `GASig/Instances/LinearCode.lean`,
+All modules below are in the core except `TorsorSig/Instances/LinearCode.lean`,
 which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
 `LESS/Instance.lean`.
 
 ```
-GASig/Relation.lean            GA relations, GenerableRelation instances (VCVio HardRelation)
-GASig/Sigma/Basic.lean         gaSigma; completeness, special soundness, perfect HVZK, β bound
-GASig/Sigma/MultiKey.lean      s-key variant; multi-target relation; random self-reduction
-GASig/Sigma/Parallel.lean      generic t-fold parallel repetition of a VCVio SigmaProtocol (upstream candidate)
-GASig/Sigma/FixedWeight.lean   fixed-weight challenge sets (LESS)
-GASig/Sigma/Canonical.lean     canonical-form quotient variant
-GASig/Signature.lean           gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound
-GASig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation
-GASig/Instances/Toy.lean       S_n on Fin n → Bool; executable sign/verify at toy sizes (tests only; insecure by design)
+TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
+TorsorSig/Sigma/MultiKey.lean      s-key variant; multi-target relation; random self-reduction
+TorsorSig/Sigma/Parallel.lean      generic t-fold parallel repetition of a VCVio SigmaProtocol (upstream candidate)
+TorsorSig/Sigma/FixedWeight.lean   fixed-weight challenge sets (LESS)
+TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant
+TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
+TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation
+TorsorSig/Instances/Toy.lean       S_n on Fin n → Bool; executable sign/verify at toy sizes (tests only; insecure by design)
 ```
 
 ### 7.3 Headline theorems
@@ -614,24 +613,34 @@ theorem gaSigma_perfectlyComplete : (gaSigma G X).PerfectlyComplete …
 theorem gaSigma_speciallySound    : (gaSigma G X).SpeciallySound
 theorem gaSigma_perfectHVZK       : (gaSigma G X).PerfectHVZK (gaSimTranscript G X)
 theorem gaSigma_simCommitPredictability :
-    (gaSigma G X).simCommitPredictability (gaSimTranscript G X) (stabilizerRatio x₀)
+    (gaSigma G X).simCommitPredictability (gaSimTranscript G X) (k / |G|)  -- every |Stab x| ≤ k
 theorem parallel_speciallySound (h : σ.SpeciallySound) : (σ.parallel t).SpeciallySound
 theorem gaSignature_euf_cma_bound … -- instance of FiatShamir.euf_cma_bound, challenge space s^t
 theorem canonicalSigma_* -- same four properties for the quotient variant
 theorem lessSignature_euf_cma_bound … -- LESS-style instance, hypothesis = LCE hardness relation
 ```
 
-The β bound is `max_y Pr[h • x₀ = y] = |Stab(x₀)| / |G|`, which needs the
-orbit–stabiliser lemma already in `GroupAction/Basic.lean`.
+The β bound is `max_y Pr[r • x = y] ≤ |Stab(x)| / |G|`. VCVio's
+predictability property quantifies over every statement, so the proved form
+takes a bound `k` on every stabiliser (`k = 1` for a free action) and gives
+`β = k / |G|`.
+
+**Progress (2026-12-11).** `TorsorSig/Sigma/Basic.lean` and
+`TorsorSig/Signature.lean` prove the four properties of the one-bit
+`gaSigma` and instantiate `FiatShamir.euf_cma_bound`
+(`gaSignature_euf_cma_bound`). Statements are pairs `(x₀, x₁)`, so a LESS
+public key (base code and its image) is a statement without change. Next:
+parallel repetition and fixed-weight challenges (2C), which turn the bound
+into a meaningful one.
 
 ### 7.4 Milestones
 
 | Step | Content | Estimate |
 |------|---------|----------|
 | 2A | Port `GroupAction/*` to the VCVio toolchain (done in 0.4), add `SMulCommClass` lemmas | 2 days |
-| 2B | `gaSigma` + four properties; multi-key; random self-reduction | 2–3 weeks |
+| 2B | `gaSigma` + four properties (done); multi-key; random self-reduction | 2–3 weeks |
 | 2C | Parallel repetition + fixed-weight challenges; upstream PR to VCVio | 2–3 weeks |
-| 2D | Fiat–Shamir corollary | 1 week |
+| 2D | Fiat–Shamir corollary (done for one round; redone for the repeated protocol after 2C) | 1 week |
 | 2E | Canonical-form variant | 1–2 weeks |
 | 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
@@ -678,7 +687,7 @@ Project layout after Phase 0 (two libraries in one Lake package):
 
 ```
 lean_lib TorsorLib  -- reductions + group-action core (renamed per D1)
-lean_lib GASig      -- signatures; requires VCVio
+lean_lib TorsorSig  -- signatures; requires VCVio
 ```
 
 ---

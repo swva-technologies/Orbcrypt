@@ -7,6 +7,7 @@
 -/
 
 import TorsorLib
+import TorsorSig
 
 /-!
 # Headline statement freeze
@@ -158,3 +159,44 @@ example (F : Type*) [Field F] : ∃ (dim : ℕ → ℕ)
 example {F : Type*} [Field F] {n : ℕ} (π : Equiv.Perm (Fin n)) (d : Fin n → Fˣ)
     (x : Fin n → F) (i : Fin n) : monoCode π d x i = (d i : F) * x (π.symm i) :=
   rfl
+
+-- Group-action Σ-protocol and signature (`TorsorSig`, on VCVio).
+section Signatures
+
+open OracleSpec OracleComp
+open scoped ENNReal
+
+variable (G : Type) [Group G] [SampleableType G]
+variable (X : Type) [MulAction G X] [DecidableEq X]
+
+example : (TorsorSig.gaSigma G X).PerfectlyComplete :=
+  TorsorSig.gaSigma_perfectlyComplete G X
+
+example : SigmaProtocol.SpeciallySound (TorsorSig.gaSigma G X) :=
+  TorsorSig.gaSigma_speciallySound G X
+
+example : (TorsorSig.gaSigma G X).PerfectHVZK (TorsorSig.gaSimTranscript G X) :=
+  TorsorSig.gaSigma_perfectHVZK G X
+
+example [Fintype G] (k : ℕ) (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k) :
+    (TorsorSig.gaSigma G X).simCommitPredictability (TorsorSig.gaSimTranscript G X)
+      ((k : ℝ≥0∞) / Fintype.card G) :=
+  TorsorSig.gaSigma_simCommitPredictability G X k hk
+
+example [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M]
+    (adv : SignatureAlg.UnforgeableAdversary (TorsorSig.gaSignature G X base M))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := X) (Chal := Bool)
+      (S' := X × G) (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage (FiatShamir.runtime (Commit := X) (Chal := Bool) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G)
+    eps * (eps / (qH + 1 : ℝ≥0∞) - FiatShamir.challengeSpaceInv Bool) ≤
+      Pr{let b ← hardRelationExperiment (TorsorSig.gaGenerable G X base)
+          (FiatShamir.cmaReduction (TorsorSig.gaSigma G X) (TorsorSig.gaGenerable G X base) M
+            (TorsorSig.gaSimTranscript G X) adv qH)}[b = true] :=
+  TorsorSig.gaSignature_euf_cma_bound G X k hk base M adv qS qH hQ
+
+end Signatures
