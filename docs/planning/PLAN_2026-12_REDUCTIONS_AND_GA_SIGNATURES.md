@@ -349,6 +349,16 @@ New/changed modules: `Hardness/GraphIso.lean` (new),
 Estimate: 700–1,000 lines, 1–2 weeks. The marker columns become unnecessary
 for this version; they are kept for now and revisited in 1D.
 
+**Outcome (2026-12-11, PR #91).** Done in about 400 lines, in
+`Hardness/PetrankRoth/Reverse.lean` alone (no `GraphIso.lean` was needed).
+The proof does not use the closed-form vertex weight or Hamming-weight
+preservation: an edge word has three true coordinates, so its image is a
+present-edge word, and the incidence column (weight 1) cannot land on an
+endpoint vertex column (weight ≥ 2). The statement takes symmetric,
+loopless Boolean matrices (`IsSimpleAdj`) and is wrapped for `SimpleGraph`
+and `≃g`. `prEncode_not_faithful_on_loops` is proved; the m = 3 orientation
+counterexample stays a documented argument, not a theorem.
+
 ### 6.2 Phase 1B — Grochow–Qiao reverse direction via isotopy
 
 New modules (names indicative):
@@ -557,6 +567,16 @@ orbit–stabiliser lemma already in `GroupAction/Basic.lean`.
 
 Response compression (sending only the information-set part of a monomial
 matrix) is a byte-level encoding question; treat it as a stretch goal.
+
+**Longer-term target (Adam, 2026-12-11).** The most valuable use of this
+library is machine-checking the security arguments of the actual LESS and
+MEDS submissions: the Σ-protocol, Fiat–Shamir, canonical-form compression,
+seed-tree compression of responses, and verified reference specifications.
+Phase 2 should therefore keep its interfaces close to those specs: parameterise
+the challenge space by fixed weight as in the submissions, keep the
+group action abstract so that the monomial action on codes (LESS) and the
+matrix-code action (MEDS) both instantiate it, and leave room for a seed-tree
+module and a byte-level spec layer after 2G.
 
 ---
 
