@@ -281,8 +281,8 @@ section ReductionStatement
 
     Inhabited by `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` in
     `Orbcrypt/Hardness/PetrankRoth/Reverse.lean`. The target is equivalence
-    of codeword sets, not of linear codes; a linear-code version is Phase 1D
-    of `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`. -/
+    of codeword sets, not of linear codes; the linear-code version is
+    `GIReducesToLinearCE` in `Orbcrypt/Hardness/LinearCode.lean`. -/
 def GIReducesToCodewordSetEquiv : Prop :=
   ∃ (dim : ℕ → ℕ) (codeSize : ℕ → ℕ)
     (encode : (m : ℕ) → SimpleGraph (Fin m) → Finset (Fin (dim m) → Bool)),

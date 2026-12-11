@@ -129,3 +129,18 @@ example {n : ℕ} {F : Type*} [DecidableEq F] (C₁ C₂ : Finset (Fin n → F))
     {ρ : Equiv.Perm (Fin n) | ∀ c ∈ C₁, permuteCodeword ρ c ∈ C₂}
       = {ρ : Equiv.Perm (Fin n) | ∃ τ ∈ PAut C₁, ρ = σ * τ} :=
   paut_equivalence_set_eq_coset C₁ C₂ σ hσ hcard
+
+-- GI ≤ linear permutation code equivalence, over every field.
+example (F : Type*) [Field F] (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)) :
+    Nonempty (G₁ ≃g G₂) ↔
+      ∃ π : Equiv.Perm (GraphCode.Coord m),
+        (GraphCode.code F G₁).map (LinearMap.funLeft F F π.symm) = GraphCode.code F G₂ :=
+  GraphCode.code_iff G₁ G₂
+
+example (F : Type*) [Field F] : ∃ (dim : ℕ → ℕ)
+    (encode : (m : ℕ) → SimpleGraph (Fin m) → Submodule F (Fin (dim m) → F)),
+    ∀ (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)),
+      Nonempty (G₁ ≃g G₂) ↔
+        ∃ π : Equiv.Perm (Fin (dim m)),
+          (encode m G₁).map (LinearMap.funLeft F F π.symm) = encode m G₂ :=
+  GraphCode.graphCode_reducesToLinearCE F

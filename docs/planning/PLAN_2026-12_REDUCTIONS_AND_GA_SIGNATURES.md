@@ -527,6 +527,21 @@ Estimate: 2–4k lines, 4–8 weeks, the largest uncertainty in Phase 1 (risk R2
 If 1D slips past the paper deadline, the paper narrows to GI ≤ TI plus the
 codeword-set result, explicitly labelled as such.
 
+**Outcome (2026-12-11).** Done in about 600 lines, over every field rather
+than `ZMod 2`. `Hardness/LinearCode.lean` has the definitions above (with
+`permCode π = LinearMap.funLeft F F π.symm`), `arePermEquivalentLinear_reindex_iff`
+and `GIReducesToLinearCE`. The encoder (`Hardness/GraphCode.lean`) adds a
+weight-4 *vertex row* per vertex to the Petrank–Roth incidence code, and
+gives every row three private coordinates. Codewords are combinations of rows
+with coefficients read off the private coordinates, so a codeword of weight at
+most 5 is a multiple of one row (`exists_support_eq_of_mem_code`). A
+coordinate permutation between codes therefore matches vertex rows with
+vertex rows and edge rows with edge rows, and an edge row meets exactly the
+vertex rows of its endpoints, which gives the isomorphism. The vertex rows
+remove the column-weight and isolated-vertex case analysis of 1A. The
+headline is `GraphCode.graphCode_reducesToLinearCE : GIReducesToLinearCE F`.
+By D4 the ITP 2027 target stands.
+
 ### 6.5 Phase 1E — paper
 
 - Venue: **ITP 2027** if Phase 1D lands by the ITP deadline (historically

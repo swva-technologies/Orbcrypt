@@ -14,6 +14,8 @@ public import Orbcrypt.GroupAction.CanonicalLexMin
 public import Orbcrypt.GroupAction.Invariant
 public import Orbcrypt.Hardness.GraphIso
 public import Orbcrypt.Hardness.CodeEquivalence
+public import Orbcrypt.Hardness.LinearCode
+public import Orbcrypt.Hardness.GraphCode
 public import Orbcrypt.Hardness.TensorAction
 public import Orbcrypt.Hardness.Isotopy
 public import Orbcrypt.Hardness.TensorIsotopy
@@ -46,6 +48,9 @@ Root import file. The library contains:
 * `Orbcrypt.Hardness.CodeEquivalence`, `Orbcrypt.Hardness.TensorAction` —
   codeword-set permutation equivalence, the `GL³` action on 3-tensors, and
   the statements of the reductions from graph isomorphism.
+* `Orbcrypt.Hardness.LinearCode`, `Orbcrypt.Hardness.GraphCode` — linear
+  codes, permutation code equivalence, and `graphCode_reducesToLinearCE`
+  (GI ≤ linear code equivalence over every field).
 * `Orbcrypt.Hardness.PetrankRoth*` — the Petrank–Roth style encoder, both
   directions for simple graphs, and `petrankRoth_reducesToCodewordSetEquiv`.
 * `Orbcrypt.Hardness.Isotopy`, `Orbcrypt.Hardness.TensorIsotopy`,

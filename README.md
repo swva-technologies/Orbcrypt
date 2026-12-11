@@ -14,7 +14,8 @@ This repository is a Lean 4 / Mathlib development with two goals:
 
 1. **Isomorphism reductions.** Machine-checked many-one reductions from
    graph isomorphism (GI) to tensor isomorphism (TI, via Grochow–Qiao) and
-   to permutation code equivalence (CE, via Petrank–Roth), in both
+   to permutation code equivalence (CE, via Petrank–Roth style incidence
+   codes), in both
    directions and without hypotheses.
 2. **Group-action signatures.** A verified library of LESS-style
    identification and signature schemes built on group actions, on top of
@@ -46,7 +47,7 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 |--------|------|--------|
 | GI ≤ codeword-set equivalence for simple graphs, both directions | `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` | Proved |
 | The same encoder on directed graphs with loops | `PetrankRoth.prEncode_not_faithful_on_loops` | Proved that no reverse direction holds (loops are forgotten) |
-| GI ≤ linear code equivalence | — | Not started (Phase 1D; needs a new encoder) |
+| GI ≤ permutation equivalence of linear codes, over every field | `GraphCode.graphCode_reducesToLinearCE` | Proved |
 | GI ≤ TI, forward direction at the `GL³` level | `GrochowQiao.grochowQiaoEncode_forward` | Proved |
 | `GL³`-isomorphic structure tensors ⇒ isomorphic unital algebras (via Albert's isotopy theorem) | `nonempty_algEquiv_of_areTensorIsomorphic` | Proved |
 | GI ≤ TI, reverse direction | `GrochowQiao.grochowQiaoEncode_reverse` | Proved |

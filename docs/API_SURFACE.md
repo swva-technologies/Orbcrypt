@@ -26,6 +26,9 @@ same diff.
 | `PetrankRoth.prEncodeGraph_iff` (`SimpleGraph`, `≃g`) | `Hardness/PetrankRoth/Reverse.lean` | Proved |
 | `GIReducesToCodewordSetEquiv` | `Hardness/CodeEquivalence.lean` | Proved by `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` |
 | `PetrankRoth.prEncode_not_faithful_on_loops` | `Hardness/PetrankRoth/Reverse.lean` | Proved (the encoder has no reverse direction on graphs with loops) |
+| `GraphCode.exists_support_eq_of_mem_code` (codewords of weight ≤ 5 have the support of one generator) | `Hardness/GraphCode.lean` | Proved |
+| `GraphCode.code_iff` (`SimpleGraph`, `≃g`, any field) | `Hardness/GraphCode.lean` | Proved |
+| `GIReducesToLinearCE F` (every field `F`) | `Hardness/LinearCode.lean` | Proved by `GraphCode.graphCode_reducesToLinearCE` |
 | `GrochowQiao.grochowQiaoEncode_forward` (digraph isomorphism ⇒ `GL³` isomorphism) | `Hardness/GrochowQiao.lean` | Proved |
 | `GrochowQiao.grochowQiaoEncode_nonzero_of_pos_dim` | `Hardness/GrochowQiao/StructureTensor.lean` | Proved |
 | `nonempty_algEquiv_of_isotopy` (Albert) | `Hardness/Isotopy.lean` | Proved |
@@ -42,6 +45,7 @@ same diff.
 | Declaration | Module | Status |
 |-------------|--------|--------|
 | `DigraphIso`, `adjBool`, `digraphIso_adjBool_iff` (simple graphs are isomorphic iff their adjacency matrices are isomorphic digraphs) | `Hardness/GraphIso.lean` | Proved |
+| `permCode`, `ArePermEquivalentLinear`, `arePermEquivalentLinear_{refl,symm,trans}`, `arePermEquivalentLinear_reindex_iff` | `Hardness/LinearCode.lean` | Proved |
 | `ArePermEquivalent`, `arePermEquivalent_{refl,symm,trans}` | `Hardness/CodeEquivalence.lean` | Proved |
 | `PAut`, `PAutSubgroup`, `paut_equivalence_set_eq_coset` | `Hardness/CodeEquivalence.lean` | Proved |
 | `tensorAction`, `AreTensorIsomorphic`, `areTensorIsomorphic_{refl,symm}` | `Hardness/TensorAction.lean` | Proved |
