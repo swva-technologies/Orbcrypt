@@ -602,7 +602,7 @@ TorsorSig/MultiTarget.lean         random self-reduction, two-key ≤ multi-targ
 TorsorSig/Sigma/Parallel.lean  generic t-fold parallel repetition of a VCVio SigmaProtocol (done; upstream candidate)
 TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
 TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
-TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant
+TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant (done, one key)
 TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
 TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation
 TorsorSig/Instances/Toy.lean       S_n on Fin n → Bool; executable sign/verify at toy sizes (tests only; insecure by design)
@@ -651,7 +651,13 @@ proposed upstream; until it merges, Torsor pins VCVio to the
 flags, and `mkSelfReduction_bound` bounds multi-target success by twice its
 two-key success, so `mkSignature_euf_cma_twoKey_bound` and
 `mkSignatureSparse_euf_cma_twoKey_bound` hold on the same problem as
-`gaSignature`. This completes 2B. Next: the canonical-form variant (2E).
+`gaSignature`. This completes 2B. `TorsorSig/Sigma/Canonical.lean` is the
+canonical-form variant (2E): `canonSigma` with its four properties and the
+special-HVZK pair, and `canonSignature` / `canonSignatureFixedWeight` with
+their EUF-CMA bounds in `TorsorSig/Signature.lean`. The predictability bound
+takes `k ≥ |{g | g • x ∈ H • x}|` for every `x`. The `s`-key canonical
+variant (the full LESS shape) goes with the linear-code instance (2F). Next:
+2F.
 
 ### 7.4 Milestones
 
@@ -661,7 +667,7 @@ two-key success, so `mkSignature_euf_cma_twoKey_bound` and
 | 2B | `gaSigma` + four properties (done); multi-key (done, on the VCVio fork until the patch merges); random self-reduction (done) | 2–3 weeks |
 | 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
-| 2E | Canonical-form variant | 1–2 weeks |
+| 2E | Canonical-form variant (done, one key; `s` keys with 2F) | 1–2 weeks |
 | 2F | Linear-code instance (monomial action, RREF canonical form) | 2–4 weeks |
 | 2G | Paper + upstreaming | 3 weeks |
 | 2H | Tag the core; extract the `LESS` `lean_lib` to its own repository, which pins the tag | 2–3 days |

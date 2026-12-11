@@ -408,3 +408,70 @@ example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [Deci
   TorsorSig.mkSignatureSparse_euf_cma_twoKey_bound G X n k hk base M t w adv qS qH hQ
 
 end MultiTarget
+
+section Canonical
+
+open OracleSpec OracleComp SigmaProtocol
+open scoped ENNReal
+
+example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
+    [MulAction G X] [MulAction H X] [SMulCommClass G H X] [DecidableEq X]
+    (cf : TorsorLib.CanonicalForm H X) :
+    SpeciallySound (TorsorSig.canonSigma G X cf) :=
+  TorsorSig.canonSigma_speciallySound G X cf
+
+example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
+    [MulAction G X] [MulAction H X] [SMulCommClass G H X] [DecidableEq X]
+    (cf : TorsorLib.CanonicalForm H X) :
+    (TorsorSig.canonSigma G X cf).PerfectHVZK (TorsorSig.canonSimTranscript G X cf) :=
+  TorsorSig.canonSigma_perfectHVZK G X cf
+
+example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
+    [MulAction G X] [MulAction H X] [SMulCommClass G H X] [DecidableEq X]
+    (cf : TorsorLib.CanonicalForm H X)
+    [Fintype G] (k : ℕ) (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (TorsorSig.canonSignature G X cf base M t))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := Fin t → Bool) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (TorsorSig.canonGenerable G X cf base)
+          (FiatShamir.cmaReduction (TorsorSig.sigmaParallel (TorsorSig.canonSigma G X cf) t)
+            (TorsorSig.canonGenerable G X cf base) M
+            (TorsorSig.parallelSimTranscript (TorsorSig.canonSimTranscript G X cf) t)
+            adv qH)}[b = true] :=
+  TorsorSig.canonSignature_euf_cma_bound G X cf k hk base M t adv qS qH hQ
+
+example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
+    [MulAction G X] [MulAction H X] [SMulCommClass G H X] [DecidableEq X]
+    (cf : TorsorLib.CanonicalForm H X)
+    [Fintype G] (k : ℕ) (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t w : ℕ) [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary
+      (TorsorSig.canonSignatureFixedWeight G X cf base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := TorsorSig.FixedWeight t w) (S' := (Fin t → X) × (Fin t → G))
+      (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := TorsorSig.FixedWeight t w) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (TorsorSig.canonGenerable G X cf base)
+          (FiatShamir.cmaReduction
+            ((TorsorSig.sigmaParallel (TorsorSig.canonSigma G X cf) t).restrictChallenges
+              (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
+            (TorsorSig.canonGenerable G X cf base) M
+            (TorsorSig.restrictSimTranscript
+              (TorsorSig.parallelSpecialSim (TorsorSig.canonSpecialSim G X cf) t)
+              (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
+            adv qH)}[b = true] :=
+  TorsorSig.canonSignatureFixedWeight_euf_cma_bound G X cf k hk base M t w adv qS qH hQ
+
+end Canonical
