@@ -38,15 +38,27 @@ pair, and a sentinel.
 | `prEncode_card`: uniform size | Proved |
 | `prEncode_forward`: digraph isomorphism ⇒ codeword-set equivalence | Proved |
 | Reverse direction for directed graphs with loops | **False** for this encoder (see below) |
-| Reverse direction for simple graphs | Phase 1A |
+| `prEncode_reverse`, `prEncodeGraph_iff`: reverse direction and iff for simple graphs | Proved |
+| `petrankRoth_reducesToCodewordSetEquiv`: inhabits `GIReducesToCodewordSetEquiv` (simple graphs, `≃g`) | Proved |
 | GI ≤ PCE for linear codes | Phase 1D, needs a new encoder: the F₂-span of `prEncode m adj` is all of `F₂^n` |
 
 **Why the directed statement fails.** Self-loops are never read
 (`numEdges m = m(m−1)`), so at `m = 1` the looped and loopless graphs encode
-identically. Orientation lives only in which incidence column a word uses,
+identically (`prEncode_not_faithful_on_loops`). Orientation lives only in which incidence column a word uses,
 and incidence columns are interchangeable: at `m = 3` the directed cycle and
 the transitive tournament have encodings related by swapping the incidence
-columns of `(2,0)` and `(0,2)`.
+columns of `(2,0)` and `(0,2)` (argued here, not formalised).
+
+**Proof of the simple-graph reverse direction**
+(`Orbcrypt/Hardness/PetrankRoth/Reverse.lean`). A coordinate permutation `π`
+mapping one encoding into the other maps it onto it (equal sizes), so it
+preserves column weights. For an edge `{u, v}` the word of slot `(u, v)` has
+three true coordinates; its image is therefore the word of a present slot
+`(a, b)`. Its incidence column has weight 1, while the vertex columns of `a`
+and `b` have weight at least 2, so `π` sends the vertex columns of `u, v`
+to those of `a, b`. This defines a bijection on non-isolated vertices (its
+inverse comes from `π⁻¹`), which `Equiv.extendSubtype` extends to a
+permutation of all vertices; that permutation is an isomorphism.
 
 ## 3. Grochow–Qiao encoder (`Orbcrypt/Hardness/GrochowQiao*`)
 

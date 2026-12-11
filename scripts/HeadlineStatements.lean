@@ -34,6 +34,32 @@ example (m : ℕ) (adj : Fin m → Fin m → Bool) :
     (PetrankRoth.prEncode m adj).card = PetrankRoth.codeSizePR m :=
   PetrankRoth.prEncode_card m adj
 
+-- Petrank–Roth: simple-graph isomorphism reduces to codeword-set
+-- permutation equivalence (both directions).
+example : GIReducesToCodewordSetEquiv :=
+  PetrankRoth.petrankRoth_reducesToCodewordSetEquiv
+
+-- Petrank–Roth on simple graphs: isomorphism iff equivalent encodings.
+example (m : ℕ) (G₁ G₂ : SimpleGraph (Fin m)) :
+    Nonempty (G₁ ≃g G₂) ↔
+      ArePermEquivalent (PetrankRoth.prEncodeGraph m G₁) (PetrankRoth.prEncodeGraph m G₂) :=
+  PetrankRoth.prEncodeGraph_iff G₁ G₂
+
+-- Petrank–Roth on Boolean matrices: the reverse direction needs symmetric,
+-- loopless matrices.
+example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
+    (h₁ : PetrankRoth.IsSimpleAdj adj₁) (h₂ : PetrankRoth.IsSimpleAdj adj₂)
+    (h : ArePermEquivalent (PetrankRoth.prEncode m adj₁) (PetrankRoth.prEncode m adj₂)) :
+    ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
+  PetrankRoth.prEncode_reverse h₁ h₂ h
+
+-- Petrank–Roth: the encoder forgets self-loops, so no reverse direction
+-- holds for directed graphs with loops.
+example : ¬ ∀ adj₁ adj₂ : Fin 1 → Fin 1 → Bool,
+    ArePermEquivalent (PetrankRoth.prEncode 1 adj₁) (PetrankRoth.prEncode 1 adj₂) →
+      ∃ σ : Equiv.Perm (Fin 1), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j) :=
+  PetrankRoth.prEncode_not_faithful_on_loops
+
 -- Grochow–Qiao encoder: forward direction at the GL³ level.
 example : GrochowQiao.GrochowQiaoForwardObligation :=
   GrochowQiao.grochowQiao_forwardObligation

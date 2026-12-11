@@ -15,6 +15,7 @@ import Orbcrypt.Hardness.TensorAction
 import Orbcrypt.Hardness.PetrankRoth.BitLayout
 import Orbcrypt.Hardness.PetrankRoth
 import Orbcrypt.Hardness.PetrankRoth.MarkerForcing
+import Orbcrypt.Hardness.PetrankRoth.Reverse
 import Orbcrypt.Hardness.GrochowQiao.PathAlgebra
 import Orbcrypt.Hardness.GrochowQiao.AlgebraWrapper
 import Orbcrypt.Hardness.GrochowQiao.WedderburnMalcev
@@ -59,8 +60,8 @@ Root import file. The library contains:
 * `Orbcrypt.Hardness.CodeEquivalence`, `Orbcrypt.Hardness.TensorAction` —
   codeword-set permutation equivalence, the `GL³` action on 3-tensors, and
   the statements of the reductions from graph isomorphism.
-* `Orbcrypt.Hardness.PetrankRoth*` — the Petrank–Roth style encoder and its
-  forward direction.
+* `Orbcrypt.Hardness.PetrankRoth*` — the Petrank–Roth style encoder, both
+  directions for simple graphs, and `petrankRoth_reducesToCodewordSetEquiv`.
 * `Orbcrypt.Hardness.GrochowQiao*` — the Grochow–Qiao path-algebra encoder,
   its forward direction at the `GL³` level, and the reverse-direction
   infrastructure (conditional on `GrochowQiaoRigidity`).

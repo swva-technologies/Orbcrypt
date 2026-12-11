@@ -36,8 +36,8 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 
 | Result | Lean | Status |
 |--------|------|--------|
-| GI ≤ codeword-set equivalence, forward direction (any adjacency) | `PetrankRoth.prEncode_forward` | Proved |
-| GI ≤ codeword-set equivalence, reverse direction | — | Not proved. The current encoder is not faithful on self-loops or edge orientation; Phase 1A restates over simple graphs |
+| GI ≤ codeword-set equivalence for simple graphs, both directions | `PetrankRoth.petrankRoth_reducesToCodewordSetEquiv` | Proved |
+| The same encoder on directed graphs with loops | `PetrankRoth.prEncode_not_faithful_on_loops` | Proved that no reverse direction holds (loops are forgotten) |
 | GI ≤ linear code equivalence | — | Not started (Phase 1D; needs a new encoder) |
 | GI ≤ TI, forward direction at the `GL³` level | `GrochowQiao.grochowQiao_forwardObligation` | Proved |
 | Algebra isomorphism of path-only subalgebras ⇒ graph isomorphism | `GrochowQiao.pathOnlySubalgebraGraphIsoObligation_discharge` | Proved |

@@ -26,8 +26,9 @@ Orbcrypt began as a symmetric cipher (HGOE). **The cipher is broken** and its
 code was removed in December 2026; see `docs/CIPHER_RETROSPECTIVE.md`. Do not
 reintroduce cipher code or describe the project as an encryption scheme.
 
-**Status.** The forward directions of both reductions are proved. The reverse
-directions are open (Phase 1A and 1B of the plan). The signature library is
+**Status.** GI ≤ codeword-set equivalence is proved in both directions for
+simple graphs. GI ≤ TI has its forward direction proved and its reverse
+direction open (Phase 1B); GI ≤ linear code equivalence is Phase 1D. The signature library is
 not started. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
@@ -74,10 +75,11 @@ Orbcrypt/
     CanonicalLexMin.lean            CanonicalForm.ofLexMin constructor
     Invariant.lean                  G-invariant functions, separating invariants
   Hardness/
-    CodeEquivalence.lean            Codeword-set permutation equivalence, PAut, GIReducesToCE statement
+    CodeEquivalence.lean            Codeword-set permutation equivalence, PAut, GIReducesToCodewordSetEquiv
     TensorAction.lean               Tensor3, GL³ MulAction, AreTensorIsomorphic, GIReducesToTI statement
     PetrankRoth.lean                Petrank–Roth style encoder, forward direction
-    PetrankRoth/                    BitLayout, MarkerForcing (column weights)
+    PetrankRoth/                    BitLayout, MarkerForcing (column weights),
+                                    Reverse (simple-graph reverse direction, iff)
     GrochowQiao.lean                Grochow–Qiao top level: forward direction, conditional inhabitant
     GrochowQiao/                    Path algebra, structure tensor, permutation matrices,
                                     algebra-isomorphism σ-extraction, research-scope Props

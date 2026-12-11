@@ -10,8 +10,8 @@
 Column-weight infrastructure for the Petrank–Roth style encoder: column
 weights, their invariance under coordinate permutations, the column-weight
 signatures of the four codeword families, and the cardinality-forced
-surjectivity bridge. Used by the simple-graph reverse direction (Phase 1A of
-`docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`).
+surjectivity bridge. Used by the simple-graph reverse direction in
+`Orbcrypt/Hardness/PetrankRoth/Reverse.lean`.
 -/
 
 import Orbcrypt.Hardness.PetrankRoth
