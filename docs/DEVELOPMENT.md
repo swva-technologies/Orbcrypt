@@ -104,8 +104,23 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   of the `t` rounds (`FixedWeight t w`, `C(t, w)` elements), encoded as bits;
   `gaSignatureFixedWeight_euf_cma_bound` has challenge term `1 / C(t, w)`.
 
-Still to come (plan § 7): the multi-key variant with `s` public keys, which
-changes the relation, and the canonical-form variant, where a second action `H`
+- multi-key (`TorsorSig/Sigma/MultiKey.lean`): `s` public keys
+  `x_i = g_i • x₀`, challenge `c ∈ Fin s`, response `h * g_c⁻¹`. Special
+  soundness extracts only an element carrying `x_{c₁}` to `x_{c₂}` (the
+  multi-target relation `mkCollision`), while completeness and HVZK need the
+  whole family (`mkHonest`). VCVio's `FiatShamir.euf_cma_bound` takes one
+  relation for both, so the bound uses `euf_cma_bound_of_hvzkOn`, which assumes
+  HVZK only on generated keys; that theorem is in a patch proposed upstream to
+  VCVio, and the multi-key results build against it. `sigmaRelabel` regards a
+  protocol as one for another relation, so the parallel-repetition and
+  special-HVZK results apply on `mkHonest`;
+- `mkSignature` (`t` rounds, challenge term `s⁻ᵗ`) and `mkSignatureSparse`
+  (the LESS shape: `n + 1` keys, challenges in `SparseChallenge t w n`, a
+  weight-`w` set of rounds each opened against a nonzero key, challenge term
+  `1 / (C(t, w) · n ^ w)`).
+
+Still to come (plan § 7): the random self-reduction from the two-key problem
+to the multi-target problem, and the canonical-form variant, where a second action `H`
 with `[SMulCommClass G H X]` and `cf : CanonicalForm H X` is quotiented out
 by comparing `cf.canon (r • x_c)` with the commitment.
 

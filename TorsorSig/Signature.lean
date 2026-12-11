@@ -10,6 +10,7 @@ module
 public import TorsorSig.Sigma.Basic
 public import TorsorSig.Sigma.Parallel
 public import TorsorSig.Sigma.FixedWeight
+public import TorsorSig.Sigma.MultiKey
 public import VCVio.CryptoFoundations.FiatShamir.Sigma.Security
 
 /-!
@@ -34,13 +35,20 @@ read from a random oracle.
   scheme whose challenge is a weight-`w` subset of the `t` rounds
   (`FixedWeight t w`), with challenge term `1 / C(t, w)`. Its HVZK comes from
   special HVZK (`restrictChallenges_perfectHVZK`).
+* `mkSignature_euf_cma_bound` — `s` public keys (`mkSigma`, challenges
+  `Fin t → Fin s`), challenge term `s⁻ᵗ`. The reduction solves the
+  multi-target problem `mkCollision`: find `i ≠ j` and an element carrying
+  `x_i` to `x_j`. It uses `FiatShamir.euf_cma_bound_of_hvzkOn`, since HVZK
+  holds only on generated (honest) keys.
+* `mkSignatureSparse_euf_cma_bound` — the LESS shape: `n + 1` keys and
+  challenges in `SparseChallenge t w n` (`w` rounds, each opened against a
+  nonzero key), challenge term `1 / (C(t, w) · n ^ w)`.
 
-**Status.** The bound is proved. Reading it as *security* of the scheme needs
-the assumption that key recovery is hard for the key distribution
-`gaGenerable base`; nothing here says that any concrete group action is hard,
-and the worst-case reductions in `TorsorLib` are not evidence for it. LESS
-also uses `s` public keys (challenges in `Fin s`); that multi-key variant,
-which changes the relation, is a later module.
+**Status.** The bounds are proved. Reading them as *security* of the schemes
+needs the assumption that key recovery (for `s` keys, the multi-target
+problem) is hard for the key distribution; nothing here says that any
+concrete group action is hard, and the worst-case reductions in `TorsorLib`
+are not evidence for it.
 -/
 
 @[expose] public section
@@ -191,5 +199,170 @@ theorem gaSignatureFixedWeight_euf_cma_bound [Fintype G] (k : ℕ)
       _)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fixedWeight] using hred
+
+/-! ## Multi-key signatures -/
+
+section multiKey
+
+variable (s : ℕ) [NeZero s] [Fact (1 < s)]
+
+/-- The multi-key group-action signature with `t` rounds: Fiat–Shamir applied
+to `t` parallel copies of `mkSigma` (challenges `Fin t → Fin s`), with `s`
+public keys from `mkGenerable base`. -/
+abbrev mkSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
+  FiatShamir.inROM (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
+
+/-- Honest multi-key signatures verify. The protocol is complete on honest
+witnesses (`mkSigma_perfectlyComplete`), and generated keys are honest. -/
+theorem mkSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
+    SignatureAlg.PerfectlyComplete (mkSignature G X s base M t)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Fin s) M) := by
+  have hc := sigmaParallel_perfectlyComplete (mkSigma_perfectlyComplete G X s) t
+  rw [sigmaParallel_sigmaRelabel] at hc
+  exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
+    (perfectlyCompleteOn_mono (perfectlyCompleteOn_of_sigmaRelabel hc)
+      fun _ _ h => mkHonest_of_supportRel G X s base h)
+
+omit [NeZero s] [Fact (1 < s)] in
+/-- The challenge term for `t` independent indices in `Fin s` is `s⁻ᵗ`. -/
+theorem challengeSpaceInv_fin_fin (t : ℕ) :
+    FiatShamir.challengeSpaceInv (Fin t → Fin s) = ((s : ℝ≥0∞) ^ t)⁻¹ := by
+  simp [FiatShamir.challengeSpaceInv]
+
+/-- **EUF-CMA bound for the `t`-round multi-key group-action signature.** For
+an adversary with at most `qS` signing and `qH` hash queries and advantage
+`ε`, set `ε' := ε - qS · (qS + qH) · (k / |G|) ^ t`. Then
+
+  `ε' · (ε' / (qH + 1) - s⁻ᵗ) ≤ Pr[the reduction finds i ≠ j and an element
+  carrying x_i to x_j]`,
+
+the multi-target problem for the `s` generated keys. Special soundness gives
+`mkCollision`; HVZK holds on generated keys only, which is what
+`FiatShamir.euf_cma_bound_of_hvzkOn` asks for. -/
+theorem mkSignature_euf_cma_bound [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
+    (adv : SignatureAlg.UnforgeableAdversary (mkSignature G X s base M t))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := Fin t → Fin s) (S' := (Fin t → X) × (Fin t → G)) (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Fin s) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (mkGenerable G X s base)
+          (FiatShamir.cmaReduction (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
+            (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
+            adv qH)}[b = true] := by
+  have hzk := restrictChallenges_perfectHVZK
+    (sigmaParallel_specialHVZK (mkSigma_specialHVZK G X s) t) (id : (Fin t → Fin s) → _)
+  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  have hred := FiatShamir.euf_cma_bound_of_hvzkOn
+    (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
+    (sigmaParallel_speciallySound (mkSigma_speciallySound G X s) t)
+    (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
+    (ζ_zk := 0)
+    (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk) fun _ _ h => mkHonest_of_supportRel G X s base h)
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (restrictChallenges_simCommitPredictability (σ := sigmaParallel (mkSigma G X s) t)
+      (parallelSpecialSim_specialPredictability
+        (mkSpecialSim_specialPredictability G X s k hk) t) id)
+    adv qS qH hQ
+  simpa only [mul_zero, zero_add, challengeSpaceInv_fin_fin] using hred
+
+end multiKey
+
+/-! ## LESS-style signatures: several keys and fixed-weight challenges -/
+
+section sparse
+
+/-- `n + 1` keys with `n ≠ 0` are at least two. -/
+instance fact_one_lt_succ (n : ℕ) [NeZero n] : Fact (1 < n + 1) :=
+  ⟨Nat.succ_lt_succ (Nat.pos_of_neZero n)⟩
+
+variable (n : ℕ) [NeZero n]
+
+/-- The LESS-style signature with `n + 1` public keys: `t` parallel rounds of
+`mkSigma`, with the challenge restricted to `SparseChallenge t w n` (a
+weight-`w` set of rounds, each opened against a nonzero key). -/
+abbrev mkSignatureSparse (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
+  FiatShamir.inROM
+    ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+    (mkGenerable G X (n + 1) base) M
+
+/-- Honest LESS-style signatures verify. -/
+theorem mkSignatureSparse_perfectlyComplete (base : ProbComp X) (M : Type) (t w : ℕ)
+    [Fact (w ≤ t)] :
+    SignatureAlg.PerfectlyComplete (mkSignatureSparse G X n base M t w)
+      (FiatShamir.runtime (Commit := Fin t → X) (Chal := SparseChallenge t w n) M) := by
+  have hc := (sigmaParallel_perfectlyComplete (mkSigma_perfectlyComplete G X (n + 1))
+    t).restrictChallenges (SparseChallenge.toDigits (t := t) (w := w) (n := n))
+  rw [sigmaParallel_sigmaRelabel] at hc
+  have hc' : ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n))).PerfectlyCompleteOn
+        (mkHonest G X (n + 1)) := fun x w hxw ω => hc x w hxw ω
+  exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
+    (perfectlyCompleteOn_mono hc' fun _ _ h => mkHonest_of_supportRel G X (n + 1) base h)
+
+omit [NeZero n] in
+/-- The challenge term for sparse challenges is `1 / (C(t, w) · n ^ w)`. -/
+theorem challengeSpaceInv_sparseChallenge (t w : ℕ) :
+    FiatShamir.challengeSpaceInv (SparseChallenge t w n) =
+      ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹ := by
+  simp only [FiatShamir.challengeSpaceInv, SparseChallenge.card]
+
+/-- **EUF-CMA bound for the LESS-style signature** (`n + 1` keys, weight-`w`
+challenges over `t` rounds). With `ε' := ε - qS · (qS + qH) · (k / |G|) ^ t`,
+
+  `ε' · (ε' / (qH + 1) - 1 / (C(t, w) · n ^ w)) ≤ Pr[the reduction solves
+  the multi-target problem for the n + 1 keys]`. -/
+theorem mkSignatureSparse_euf_cma_bound [Fintype G] (k : ℕ)
+    (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
+    (base : ProbComp X) (M : Type) [DecidableEq M] (t w : ℕ) [Fact (w ≤ t)]
+    (adv : SignatureAlg.UnforgeableAdversary (mkSignatureSparse G X n base M t w))
+    (qS qH : ℕ)
+    (hQ : ∀ pk, FiatShamir.signHashQueryBound (M := M) (Commit := Fin t → X)
+      (Chal := SparseChallenge t w n) (S' := (Fin t → X) × (Fin t → G))
+      (oa := adv.main pk) qS qH) :
+    let eps :=
+      SignatureAlg.unforgeableAdvantage
+          (FiatShamir.runtime (Commit := Fin t → X) (Chal := SparseChallenge t w n) M) adv -
+        (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
+    eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
+      Pr{let b ← hardRelationExperiment (mkGenerable G X (n + 1) base)
+          (FiatShamir.cmaReduction
+            ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+              (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+            (mkGenerable G X (n + 1) base) M
+            (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
+              (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+            adv qH)}[b = true] := by
+  have : Inhabited (SparseChallenge t w n) := Classical.inhabited_of_nonempty inferInstance
+  have hzk := restrictChallenges_perfectHVZK
+    (sigmaParallel_specialHVZK (mkSigma_specialHVZK G X (n + 1)) t)
+    (SparseChallenge.toDigits (t := t) (w := w) (n := n))
+  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  have hred := FiatShamir.euf_cma_bound_of_hvzkOn
+    ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+    (mkGenerable G X (n + 1) base) M
+    ((sigmaParallel_speciallySound (mkSigma_speciallySound G X (n + 1)) t).restrictChallenges
+      _ (SparseChallenge.toDigits_injective (t := t) (w := w) (n := n)))
+    (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
+      (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
+    (ζ_zk := 0)
+    (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk)
+      fun _ _ h => mkHonest_of_supportRel G X (n + 1) base h)
+    (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
+    (restrictChallenges_simCommitPredictability
+      (σ := sigmaParallel (mkSigma G X (n + 1)) t)
+      (parallelSpecialSim_specialPredictability
+        (mkSpecialSim_specialPredictability G X (n + 1) k hk) t) _)
+    adv qS qH hQ
+  simpa only [mul_zero, zero_add, challengeSpaceInv_sparseChallenge] using hred
+
+end sparse
 
 end TorsorSig

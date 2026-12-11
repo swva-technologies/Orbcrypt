@@ -66,4 +66,44 @@ instance [h : Fact (w ≤ t)] : Nonempty (FixedWeight t w) := by
 
 end FixedWeight
 
+/-! ## Fixed-weight challenges over several keys -/
+
+/-- The LESS challenge set with `n + 1` public keys: a weight-`w` set of
+rounds, and for the `k`-th of them (in increasing order) a nonzero key index,
+given as `v k : Fin n` and meaning key `(v k).succ`. -/
+abbrev SparseChallenge (t w n : ℕ) := FixedWeight t w × (Fin w → Fin n)
+
+namespace SparseChallenge
+
+variable {t w n : ℕ}
+
+/-- The digit string of a sparse challenge: round `i` gets key index `0` when
+it is outside the set, and `(v k).succ` when it is the `k`-th round of the
+set. -/
+def toDigits (c : SparseChallenge t w n) : Fin t → Fin (n + 1) := fun i =>
+  if h : i ∈ c.1.1 then (c.2 ((c.1.1.orderIsoOfFin c.1.2).symm ⟨i, h⟩)).succ else 0
+
+/-- Distinct sparse challenges give distinct digit strings. -/
+theorem toDigits_injective : Function.Injective (toDigits (t := t) (w := w) (n := n)) := by
+  rintro ⟨S, v⟩ ⟨S', v'⟩ h
+  have hmem : ∀ i, i ∈ S.1 ↔ i ∈ S'.1 := by
+    intro i
+    have hi := congrFun h i
+    by_cases h₁ : i ∈ S.1 <;> by_cases h₂ : i ∈ S'.1 <;>
+      simp_all [toDigits, Fin.succ_ne_zero, eq_comm (a := (0 : Fin (n + 1)))]
+  have hS : S = S' := Subtype.ext (Finset.ext hmem)
+  subst hS
+  refine Prod.ext rfl (funext fun k => ?_)
+  have hk := congrFun h (S.1.orderIsoOfFin S.2 k)
+  have hmemk : ((S.1.orderIsoOfFin S.2 k : S.1) : Fin t) ∈ S.1 := (S.1.orderIsoOfFin S.2 k).2
+  simpa only [toDigits, hmemk, ↓reduceDIte, Subtype.coe_eta, OrderIso.symm_apply_apply,
+    Fin.succ_inj] using hk
+
+/-- There are `C(t, w) · n ^ w` sparse challenges. -/
+theorem card : Fintype.card (SparseChallenge t w n) = t.choose w * n ^ w := by
+  rw [Fintype.card_prod, FixedWeight.card, Fintype.card_fun, Fintype.card_fin,
+    Fintype.card_fin]
+
+end SparseChallenge
+
 end TorsorSig

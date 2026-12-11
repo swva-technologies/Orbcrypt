@@ -11,6 +11,7 @@ public import TorsorSig.Sigma.Basic
 public import TorsorSig.Sigma.Parallel
 public import TorsorSig.Sigma.SpecialHVZK
 public import TorsorSig.Sigma.FixedWeight
+public import TorsorSig.Sigma.MultiKey
 public import TorsorSig.Signature
 
 /-!
@@ -24,7 +25,10 @@ Group-action identification and signature schemes on VCVio. Kept apart from
   repetition of Σ-protocols, preserving all four properties.
 * `TorsorSig.Sigma.SpecialHVZK` — special HVZK (simulator given the
   challenge), its preservation, and HVZK of restricted challenge sets.
-* `TorsorSig.Sigma.FixedWeight` — LESS-style fixed-weight challenge sets.
-* `TorsorSig.Signature` — the `t`-round Fiat–Shamir signature, its
-  fixed-weight variant, and their EUF-CMA bounds.
+* `TorsorSig.Sigma.FixedWeight` — LESS-style fixed-weight challenge sets,
+  for one key and for several keys.
+* `TorsorSig.Sigma.MultiKey` — the multi-key protocol (challenge in
+  `Fin s`), its honest and multi-target relations, and relabelling.
+* `TorsorSig.Signature` — the `t`-round Fiat–Shamir signatures (one key and
+  `s` keys), their fixed-weight variants, and their EUF-CMA bounds.
 -/

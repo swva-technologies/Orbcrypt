@@ -44,7 +44,9 @@ over every field (`GraphCode.graphCode_reducesToLinearCE`,
 `TorsorSig` (on VCVio) has the group-action Σ-protocol with its four
 properties, generic parallel repetition, special HVZK for restricted
 challenge sets, and EUF-CMA bounds for the `t`-round and fixed-weight
-(LESS-style) Fiat–Shamir signatures; the multi-key relation is next. Read the plan before starting work:
+Fiat–Shamir signatures, with one key or `s` keys (the LESS shape). The
+multi-key bounds need a VCVio patch (HVZK on generated keys only) that is
+proposed upstream. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
 For state, see:
@@ -111,8 +113,9 @@ TorsorSig/
   Sigma/Basic.lean                  Group-action Σ-protocol: completeness, special soundness, HVZK, β
   Sigma/Parallel.lean               Product, renaming, t-fold parallel repetition of any Σ-protocol
   Sigma/SpecialHVZK.lean            Special HVZK, its preservation, HVZK of restricted challenges
-  Sigma/FixedWeight.lean            Fixed-weight challenge sets (weight-w subsets of t rounds)
-  Signature.lean                    t-round and fixed-weight signatures, EUF-CMA bounds via VCVio
+  Sigma/FixedWeight.lean            Fixed-weight challenge sets, for one key and for n + 1 keys
+  Sigma/MultiKey.lean               Multi-key protocol, honest and multi-target relations, relabelling
+  Signature.lean                    One-key and multi-key signatures, EUF-CMA bounds via VCVio
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
