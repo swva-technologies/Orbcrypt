@@ -20,7 +20,7 @@ are real:
 |-------|-------------|--------|
 | **Phase 0** | Delete the cipher, correct the literature, harden CI, move to the VCVio toolchain | Prerequisite; 1–2 weeks |
 | **Phase 1** | GI ≤ TI (Grochow–Qiao) and GI ≤ PCE (code equivalence), **both directions**, with no hypotheses | ITP 2027 or CPP 2028 paper |
-| **Phase 2** | Generic group-action signatures on VCVio in the core library (Σ-protocol, multi-key + parallel repetition, Fiat–Shamir EUF-CMA bound, canonical-form compression), with the LESS instance in a separate `lean_lib` of this repository that is later extracted to its own repository | Paper (CSF / CCS-workshop / CPP) and upstream PRs to VCVio |
+| **Phase 2** | Generic group-action signatures on VCVio in the core library (Σ-protocol, multi-key + parallel repetition, Fiat–Shamir EUF-CMA bound, canonical-form compression), with the LESS instance in a separate `lean_lib` of this repository, extracted to `torsor-less` at 2H (done) | Paper (CSF / CCS-workshop / CPP) and upstream PRs to VCVio |
 | **Phase 3** | Isogeny protocols in a downstream repository: abstract commutative (effective / restricted effective) action, standard assumptions, CSIDH key exchange, CSI-FiSh on the shared Σ-protocol, then threshold and ring signatures; concrete isogeny mathematics as a separate long-term track | Downstream library; ePrint note on the hidden-group assumption (optional) |
 
 ### 0.1 Repository structure (Adam, 2026-12-11)
@@ -592,8 +592,8 @@ formulation of Persichetti–Santini, ASIACRYPT 2023).
 ### 7.2 Modules (Lake library `TorsorSig`; see D1)
 
 All modules below are in the core except `TorsorSig/Instances/LinearCode.lean`,
-which goes in the separate `LESS` `lean_lib` (§ 0.1) under the path
-`LESS/Instance.lean`.
+which became the `LESS` library (`LESS/Monomial.lean`, `RREF.lean`,
+`Gauss.lean`, `Instance.lean`), now in github.com/swva-technologies/torsor-less.
 
 ```
 TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
@@ -604,7 +604,7 @@ TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
 TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
 TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant (done, one key)
 TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
-TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation (in LESS/Monomial.lean, LESS/Instance.lean; action and relation done, RREF to come)
+TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation (done: torsor-less, LESS/Monomial.lean, RREF.lean, Gauss.lean, Instance.lean)
 TorsorSig/Instances/Toy.lean       S_n on Fin n → Bool; executable sign/verify at toy sizes (tests only; insecure by design)
 ```
 
@@ -866,7 +866,7 @@ commutative action, so it does not wait on formalised isogeny mathematics.
 | D3 | Toolchain bump timing | Right after the Phase 0 cleanup PR, in parallel with Phase 1A |
 | D4 | Venue | ITP 2027 if Phase 1D lands in time, else CPP 2028 |
 | D5 | Cipher history in-tree | Only `docs/HISTORY.md` and `docs/CIPHER_RETROSPECTIVE.md`; git keeps the rest |
-| D6 | One repository or several | Core library here; LESS/MEDS checking and isogeny protocols in downstream repositories (§ 0.1). LESS starts here as a separate `lean_lib` and is extracted at 2H |
+| D6 | One repository or several | Core library here; LESS/MEDS checking and isogeny protocols in downstream repositories (§ 0.1). LESS started here as a separate `lean_lib` and was extracted to `torsor-less` at 2H (done) |
 
 ---
 

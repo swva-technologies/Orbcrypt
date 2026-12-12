@@ -56,6 +56,11 @@ same diff.
 
 ## Signatures (`TorsorSig`, on VCVio)
 
+The LESS instance of these signatures (monomial code equivalence, the RREF
+canonical form, Gauss–Jordan elimination) and its headline declarations are
+in [torsor-less](https://github.com/swva-technologies/torsor-less), in that
+repository's `docs/API_SURFACE.md`.
+
 Paths are relative to `TorsorSig/`. The EUF-CMA theorem is an unconditional
 bound: forgery probability is bounded by the success probability of an
 explicit key-recovery algorithm, with challenge term `2⁻ᵗ` for `t` rounds.
