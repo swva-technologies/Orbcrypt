@@ -516,14 +516,20 @@ example {S : Type} (expand : S → Bool → S) (root : S) {v ℓ : List Bool} (h
         (TorsorSig.SeedTree.seedAt expand root v) (ℓ.drop v.length) :=
   TorsorSig.SeedTree.seedAt_eq_descend_of_cover expand root h
 
--- GGM seed tree: every revealed leaf has a published ancestor (cover completeness).
-example {P : List Bool → Prop} {d : ℕ} {ℓ : List Bool} (hlen : ℓ.length = d) (hP : P ℓ) :
-    ∃ v, TorsorSig.SeedTree.InCover P d v ∧ v <+: ℓ :=
-  TorsorSig.SeedTree.exists_inCover_prefix hlen hP
+-- GGM seed tree: in a prefix-free leaf set, every revealed leaf has a published
+-- ancestor (cover completeness).
+example {L : Set (List Bool)} {P : List Bool → Prop} {ℓ : List Bool}
+    (hL : TorsorSig.SeedTree.PrefixFree L) (hℓ : ℓ ∈ L) (hP : P ℓ) :
+    ∃ v, TorsorSig.SeedTree.InCover L P v ∧ v <+: ℓ :=
+  TorsorSig.SeedTree.exists_inCover_prefix hL hℓ hP
 
 -- GGM seed tree: only revealed leaves have a published ancestor (cover soundness).
-example {P : List Bool → Prop} {d : ℕ} {v ℓ : List Bool}
-    (hv : TorsorSig.SeedTree.InCover P d v) (hpre : v <+: ℓ) (hlen : ℓ.length = d) : P ℓ :=
-  TorsorSig.SeedTree.mem_of_inCover_prefix hv hpre hlen
+example {L : Set (List Bool)} {P : List Bool → Prop} {v ℓ : List Bool}
+    (hv : TorsorSig.SeedTree.InCover L P v) (hℓ : ℓ ∈ L) (hpre : v <+: ℓ) : P ℓ :=
+  TorsorSig.SeedTree.mem_of_inCover_prefix hv hℓ hpre
+
+-- GGM seed tree: the leaves of a complete tree are prefix-free.
+example (d : ℕ) : TorsorSig.SeedTree.PrefixFree (TorsorSig.SeedTree.depthLeaves d) :=
+  TorsorSig.SeedTree.prefixFree_depthLeaves d
 
 end SeedTree
