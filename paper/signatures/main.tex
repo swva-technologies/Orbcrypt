@@ -1,0 +1,392 @@
+\documentclass[sigplan,screen,review]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+
+\usepackage{booktabs}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Mono}{\mathrm{Mon}}
+\newcommand{\canon}{\mathsf{cf}}
+
+\begin{document}
+\sloppy
+
+\title{Machine-Checked Group-Action Signatures: from Sigma Protocols to LESS}
+\subtitle{Draft --- not for distribution}
+
+\author{Adam Hall}
+\affiliation{\institution{SWVA Technologies}\country{USA}}
+
+\begin{abstract}
+Group-action signatures such as LESS and MEDS, both candidates in NIST's call
+for additional post-quantum signatures, are Fiat--Shamir transforms of a
+three-move identification protocol on a group action. We give a
+machine-checked account, in Lean~4 on top of the VCVio framework, of the
+whole generic stack behind these schemes: the group-action
+$\Sigma$-protocol and its four properties; parallel repetition and
+fixed-weight challenges; protocols with $s$ public keys; commitments taken
+modulo a second, commuting action through a canonical form; and EUF-CMA
+bounds in the random-oracle model for each resulting signature. We then
+instantiate the stack with the monomial action on linear codes. There we
+prove that key recovery is \emph{exactly} the monomial code equivalence
+problem, that the reduced row echelon form is a canonical form for change
+of basis, and that a computable Gauss--Jordan elimination computes it. All
+results depend only on Lean's three standard axioms. Along the way we found
+two problems that a type checker does not catch on its own: an
+instantiation whose security hypothesis was vacuous, and an executable
+canonical form whose running time was exponential. We describe both.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A group action $G \times X \to X$ is \emph{hard} for a distribution of
+pairs $(x_0, x_1)$ if, given $(x_0, x_1)$ with $x_1 = g \cdot x_0$, it is
+infeasible to find any $g'$ with $g' \cdot x_0 = x_1$. A
+hard action gives an identification protocol in three moves: the prover
+commits to $y = h \cdot x_0$ for a random $h$, receives a bit $c$, and
+answers $h$ or $h g^{-1}$, which carries $x_c$ to $y$. The
+Fiat--Shamir transform turns this protocol into a signature scheme. LESS
+\cite{less2020,lessfm2021} uses the monomial action on linear codes, MEDS
+\cite{meds2023} the action of $\GL_m \times \GL_n$ on matrix codes, and
+CSI-FiSh \cite{csifish2019} the class-group action on supersingular curves.
+
+The deployed schemes are not the three-move protocol itself. They repeat it
+in parallel with challenges of fixed weight, publish several public keys so
+that a challenge is an index rather than a bit, and send commitments modulo a
+second group action through a canonical form, which shortens signatures
+\cite{lesscanon2023}. Each of these steps changes the security argument:
+the extracted witness, the zero-knowledge simulator, the bound on how well a
+commitment can be predicted, or the hard problem itself.
+
+\paragraph{Contributions.} We formalise this stack in Lean~4
+\cite{lean4} on VCVio \cite{vcvio}, a framework for oracle computations
+whose Fiat--Shamir development proves an EUF-CMA bound for any
+$\Sigma$-protocol from completeness, special soundness, honest-verifier
+zero-knowledge (HVZK) and commitment predictability. Concretely:
+\begin{itemize}
+\item a generic group-action $\Sigma$-protocol with the four properties, and
+  generic parallel repetition and challenge restriction that preserve them
+  (\S\ref{sec:sigma});
+\item a multi-key protocol, whose special soundness extracts a weaker
+  relation than the prover needs. VCVio's theorem uses one relation for
+  both, so we proposed a small generalisation of it upstream, and we prove a
+  random self-reduction that brings the bound back to the two-key problem
+  (\S\ref{sec:multikey});
+\item a canonical-form variant for any pair of commuting actions, with one
+  key or $s$ keys (\S\ref{sec:canonical});
+\item a LESS instance: the monomial group and its action, a proof that key
+  recovery is exactly monomial code equivalence for full-rank generator
+  matrices, uniqueness and existence of the reduced row echelon form (RREF),
+  and a verified, executable Gauss--Jordan elimination
+  (\S\ref{sec:less}).
+\end{itemize}
+Every bound is proved, not assumed. Reading a bound as \emph{security}
+still requires the assumption that the underlying problem is hard on
+average for the key distribution; nothing in the development says that any
+concrete action is hard.
+
+\section{Background: Fiat--Shamir in VCVio}
+\label{sec:background}
+
+VCVio represents a randomised algorithm with oracle access as a term of
+\lean{OracleComp spec $\alpha$}, the free monad over the oracle signature
+\lean{spec}; \lean{ProbComp} is the special case whose only oracle is
+uniform sampling. Its semantics is a measure on outputs, and
+$\Pr[\,\cdot\,]$ is the measure of an event.
+
+A $\Sigma$-protocol for a relation $R \subseteq \mathit{Stmt} \times
+\mathit{Wit}$ is a record of a commitment algorithm, a response function, a
+verifier, a simulator and an extractor. VCVio proves the following bound
+(\lean{FiatShamir.euf\_cma\_bound}). Suppose the protocol is perfectly
+complete and specially sound, has an HVZK simulator with error
+$\zeta$, and every commitment the simulator produces has probability at most
+$\beta$. Let $\mathcal{A}$ be a forger that makes at most $q_S$ signing
+queries and $q_H$ hash queries and succeeds with probability $\varepsilon$.
+All quantities live in $[0,\infty]$ (Lean's \lean{ENNReal}), where
+subtraction is truncated: $a \mathbin{\dot{-}} b = \max(a - b, 0)$. Put
+$\varepsilon' = \varepsilon \mathbin{\dot{-}} q_S\zeta \mathbin{\dot{-}} q_S(q_S + q_H)\beta$. Then
+\[
+  \varepsilon' \cdot \Bigl(\frac{\varepsilon'}{q_H + 1} \mathbin{\dot{-}} \frac{1}{|C|}\Bigr)
+  \;\le\; \Pr[\mathcal{B}^{\mathcal{A}} \text{ finds a witness}],
+\]
+where $C$ is the challenge set and $\mathcal{B}$ is an explicit reduction
+built from the forking lemma. The right-hand side names $\mathcal{B}$: an
+existential over reductions would hold vacuously, since an unbounded
+adversary type admits a witness-finding algorithm by choice.
+
+\section{The Group-Action Sigma Protocol}
+\label{sec:sigma}
+
+Fix a finite group $G$ acting on a set $X$ with decidable equality. A
+statement is a pair $(x_0, x_1)$, a witness is $g$ with $g \cdot x_0 = x_1$,
+and the protocol \lean{gaSigma} is the one of the introduction. Its four
+properties are short proofs:
+\begin{itemize}
+\item completeness: $(h g^{-1}) \cdot x_1 = h \cdot x_0$;
+\item special soundness: from $r_0 \cdot x_0 = y = r_1 \cdot x_1$ the
+  extractor returns $r_1^{-1} r_0$;
+\item perfect HVZK: once the challenge is drawn first, $h \mapsto h g^{-1}$
+  is a bijection of $G$, so the response is uniform and independent of $g$;
+\item predictability: the simulated commitment $r \cdot x_c$ equals a given
+  $y$ for at most $|\mathrm{Stab}(x_c)|$ values of $r$.
+\end{itemize}
+The last point needs care. VCVio's predictability is quantified over
+\emph{all} statements, not just generated ones, so $\beta$ must bound
+$|\mathrm{Stab}(x)|/|G|$ for every $x \in X$. We take a bound $k$ on every
+stabiliser as a hypothesis, and $\beta = k/|G|$.
+
+\paragraph{Parallel repetition.} The deployed schemes run $t$ rounds at
+once. Rather than redo the argument for $t$ rounds, we define three
+combinators on arbitrary $\Sigma$-protocols: the unit protocol, the product
+of two protocols (\lean{sigmaProd}, sharing the statement and witness), and
+reindexing along an equivalence (\lean{sigmaMap}). From these,
+\lean{sigmaParallel $\sigma$ $t$} is $t$ copies with challenges in
+$\mathit{Fin}\ t \to C$. Each combinator preserves all four properties, with
+predictability $\beta^t$, so the $t$-round signature has challenge term
+$2^{-t}$.
+
+\paragraph{Fixed-weight challenges.} LESS uses challenges of fixed weight
+$w$ among $t$ rounds, which shortens signatures, because a zero round can be
+answered with a seed. VCVio's \lean{restrictChallenges} restricts a protocol
+to a challenge subset through an injection. Special soundness survives
+restriction, but HVZK does not in general: the simulator draws the
+challenge uniformly from the full set. We therefore prove the stronger
+\emph{special} HVZK (a simulator that takes the challenge as input), show
+that unit, product and reindexing preserve it, and derive perfect HVZK of the
+restricted protocol. With $\mathit{FixedWeight}\ t\ w$ the challenge term is
+$1/\binom{t}{w}$.
+
+\section{Several Public Keys}
+\label{sec:multikey}
+
+LESS and MEDS publish $s$ keys $x_i = g_i \cdot x_0$ with $g_0 = 1$, and a
+challenge is an index $c \in \mathit{Fin}\ s$: the prover commits to
+$h \cdot x_0$ and answers $h g_c^{-1}$. A single round now has soundness
+error $1/s$ instead of $1/2$.
+
+\paragraph{Two relations.} Two accepting transcripts with challenges
+$c_1 \ne c_2$ yield an element carrying $x_{c_1}$ to $x_{c_2}$, not the whole
+family $(g_i)$. So the protocol has two relations. The \emph{honest}
+relation $g_i \cdot x_0 = x_i$ for all $i$ is what the prover needs and what
+key generation produces. The \emph{multi-target} relation, ``some
+$g_j g_i^{-1}$ carries $x_i$ to $x_j$ with $i \ne j$'', is what special
+soundness extracts and what the reduction must solve. We define the
+protocol \lean{mkSigma} for the multi-target relation and prove completeness
+and HVZK for its relabelling to the honest one (\lean{sigmaRelabel}); since
+no field of a VCVio $\Sigma$-protocol mentions the relation, relabelling
+commutes with parallel repetition and challenge restriction.
+
+\paragraph{A patch to VCVio.} VCVio's \lean{euf\_cma\_bound} uses one
+relation for HVZK, for extraction and for the hard problem, and it asks for
+HVZK on every pair in that relation. A multi-target witness does not let
+anyone run the honest prover, so HVZK on the multi-target relation is false.
+We generalised the theorem: \lean{euf\_cma\_bound\_of\_hvzkOn} asks for HVZK
+only on pairs that key generation can output (\lean{supportRel}), and
+\lean{perfectlyCorrect\_of\_perfectlyCompleteOn} does the same for
+correctness. The change is small and backwards compatible for users of the
+old statement. It is proposed upstream; until it merges, the development pins
+a fork that carries it.
+
+\paragraph{Sparse challenges.} The LESS challenge chooses $w$ of the $t$
+rounds and, for each, a nonzero key. We define this set
+(\lean{SparseChallenge t w n}, with $n+1$ keys), prove it has
+$\binom{t}{w} n^w$ elements, and embed it into
+$\mathit{Fin}\ t \to \mathit{Fin}\ (n+1)$. Restriction and special HVZK from
+\S\ref{sec:sigma} then give \lean{mkSignatureSparse\_euf\_cma\_bound} with
+challenge term $1/(\binom{t}{w} n^w)$.
+
+\paragraph{Back to two keys.} The multi-target problem might be easier than
+the two-key problem, since the adversary has $\binom{s}{2}$ targets. A
+random self-reduction shows that it is easier by at most a factor of $2$
+(\lean{mkSelfReduction\_bound}). Given $(x_0, x_1)$, the reduction draws a
+bit $b_i$ for each key and publishes $g_i g_0^{-1} \cdot y_i$, where $y_i$
+is $x_1$ if $b_i$ holds and $i \ne 0$, and $x_0$ otherwise. Because $x_1$
+lies in the orbit of $x_0$, the published keys are distributed exactly as in
+honest key generation, whatever the bits, so the adversary's view is
+independent of them. A collision between two keys with different bits gives
+a relation between $x_0$ and $x_1$, and for each pair $i \ne j$ the bits
+differ with probability $1/2$. Composing with the previous bound puts the
+multi-key signatures on the same problem as the one-key signature.
+
+\section{Commitments Modulo a Second Action}
+\label{sec:canonical}
+
+In LESS a commitment is a code, not a generator matrix: two generator
+matrices of the same code differ by an invertible change of basis, and the
+signer sends a canonical generator matrix, its systematic or reduced row
+echelon form \cite{lesscanon2023}. We state this for any second group $H$
+acting on $X$, with the two actions commuting, and any canonical form
+$\canon$: a function $X \to X$ with $\canon(x) \in H \cdot x$ and
+$\canon(x) = \canon(y)$ exactly when $x$ and $y$ have the same $H$-orbit.
+
+The relation becomes ``$g \cdot x_0$ lies in the $H$-orbit of $x_1$'', or
+$\canon(g \cdot x_0) = \canon(x_1)$. The prover commits to
+$\canon(h \cdot x_0)$, and the verifier checks
+$\canon(r \cdot x_c) = y$. Every proof reduces to one lemma: since the
+actions commute, $G$ permutes the $H$-orbits, so
+\[
+  \canon(g \cdot x) = \canon(g \cdot y) \iff \canon(x) = \canon(y)
+\]
+(\lean{canon\_smul\_eq\_canon\_smul\_iff}).
+Predictability changes in a way that matters for parameters: the
+simulated commitment $\canon(r \cdot x)$ hits a given value for a coset of
+$\{g \mid g \cdot x \in H \cdot x\}$, so $\beta = k/|G|$ with $k$ bounding
+that set rather than the stabiliser. For codes it is the monomial
+automorphism group of the code. Codes with large automorphism groups are weak
+keys, and the bound says so.
+
+The $s$-key canonical protocol \lean{mkCanonSigma} combines this with
+\S\ref{sec:multikey}. Its public keys are canonical forms
+$\canon(g_i \cdot x_0)$, as LESS publishes generator matrices in systematic
+form, and its multi-target relation asks for $i \ne j$ and $g$ with
+$g \cdot x_i \in H \cdot x_j$. The resulting bound
+\lean{mkCanonSignatureSparse\_euf\_cma\_bound} has the shape of LESS:
+$n + 1$ canonical keys, canonical commitments and sparse challenges.
+
+\section{The LESS Instance}
+\label{sec:less}
+
+The instance lives in a separate library, \lean{LESS}, which the core never
+imports.
+
+\paragraph{The action.} The monomial group $\Mono_n(\Fq)$ consists of pairs
+of a permutation of the $n$ coordinates and a vector of $n$ units, with the
+semidirect product law. It acts on $k \times n$ generator matrices by
+permuting and scaling columns, and $\GL_k(\Fq)$ acts by left
+multiplication. The two actions commute. The row space of $g \cdot M$ is the
+image of the row space of $M$ under the monomial map of $g$, and the row
+space of $A \cdot M$ is that of $M$.
+
+\paragraph{A vacuous hypothesis.} Our first instance took $X$ to be all
+$k \times n$ matrices. It type-checked, and every theorem was proved. But
+the zero matrix is fixed by every monomial element, so the hypothesis ``at
+most $k$ elements $g$ keep $g \cdot M$ in the $\GL$-orbit of $M$, for every
+$M$'' forces $k \ge |\Mono_n|$, hence $\beta \ge 1$, and the bound says
+nothing. An automated reviewer flagged it before it merged. The instance is
+now on full-rank matrices (\lean{FullRank F k n}), which both actions
+preserve; there the hypothesis bounds the monomial automorphism group of a
+code, which has at least $q - 1$ elements (the scalars) and is small for
+random codes. The lesson generalises: a hypothesis quantified over
+\emph{every} point of a space must be checked against degenerate points.
+
+\paragraph{Key recovery is code equivalence.} One direction is immediate: a
+witness carries the code of $M_0$ onto the code of $M_1$ by a monomial map.
+For the converse, two full-rank matrices with the same row space differ by
+an element of $\GL_k$: each row of one is a combination of the rows of the
+other, giving $C$ and $D$ with $CM = N$ and $DN = M$, and linear
+independence of the rows forces $DC = CD = 1$. So for full-rank keys
+\begin{multline*}
+  (\exists g,\ \canon(g \cdot M_0) = \canon(M_1)) \iff {} \\
+  \text{the codes of } M_0, M_1 \text{ are monomially equivalent},
+\end{multline*}
+and with $s$ keys the multi-target relation holds exactly when two of the
+public codes are monomially equivalent. Combined with our earlier
+reduction from graph isomorphism to monomial code equivalence, this places the
+LESS key-recovery problem in a fully mechanised chain, for worst-case
+instances only; nothing here is evidence of average-case hardness.
+
+\paragraph{The reduced row echelon form.} A matrix $R$ is in RREF with
+pivots $p$ when $p$ is strictly increasing, column $p_j$ is the $j$-th unit
+vector and row $i$ vanishes before $p_i$. Call $c$ a \emph{leading column}
+of a code if some code vector's first nonzero entry is at $c$. We prove:
+\begin{itemize}
+\item the pivots of an RREF matrix are exactly the leading columns of its
+  code, so two RREF matrices with the same row space have the same pivots,
+  and then each row of one, written in the rows of the other, has the pivot
+  entries as coefficients; hence they are equal;
+\item every code of dimension $k$ has exactly $k$ leading columns, and
+  restricting code vectors to them is a linear isomorphism onto
+  $\Fq^{k}$; row $i$ of the RREF is the preimage of the $i$-th unit
+  vector.
+\end{itemize}
+Uniqueness and existence give \lean{rrefCanonicalForm}, a canonical form
+for $\GL_k$ on full-rank matrices, defined by choice.
+
+\paragraph{Gauss--Jordan elimination.} By uniqueness, any algorithm that
+outputs an RREF matrix with the right row space computes
+\lean{rrefCanonicalForm}. \lean{gaussJordan} processes columns left to
+right, keeping a list of pivot rows with their pivot columns and a list of
+remaining rows. A loop invariant (\lean{ElimInv}) records that the rows span
+the code, that remaining rows vanish on processed columns, and that pivot
+rows have the RREF shape; at the end the remaining rows are zero, and the
+pivot rows, being independent and spanning a code of dimension $k$, number
+exactly $k$. This gives \lean{gaussJordan\_eq\_rref} and a computable
+canonical form.
+
+\paragraph{An exponential implementation.} The first version kept rows as
+functions $\mathit{Fin}\ n \to F$, matching \lean{Matrix}. It was proved
+correct and took over a minute on a $6 \times 6$ identity matrix. The
+compiler compiles a definition whose type is a function at its full arity,
+so a row built from an array in its body rebuilt the array on every entry
+read, and each elimination step re-evaluated all the previous ones. We kept
+the function-valued loop as the specification and added an executable loop
+whose rows are vectors backed by arrays, with a lemma
+(\lean{view\_elimUpToVec}) that it computes the same rows. The correctness
+proof did not change, and $40 \times 40$ inputs now take milliseconds.
+Verified code is not necessarily usable code; a specification that is
+pleasant to reason about can need a separate, proved-equal implementation.
+
+\section{Engineering}
+\label{sec:engineering}
+
+The signature library and the LESS instance are about 4{,}100 lines of Lean
+in 13 files, on Lean~4.36, Mathlib, and VCVio. They build on the
+group-action and code-equivalence parts of a larger library of mechanised
+isomorphism reductions. Continuous integration enforces the following:
+\begin{itemize}
+\item \emph{axioms}: every constant depends only on \lean{propext},
+  \lean{Classical.choice} and \lean{Quot.sound}; no \lean{sorry}, no
+  \lean{axiom}, no \lean{native\_decide};
+\item \emph{statement freeze}: each headline theorem is restated in a
+  separate file with its full type, so that a change to a statement
+  shows up in review;
+\item \emph{hypothesis consumption}: a script rejects theorems whose
+  proofs never mention a named hypothesis, which catches a class of
+  statements that prove less than they appear to;
+\item \emph{naming}: declaration names describe content, not the history
+  of the development. By project policy (enforced in review, not by a
+  script), names of security properties are reserved for declarations that
+  prove them.
+\end{itemize}
+None of these checks would have caught the vacuous hypothesis of
+\S\ref{sec:less}: the hypothesis was used, and it was satisfiable; it was
+just only satisfiable with a useless bound. A reviewer reading the
+instance against the scheme did catch it, and the experience argues for
+reviewing hypotheses of security theorems the way one reviews definitions.
+
+\section{Related Work}
+\label{sec:related}
+
+Sigma protocols and commitment schemes have been formalised in Isabelle/HOL
+with CryptHOL \cite{crypthol2017,cryptholsigma}, and Fiat--Shamir and the forking lemma
+in VCVio \cite{vcvio}, on which we build. EasyCrypt has been used for many
+game-based proofs, including signature schemes
+\cite{easycrypt}. Cryptographic group actions as a framework are due to
+Alamati et al.\ \cite{groupactions2020}. LESS \cite{less2020,lessfm2021}
+and its canonical-form variant \cite{lesscanon2023}, and MEDS
+\cite{meds2023,medsspec2023}, are the schemes we target. To our knowledge this is the
+first machine-checked treatment of multi-key group-action signatures, of
+commitments modulo a canonical form, and of the LESS key-recovery problem.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+The generic stack behind LESS and MEDS is now machine-checked, down to an
+executable canonical form. Three steps remain between this development and
+checking a submission. The first is seed-tree compression of responses,
+which changes what a signature contains but not the protocol. The second is
+a byte-level specification layer that follows the submission's encodings. The
+third is MEDS, whose action of $\GL_m \times \GL_n$ on matrix codes fits the
+same interface. The LESS instance will move to its own repository, pinned to
+a tagged release of the core library.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
