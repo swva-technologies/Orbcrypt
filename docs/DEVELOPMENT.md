@@ -169,7 +169,10 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   maximal subtree all of whose leaves are revealed. `seedAt_eq_descend_of_cover`
   shows re-expanding a published node recovers every leaf below it;
   `exists_inCover_prefix` and `mem_of_inCover_prefix` show the published cover
-  reaches the revealed leaves and no others. The module is generic (no codes,
+  reaches the revealed leaves and no others. The leaves are any prefix-free
+  set of paths (`PrefixFree`): the paths of one length for a complete tree
+  (`depthLeaves`), or of several lengths for the truncated trees LESS uses
+  when the number of rounds is not a power of two. The module is generic (no codes,
   no concrete expansion): the concrete truncated layout, SHAKE expansion with
   salt and node-index domain separation, and byte encoding are the downstream
   `torsor-less` instance. The reference signer bumps a round's leaf seed and

@@ -91,6 +91,6 @@ hard for the key distribution.
 | `TorsorSig.mkCanonSignature_perfectlyComplete`, `mkCanonSignature_euf_cma_bound` (challenge term `s⁻ᵗ`), `mkCanonSignatureSparse_perfectlyComplete`, `mkCanonSignatureSparse_euf_cma_bound` (the LESS shape: `n + 1` canonical keys, canonical commitments, challenge term `1 / (C(t, w) · n ^ w)`) | `Signature.lean` | Proved (a bound on the multi-target problem modulo `H`) |
 | `TorsorSig.mkSelfReduction_bound` (multi-target success ≤ 2 · two-key success of the named reduction `mkSelfReduction`) | `MultiTarget.lean` | Proved |
 | `TorsorSig.mkSignature_euf_cma_twoKey_bound`, `mkSignatureSparse_euf_cma_twoKey_bound` (the multi-key bounds on the two-key problem of `gaGenerable`, factor `2`) | `MultiTarget.lean` | Proved (a bound on the two-key problem, as for `gaSignature`) |
-| `TorsorSig.SeedTree.descend_append`, `seedAt_eq_descend_of_cover`, `exists_inCover_prefix`, `mem_of_inCover_prefix` (GGM seed tree: rebuilding from the published maximal-full-subtree cover recovers the seed of every revealed leaf and of no other leaf) | `SeedTree.lean` | Proved |
+| `TorsorSig.SeedTree.descend_append`, `seedAt_eq_descend_of_cover`, `exists_inCover_prefix`, `mem_of_inCover_prefix`, `prefixFree_depthLeaves` (GGM seed tree over any prefix-free leaf set, complete or truncated: rebuilding from the published maximal-full-subtree cover recovers the seed of every revealed leaf and of no other leaf) | `SeedTree.lean` | Proved |
 
 No declaration listed here is Statement only.
