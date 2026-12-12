@@ -7,3 +7,5 @@
 | 2026-12-11 | New direction adopted: mechanised isomorphism reductions and verified group-action signatures. Plan: `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`. |
 | 2026-12-11 | Cipher code, GAP prototype, cipher documentation and per-workstream changelogs removed. Everything removed remains available in git history at `e7e289b`. |
 | 2026-12-11 | Project renamed Torsor (D1). The Lean library, module root and namespace are `TorsorLib`, since Mathlib already has a `Torsor` class. Downstream repositories will be named `torsor-*`. |
+| 2026-12-11 | Signatures paper draft added under `paper/signatures/` (milestone 2G). |
+| 2026-12-11 | The LESS instance (monomial code equivalence, RREF canonical form, verified Gauss–Jordan elimination, LESS signatures) moved to its own repository, github.com/swva-technologies/torsor-less, which requires this one at a pinned commit (milestone 2H). |

@@ -33,9 +33,9 @@ Torsor is a Lean 4 / Mathlib development with two goals. Its Lean library is
 **Structure.** This repository is the core library: the group-action
 interface and assumptions, the generic Σ-protocol and Fiat–Shamir results,
 and the isomorphism reductions. Applications go in downstream repositories
-that depend on it. LESS/MEDS specification checking starts here as a separate
-`lean_lib` and moves to its own repository once the core interfaces are
-stable. Isogeny protocols (CSIDH key exchange, CSI-FiSh, threshold and ring
+that depend on it. The LESS instance (monomial code equivalence, the RREF
+canonical form, verified Gauss–Jordan elimination) is in
+[`torsor-less`](https://github.com/swva-technologies/torsor-less). Isogeny protocols (CSIDH key exchange, CSI-FiSh, threshold and ring
 signatures) will be built in a separate repository against a tagged release.
 
 The plan, with milestones, module structure and risks, is
@@ -66,10 +66,8 @@ Zero `sorry`, zero custom axioms. Every declaration depends only on
 | The same with LESS-style fixed-weight challenges (weight-`w` subsets of `t` rounds), challenge term `1 / C(t, w)`; HVZK via special HVZK | `TorsorSig.gaSignatureFixedWeight_euf_cma_bound` | Proved, with the same caveat |
 | Multi-key signatures (`s` public keys, challenges `Fin t → Fin s`), challenge term `s⁻ᵗ`; and the LESS shape (`n + 1` keys, `w` rounds each opened against a nonzero key), challenge term `1 / (C(t, w) · nʷ)` | `TorsorSig.mkSignature_euf_cma_bound`, `mkSignatureSparse_euf_cma_bound` | Proved (VCVio is pinned to a fork carrying the generated-key HVZK patch until it merges upstream); it bounds forgery by the multi-target problem (find an element carrying one public key to another), so security is under the assumption that this is hard |
 | Signatures whose commitments are canonical forms under a second, commuting action `H` (as LESS commits to a code up to a change of basis), `t` rounds and fixed weight | `TorsorSig.canonSignature_euf_cma_bound`, `canonSignatureFixedWeight_euf_cma_bound` | Proved; security is under the assumption that finding `g` with `g • x₀` in the `H`-orbit of `x₁` is hard for the key distribution |
-| LESS instance, one key: the monomial group acting on full-rank `k × n` generator matrices, commitments modulo change of basis (`GL k`); key recovery is exactly monomial equivalence of the two codes | `LESS.lessSignature_euf_cma_bound`, `lessSignatureFixedWeight_euf_cma_bound`, `exists_canonRel_iff_areMonomialEquivalentLinear` | Proved; security is under the assumption that monomial code equivalence is hard for the key distribution |
-| The reduced row echelon form is a canonical form for change of basis on full-rank generator matrices (unique, and exists for every code) | `LESS.IsRREFWith.eq_of_rowSpace_eq`, `LESS.exists_isRREFWith_rowSpace_eq`, `LESS.rrefCanonicalForm` | Proved |
-| Gauss–Jordan elimination computes the RREF, giving a computable canonical form | `LESS.FullRank.gaussJordan_eq_rref`, `LESS.gaussJordanCanonicalForm` | Proved |
-| The LESS shape: `n + 1` public keys given as canonical forms, canonical commitments, `w` rounds each opened against a nonzero key; for codes, key recovery is finding two monomially equivalent public codes | `TorsorSig.mkCanonSignatureSparse_euf_cma_bound`, `LESS.lessSignatureMultiKey_euf_cma_bound`, `LESS.exists_mkCanonCollision_iff` | Proved; security is under the assumption that this multi-target code equivalence problem is hard for the key distribution |
+| The LESS shape: `n + 1` public keys given as canonical forms, canonical commitments, `w` rounds each opened against a nonzero key | `TorsorSig.mkCanonSignatureSparse_euf_cma_bound` | Proved; security is under the assumption that the multi-target problem modulo `H` is hard for the key distribution |
+| LESS instance: monomial code equivalence, the RREF canonical form, verified Gauss–Jordan elimination, one-key and multi-key LESS bounds | in [torsor-less](https://github.com/swva-technologies/torsor-less) | See that repository's status table |
 | Random self-reduction: the multi-target problem is at most twice as easy as the two-key problem (given `(x₀, g • x₀)`, find `g'` with `g' • x₀ = g • x₀`), so the multi-key bounds hold on the same problem as the one-key signature | `TorsorSig.mkSelfReduction_bound`, `mkSignature_euf_cma_twoKey_bound`, `mkSignatureSparse_euf_cma_twoKey_bound` | Proved; security is under the assumption that the two-key problem is hard for the key distribution |
 
 "Proved" means no hypotheses beyond the theorem's arguments. "Statement
@@ -100,7 +98,6 @@ TorsorLib/GroupAction/      orbits, stabilisers, canonical forms, invariants
 TorsorLib/Hardness/         codeword-set equivalence, GL³ tensor action,
                            Petrank–Roth and Grochow–Qiao encoders and proofs
 TorsorSig/                 group-action Σ-protocols and Fiat–Shamir signatures (VCVio)
-LESS/                      LESS instance: monomial action, RREF, Gauss–Jordan
 paper/signatures/          draft paper on the signature library
 scripts/                   environment setup, axiom audit, statement freeze,
                            hypothesis-consumption gate

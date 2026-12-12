@@ -8,7 +8,6 @@
 
 import TorsorLib
 import TorsorSig
-import LESS
 
 /-!
 # Headline statement freeze
@@ -510,53 +509,3 @@ example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
   TorsorSig.mkCanonSignatureSparse_euf_cma_bound G X cf n k hk base M t w adv qS qH hQ
 
 end Canonical
-
-section LESSInstance
-
-example (F : Type) [Field F] {k n : ℕ} {R R' : Matrix (Fin k) (Fin n) F}
-    (hR : LESS.IsRREF R) (hR' : LESS.IsRREF R') (h : LESS.rowSpace R = LESS.rowSpace R') :
-    R = R' := by
-  obtain ⟨p, hp⟩ := hR
-  obtain ⟨p', hp'⟩ := hR'
-  exact hp.eq_of_rowSpace_eq hp' h
-
-example (F : Type) [Field F] (k n : ℕ) (V : Submodule F (Fin n → F))
-    (hV : Module.finrank F V = k) :
-    ∃ R : Matrix (Fin k) (Fin n) F, ∃ p, LESS.IsRREFWith R p ∧ LESS.rowSpace R = V :=
-  LESS.exists_isRREFWith_rowSpace_eq V hV
-
-example (F : Type) [Field F] (k n : ℕ) (M : LESS.FullRank F k n) :
-    LESS.IsRREF ((LESS.rrefCanonicalForm : TorsorLib.CanonicalForm (GL (Fin k) F)
-      (LESS.FullRank F k n)).canon M).1 :=
-  LESS.isRREF_rref M
-
-example (F : Type) [Field F] [DecidableEq F] (k n : ℕ) (M : LESS.FullRank F k n) :
-    M.gaussJordan = LESS.rref M :=
-  LESS.FullRank.gaussJordan_eq_rref M
-
-example (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
-    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
-    {M₀ M₁ : LESS.FullRank F k n} {g : LESS.Monomial (Fin n) F}
-    (h : TorsorSig.canonRel (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf
-      (M₀, M₁) g = true) :
-    TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
-  LESS.areMonomialEquivalentLinear_of_canonRel F k n cf h
-
-example (F : Type) [Field F] [DecidableEq F] (k n : ℕ)
-    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
-    {M₀ M₁ : LESS.FullRank F k n} :
-    (∃ g, TorsorSig.canonRel (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf
-      (M₀, M₁) g = true) ↔
-      TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace M₀.1) (LESS.rowSpace M₁.1) :=
-  LESS.exists_canonRel_iff_areMonomialEquivalentLinear F k n cf
-
-example (F : Type) [Field F] [DecidableEq F] (k n : ℕ)
-    (cf : TorsorLib.CanonicalForm (GL (Fin k) F) (LESS.FullRank F k n))
-    (s : ℕ) [NeZero s] (Ms : Fin s → LESS.FullRank F k n) :
-    (∃ gs, TorsorSig.mkCanonCollision (LESS.Monomial (Fin n) F) (LESS.FullRank F k n) cf s
-      Ms gs = true) ↔
-      ∃ i j : Fin s, i ≠ j ∧
-        TorsorLib.AreMonomialEquivalentLinear (LESS.rowSpace (Ms i).1) (LESS.rowSpace (Ms j).1) :=
-  LESS.exists_mkCanonCollision_iff F k n cf s Ms
-
-end LESSInstance

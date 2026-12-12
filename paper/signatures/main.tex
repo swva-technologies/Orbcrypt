@@ -336,7 +336,8 @@ pleasant to reason about can need a separate, proved-equal implementation.
 \label{sec:engineering}
 
 The signature library and the LESS instance are about 4{,}100 lines of Lean
-in 13 files, on Lean~4.36, Mathlib, and VCVio. They build on the
+in 13 files, on Lean~4.36, Mathlib, and VCVio; the LESS instance is a
+separate repository that depends on the core. They build on the
 group-action and code-equivalence parts of a larger library of mechanised
 isomorphism reductions. Continuous integration enforces the following:
 \begin{itemize}
@@ -383,8 +384,8 @@ checking a submission. The first is seed-tree compression of responses,
 which changes what a signature contains but not the protocol. The second is
 a byte-level specification layer that follows the submission's encodings. The
 third is MEDS, whose action of $\GL_m \times \GL_n$ on matrix codes fits the
-same interface. The LESS instance will move to its own repository, pinned to
-a tagged release of the core library.
+same interface. The LESS instance lives in its own repository, which pins
+a commit of the core library.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

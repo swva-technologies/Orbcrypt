@@ -140,24 +140,11 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   LESS, the automorphism group of the code). `canonSignature` and
   `canonSignatureFixedWeight` carry the one-key bounds over.
 
-- the LESS instance (`lean_lib LESS`, `LESS/Monomial.lean`,
-  `LESS/Instance.lean`): `Monomial ι F` is the group `(ι → Fˣ) ⋊ Perm ι`
-  acting on the rows of `k × n` generator matrices by `monoCode`, commuting
-  with `GL k F` acting on the left. `rowSpace (g • M)` is the `monoCode` image
-  of `rowSpace M` and `rowSpace (A • M) = rowSpace M`, so a key-recovery
-  witness for `canonSigma` on this action is a monomial equivalence of the two
-  codes (`areMonomialEquivalentLinear_of_canonRel`). The scheme takes the
-  canonical form as a parameter; `LESS/RREF.lean` supplies the RREF.
-  The space is `FullRank F k n` (row space of dimension `k`), which both
-  actions preserve: over all matrices the predictability hypothesis would be
-  vacuous, since the zero matrix is fixed by every monomial element. On full
-  rank matrices the bound `b` is the size of the code's monomial automorphism
-  group, which is at least `q - 1` (scalar multiples).
-
-  Conversely (`exists_canonRel_iff_areMonomialEquivalentLinear`), two
-  full-rank matrices whose codes are monomially equivalent have a witness:
-  bases of the same code differ by `GL` (`exists_gl_smul_eq_of_rowSpace_eq`).
-  So key recovery is exactly the LESS code equivalence problem.
+- the LESS instance lives in the downstream repository `torsor-less`
+  (github.com/swva-technologies/torsor-less): the monomial group acting on
+  full-rank generator matrices, the reduced row echelon form as the canonical
+  form for change of basis, verified Gauss–Jordan elimination, and the proof
+  that key recovery is exactly monomial code equivalence.
 
 - the LESS shape (`TorsorSig/Sigma/CanonicalMultiKey.lean`): `mkCanonSigma`
   combines several keys with canonical commitments. The public keys are
@@ -167,24 +154,8 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   `mkCanonSignature` and `mkCanonSignatureSparse` (`n + 1` keys, sparse
   challenges) carry the multi-key bounds over, through
   `FiatShamir.euf_cma_bound_of_hvzkOn` as for `mkSignature`. For codes,
-  `LESS.exists_mkCanonCollision_iff` says the multi-target relation is
-  exactly "two of the public codes are monomially equivalent", and
-  `lessSignatureMultiKey_euf_cma_bound` is the multi-key LESS bound.
-
-- the reduced row echelon form (`LESS/RREF.lean`): `IsRREFWith R p` (strictly
-  increasing pivots `p`, unit pivot columns, zeros before each pivot). The
-  pivots are the leading columns of the code (`leadSet_rowSpace`), so two RREF
-  matrices with the same row space are equal (`eq_of_rowSpace_eq`); every
-  `k`-dimensional code has one, built from the restriction of the code to its
-  leading columns, which is an isomorphism (`exists_isRREFWith_rowSpace_eq`).
-  `rrefCanonicalForm` is the resulting canonical form. It is defined by
-  choice; `rref_eq_of_isRREF` says any algorithm whose output is in RREF with
-  the right row space computes it. `LESS/Gauss.lean` supplies the algorithm:
-  `gaussJordan` processes columns left to right, keeping pivot rows with
-  their pivot columns and the remaining rows; its loop invariant (`ElimInv`)
-  gives RREF and the same row space for full-rank input, so
-  `FullRank.gaussJordan_eq_rref` holds and `gaussJordanCanonicalForm` is a
-  computable canonical form.
+  `torsor-less` proves that the multi-target relation is exactly "two of the
+  public codes are monomially equivalent".
 
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen

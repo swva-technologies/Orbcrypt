@@ -26,10 +26,10 @@ The two goals:
 2. **Verified group-action signatures**: LESS-style identification and
    Fiat–Shamir signatures on group actions, built on VCVio.
 
-This repository is the core library. LESS/MEDS specification checking is
-developed here in a separate `lean_lib` and later extracted; isogeny protocols
-go in a downstream repository (plan § 0.1). Core modules never import those
-libraries.
+This repository is the core library. The LESS instance lives in the
+downstream repository `torsor-less`, which pins a commit of this one; isogeny
+protocols go in another downstream repository (plan § 0.1). Nothing here
+imports a downstream repository.
 
 Torsor began as Orbcrypt, a symmetric cipher (HGOE). **The cipher is broken** and its
 code was removed in December 2026; see `docs/CIPHER_RETROSPECTIVE.md`. Do not
@@ -47,7 +47,7 @@ challenge sets, and EUF-CMA bounds for the `t`-round and fixed-weight
 Fiat–Shamir signatures, with one key or `s` keys (the LESS shape), and a
 random self-reduction that puts the `s`-key bounds on the two-key problem, and
 the canonical-form variant (commitments modulo a second action, as in LESS),
-with one key or `s` keys. The `LESS` library instantiates these for linear
+with one key or `s` keys. `torsor-less` instantiates these for linear
 codes, where key recovery is exactly monomial code equivalence. The
 multi-key bounds need a VCVio patch (HVZK on generated keys only) that is
 proposed upstream; until it merges, VCVio is pinned to the
@@ -66,7 +66,7 @@ For state, see:
 ./scripts/setup_lean_env.sh     # elan, Lean toolchain, SHA-256 verified
 source ~/.elan/env
 lake exe cache get              # Mathlib build cache (blocked in some cloud sessions)
-lake build                      # all libraries (TorsorLib, TorsorSig, LESS)
+lake build                      # both libraries (TorsorLib, TorsorSig)
 lake build TorsorLib            # reductions only, without VCVio
 lake build TorsorLib.Hardness.PetrankRoth   # one module
 lake env lean scripts/AxiomAudit.lean
@@ -87,7 +87,7 @@ from source; CI on GitHub Actions is the source of truth for merges.
 
 Before committing any `.lean` file, build that module:
 `lake build <Module.Path>`. `lake build` alone only covers modules reachable
-from `TorsorLib.lean`, `TorsorSig.lean` and `LESS.lean`. `TorsorSig` imports VCVio;
+from `TorsorLib.lean` and `TorsorSig.lean`. `TorsorSig` imports VCVio;
 `TorsorLib` must never import VCVio or `TorsorSig`.
 
 ## Source layout
@@ -126,12 +126,6 @@ TorsorSig/
   Sigma/CanonicalMultiKey.lean      Multi-key protocol modulo H: the LESS shape
   Signature.lean                    One-key, multi-key and canonical-form signatures, EUF-CMA bounds
   MultiTarget.lean                  Random self-reduction: two-key problem ≤ multi-target problem
-LESS.lean                            Root import file of the LESS instance (separate lean_lib, later extracted)
-LESS/
-  Monomial.lean                     Monomial group, its action on generator matrices, GL_k action, row spaces, full rank
-  RREF.lean                         Reduced row echelon form: uniqueness, existence, canonical form for GL_k
-  Gauss.lean                        Gauss–Jordan elimination, proved to compute the RREF
-  Instance.lean                     LESS signatures, one key and several; key recovery is monomial code equivalence
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant
@@ -405,13 +399,13 @@ speed.
 
 CI (`.github/workflows/lean4-build.yml`) runs:
 
-1. `lake build TorsorLib TorsorSig LESS`.
+1. `lake build TorsorLib TorsorSig`.
 2. Comment-aware no-`sorry` grep.
 3. No `axiom` declarations.
 4. `lake-manifest.json` drift check.
 5. Hypothesis-consumption gate (`scripts/audit_hypothesis_consumption.py`).
-6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `TorsorLib.*`,
-   `TorsorSig.*` and `LESS.*` constant depends only on `propext`, `Classical.choice`,
+6. Axiom audit (`lake env lean scripts/AxiomAudit.lean`): every `TorsorLib.*`
+   and `TorsorSig.*` constant depends only on `propext`, `Classical.choice`,
    `Quot.sound`.
 7. Headline statement freeze (`lake env lean scripts/HeadlineStatements.lean`).
 8. Naming rule on declarations added by the pull request.
