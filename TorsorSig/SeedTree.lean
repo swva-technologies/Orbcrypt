@@ -66,9 +66,11 @@ def descend (expand : S → Bool → S) (s : S) : List Bool → S
   | [] => s
   | b :: bs => descend expand (expand s b) bs
 
+/-- Following the empty path leaves the seed unchanged. -/
 @[simp] lemma descend_nil (expand : S → Bool → S) (s : S) :
     descend expand s [] = s := rfl
 
+/-- Following `b :: bs` expands once along `b`, then follows `bs`. -/
 lemma descend_cons (expand : S → Bool → S) (s : S) (b : Bool) (bs : List Bool) :
     descend expand s (b :: bs) = descend expand (expand s b) bs := rfl
 
@@ -86,6 +88,8 @@ the values at the depth-`d` leaves. -/
 def seedAt (expand : S → Bool → S) (root : S) (ℓ : List Bool) : S :=
   descend expand root ℓ
 
+/-- The seed below node `p` along `q` is obtained by descending from `p`'s
+seed: `descend_append` for `seedAt`. -/
 lemma seedAt_append (expand : S → Bool → S) (root : S) (p q : List Bool) :
     seedAt expand root (p ++ q) = descend expand (seedAt expand root p) q := by
   simp only [seedAt, descend_append]
