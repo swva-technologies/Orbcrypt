@@ -7,8 +7,8 @@ LESS instance (`LESS`).
 - `main.tex`: the draft, in the ACM `acmart` class (`sigplan`), the format
   of CPP. Switch the class if another venue is chosen; the plan lists CSF, a
   CCS workshop and CPP.
-- `refs.bib`: the bibliography. Entries marked `check` must be verified
-  against the published versions before submission.
+- `refs.bib`: the bibliography, checked against the published versions
+  (December 2026).
 
 Build with `latexmk -pdf main.tex` (needs TeX Live with `acmart`).
 
