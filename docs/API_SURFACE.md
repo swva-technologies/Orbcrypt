@@ -73,18 +73,15 @@ hard for the key distribution.
 | `TorsorSig.gaSigma_speciallySound` | `Sigma/Basic.lean` | Proved |
 | `TorsorSig.gaSigma_perfectHVZK` (simulator `gaSimTranscript`) | `Sigma/Basic.lean` | Proved |
 | `TorsorSig.gaSigma_simCommitPredictability` (`β = k / \|G\|` when every stabiliser has at most `k` elements) | `Sigma/Basic.lean` | Proved |
-| `TorsorSig.sigmaParallel_perfectlyComplete`, `_speciallySound`, `_perfectHVZK` (any Σ-protocol, `t` copies) | `Sigma/Parallel.lean` | Proved |
-| `TorsorSig.sigmaParallel_simCommitPredictability` (`β ↦ β ^ t`) | `Sigma/Parallel.lean` | Proved |
-| `TorsorSig.sigmaProd_*`, `TorsorSig.sigmaMap_*`, `TorsorSig.sigmaUnit_*` (the same four properties for side-by-side composition, renaming and the trivial protocol) | `Sigma/Parallel.lean` | Proved |
-| `TorsorSig.restrictChallenges_perfectHVZK`, `restrictChallenges_simCommitPredictability` (special HVZK ⇒ HVZK for any restricted challenge set) | `Sigma/SpecialHVZK.lean` | Proved |
-| `TorsorSig.sigmaParallel_specialHVZK`, `parallelSpecialSim_specialPredictability` (and the `sigmaUnit`/`sigmaProd`/`sigmaMap` versions) | `Sigma/SpecialHVZK.lean` | Proved |
+| Products, transport along equivalences and `t`-fold parallel repetition of Σ-protocols, preserving the four properties (`β ↦ β ^ t`); special HVZK, its preservation, and perfect HVZK for any restricted challenge set (`ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges`) | VCVio `CryptoFoundations/SigmaProtocol/Parallel.lean`, `SpecialHVZK.lean` (moved there from this repository; on the fork) | Proved (in VCVio) |
+| `TorsorSig.parallel_perfectlyComplete`, `parallel_perfectHVZK`, `parallel_simCommitPredictability`, `parallel_specialHVZK`, `parallel_specialSimCommitPredictability` (VCVio's results restated for the Σ-protocol `SigmaProtocol.parallel σ t`) | `Sigma/Parallel.lean` | Proved |
 | `TorsorSig.gaSigma_specialHVZK`, `gaSpecialSim_specialPredictability` | `Sigma/Basic.lean` | Proved |
 | `TorsorSig.FixedWeight.toBits_injective`, `FixedWeight.card` (`t.choose w` challenges) | `Sigma/FixedWeight.lean` | Proved |
 | `TorsorSig.gaSignature_perfectlyComplete` (`t` rounds) | `Signature.lean` | Proved |
 | `TorsorSig.gaSignature_euf_cma_bound` (`t` rounds, `β = (k / \|G\|) ^ t`, challenge term `2⁻ᵗ`) | `Signature.lean` | Proved (a bound; see above) |
 | `TorsorSig.gaSignatureFixedWeight_perfectlyComplete`, `gaSignatureFixedWeight_euf_cma_bound` (weight-`w` challenges, challenge term `1 / C(t, w)`) | `Signature.lean` | Proved (a bound; see above) |
 | `TorsorSig.mkSigma_speciallySound` (into the multi-target relation `mkCollision`), `mkSigma_perfectlyComplete`, `mkSigma_specialHVZK` (on honest witnesses `mkHonest`), `mkSpecialSim_specialPredictability` | `Sigma/MultiKey.lean` | Proved |
-| `TorsorSig.sigmaRelabel`, `sigmaParallel_sigmaRelabel`, `perfectlyCompleteOn_of_sigmaRelabel`, `hvzkOn_of_sigmaRelabel` (relabelling a protocol's relation) | `Sigma/MultiKey.lean` | Proved |
+| `TorsorSig.sigmaRelabel`, `parallel_sigmaRelabel`, `perfectlyCompleteOn_of_sigmaRelabel`, `hvzkOn_of_sigmaRelabel` (relabelling a protocol's relation) | `Sigma/MultiKey.lean` | Proved |
 | `TorsorSig.SparseChallenge.toDigits_injective`, `SparseChallenge.card` (`C(t, w) · n ^ w` challenges) | `Sigma/FixedWeight.lean` | Proved |
 | `TorsorSig.mkSignature_perfectlyComplete`, `mkSignature_euf_cma_bound` (`s` keys, challenge term `s⁻ᵗ`) | `Signature.lean` | Proved (a bound on the multi-target problem) |
 | `TorsorSig.mkSignatureSparse_perfectlyComplete`, `mkSignatureSparse_euf_cma_bound` (LESS shape, challenge term `1 / (C(t, w) · n ^ w)`) | `Signature.lean` | Proved (a bound on the multi-target problem) |

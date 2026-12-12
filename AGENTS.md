@@ -50,8 +50,10 @@ the canonical-form variant (commitments modulo a second action, as in LESS),
 with one key or `s` keys. `torsor-less` instantiates these for linear
 codes, where key recovery is exactly monomial code equivalence. The
 multi-key bounds need a VCVio patch (HVZK on generated keys only) that is
-proposed upstream; until it merges, VCVio is pinned to the
-`swva-technologies/VCVio` fork, which carries it. Read the plan before starting work:
+not yet in upstream VCVio; until it is, VCVio is pinned to the
+`swva-technologies/VCVio` fork, which carries it. The generic Σ-protocol
+combinators (products, parallel repetition, special HVZK) were moved from
+this repository into VCVio on that fork. Read the plan before starting work:
 `docs/planning/PLAN_2026-12_REDUCTIONS_AND_GA_SIGNATURES.md`.
 
 For state, see:
@@ -76,7 +78,7 @@ lake env lean scripts/HeadlineStatements.lean
 **Toolchain.** Lean `v4.36.0`, Mathlib `fc4f59e` (tag `v4.36.0`), the pin
 VCVio uses (see `lean-toolchain`, `lakefile.lean`). VCVio itself is pinned to
 the `swva-technologies/VCVio` fork (upstream main plus the generated-key HVZK
-patch) until that patch merges upstream.
+patch and the Σ-protocol combinators) until those changes merge upstream.
 
 **Cloud agent sessions.** The Mathlib cache host and
 `reservoir.lean-lang.org` may be blocked by the session's network policy.
@@ -118,8 +120,7 @@ TorsorLib/
 TorsorSig.lean                       Root import file of the signature library (requires VCVio)
 TorsorSig/
   Sigma/Basic.lean                  Group-action Σ-protocol: completeness, special soundness, HVZK, β
-  Sigma/Parallel.lean               Product, renaming, t-fold parallel repetition of any Σ-protocol
-  Sigma/SpecialHVZK.lean            Special HVZK, its preservation, HVZK of restricted challenges
+  Sigma/Parallel.lean               VCVio's parallel-repetition results restated for SigmaProtocol.parallel
   Sigma/FixedWeight.lean            Fixed-weight challenge sets, for one key and for n + 1 keys
   Sigma/MultiKey.lean               Multi-key protocol, honest and multi-target relations, relabelling
   Sigma/Canonical.lean              Protocol modulo a commuting action H: canonical-form commitments

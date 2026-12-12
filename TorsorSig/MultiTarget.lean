@@ -36,6 +36,7 @@ probability `1/2`.
 @[expose] public section
 
 open OracleSpec OracleComp MeasureTheory
+open ChallengeVerifyProtocol (parallelSpecialSim restrictTranscript)
 open scoped ENNReal
 
 namespace TorsorSig
@@ -57,6 +58,7 @@ theorem prEvent_bind_le {α : Type} (mx : ProbComp α) (f g : α → ProbComp Pr
   simpa only [one_mul] using prEvent_bind_le_mul mx f g 1 (by simpa only [one_mul] using h)
 
 variable (G : Type) [Group G] [SampleableType G]
+attribute [local instance] groupInhabited
 variable (X : Type) [MulAction G X] [DecidableEq X]
 variable (s : ℕ) [NeZero s]
 
@@ -319,8 +321,9 @@ theorem mkSignature_euf_cma_twoKey_bound [Fact (1 < s)] [Fintype G] (k : ℕ)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
       2 * Pr{let b ← (hardRelationExperiment (gaGenerable G X base)
           (mkSelfReduction G X s
-            (FiatShamir.cmaReduction (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
-              (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
+            (FiatShamir.cmaReduction (SigmaProtocol.parallel (mkSigma G X s) t)
+              (mkGenerable G X s base) M
+              (restrictTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
               adv qH)))}[b = true] :=
   (mkSignature_euf_cma_bound G X s k hk base M t adv qS qH hQ).trans
     (mkSelfReduction_bound G X s base _)
@@ -344,10 +347,10 @@ theorem mkSignatureSparse_euf_cma_twoKey_bound (n : ℕ) [NeZero n] [Fintype G] 
       2 * Pr{let b ← (hardRelationExperiment (gaGenerable G X base)
           (mkSelfReduction G X (n + 1)
             (FiatShamir.cmaReduction
-              ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+              ((SigmaProtocol.parallel (mkSigma G X (n + 1)) t).restrictChallenges
                 (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
               (mkGenerable G X (n + 1) base) M
-              (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
+              (restrictTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
                 (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
               adv qH)))}[b = true] :=
   (mkSignatureSparse_euf_cma_bound G X n k hk base M t w adv qS qH hQ).trans

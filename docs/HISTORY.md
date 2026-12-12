@@ -9,3 +9,4 @@
 | 2026-12-11 | Project renamed Torsor (D1). The Lean library, module root and namespace are `TorsorLib`, since Mathlib already has a `Torsor` class. Downstream repositories will be named `torsor-*`. |
 | 2026-12-11 | Signatures paper draft added under `paper/signatures/` (milestone 2G). |
 | 2026-12-11 | The LESS instance (monomial code equivalence, RREF canonical form, verified Gauss–Jordan elimination, LESS signatures) moved to its own repository, github.com/swva-technologies/torsor-less, which requires this one at a pinned commit (milestone 2H). |
+| 2026-12-12 | The generic Σ-protocol combinators (products, parallel repetition, special HVZK) moved from `TorsorSig` into VCVio on the `swva-technologies/VCVio` fork, whose main also carries the generated-key HVZK patch; `TorsorSig` now uses VCVio's names. |

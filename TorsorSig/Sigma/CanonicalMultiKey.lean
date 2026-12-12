@@ -46,6 +46,7 @@ As for `mkSigma` there are two relations:
 @[expose] public section
 
 open OracleSpec OracleComp SigmaProtocol TorsorLib
+open ChallengeVerifyProtocol (honestCommitResponse SpecialHVZK)
 open scoped ENNReal
 
 namespace TorsorSig
@@ -151,13 +152,13 @@ theorem mkCanonSigma_specialHVZK :
     (fun h => relTriple_pure_pure (by simp [EqRel, canon_respond_eq G X cf (h' c)]))
     (Equiv.mulRight (gs c)⁻¹).bijective
 
-omit [NeZero s] in
 /-- Special predictability: if for every `x` at most `k` elements `g` keep
 `g • x` in the `H`-orbit of `x`, the simulated commitment takes any value with
 probability at most `k / |G|`. -/
 theorem mkCanonSpecialSim_specialPredictability [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k) :
-    SpecialPredictability (mkCanonSpecialSim G X cf s) ((k : ℝ≥0∞) / Fintype.card G) := by
+    (mkCanonSigma G X cf s).toChallengeVerifyProtocol.specialSimCommitPredictability
+      (mkCanonSpecialSim G X cf s) ((k : ℝ≥0∞) / Fintype.card G) := by
   classical
   intro xs c y
   unfold mkCanonSpecialSim

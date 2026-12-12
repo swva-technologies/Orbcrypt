@@ -45,14 +45,15 @@ them only on generated keys, which satisfy `mkHonest`
 
 A `SigmaProtocol`'s relation is a type index only: no field mentions it.
 `sigmaRelabel σ R` is the same protocol regarded as one for `R`. It commutes
-with `sigmaParallel` and with challenge restriction, so the results of
-`TorsorSig.Sigma.Parallel` and `TorsorSig.Sigma.SpecialHVZK`, stated for a
-single relation, apply to completeness and HVZK on `mkHonest`.
+with `SigmaProtocol.parallel` and with challenge restriction, so VCVio's results on
+parallel repetition and special HVZK (`TorsorSig.Sigma.Parallel`), stated
+for a single relation, apply to completeness and HVZK on `mkHonest`.
 -/
 
 @[expose] public section
 
 open OracleSpec OracleComp SigmaProtocol
+open ChallengeVerifyProtocol (honestCommitResponse SpecialHVZK)
 open scoped ENNReal
 
 namespace TorsorSig
@@ -100,21 +101,27 @@ theorem hvzkOn_mono [SampleableType Chal] {R' : Stmt → Wit → Bool} {S : Stmt
     σ.HVZKOn R' S ζ :=
   fun x w hxw => h x w (hR x w hxw)
 
-/-- Relabelling commutes with challenge restriction. -/
+/-- Relabelling commutes with challenge restriction of the interaction. -/
 theorem sigmaRelabel_restrictChallenges {C : Type} (encode : C → Chal) :
-    (sigmaRelabel σ R).restrictChallenges encode =
-      sigmaRelabel (σ.restrictChallenges encode) R := rfl
+    (sigmaRelabel σ R).toChallengeVerifyProtocol.restrictChallenges encode =
+      (sigmaRelabel (σ.restrictChallenges encode) R).toChallengeVerifyProtocol := rfl
 
 /-- Relabelling commutes with parallel repetition. -/
-theorem sigmaParallel_sigmaRelabel [SampleableType Wit] [DecidableEq Chal] (t : ℕ) :
-    sigmaParallel (sigmaRelabel σ R) t = sigmaRelabel (sigmaParallel σ t) R := by
+theorem parallel_sigmaRelabel [Inhabited Wit] [DecidableEq Chal] (t : ℕ) :
+    SigmaProtocol.parallel (sigmaRelabel σ R) t = sigmaRelabel (SigmaProtocol.parallel σ t) R := by
   induction t with
   | zero => rfl
   | succ t ih =>
-    simp only [sigmaParallel, ih]
+    simp only [SigmaProtocol.parallel, ih]
     rfl
 
 end relabel
+
+/-- A group is inhabited by its identity. `SigmaProtocol.parallel` needs a
+default witness for its zero-copy case, whose extractor is never run on two
+distinct challenges. -/
+abbrev groupInhabited (G : Type) [Group G] : Inhabited G := ⟨1⟩
+
 
 /-! ## The protocol -/
 
@@ -204,13 +211,13 @@ theorem mkSigma_specialHVZK :
     (fun h => relTriple_pure_pure (by simp [EqRel, ← h' c, mul_smul]))
     (Equiv.mulRight (gs c)⁻¹).bijective
 
-omit [NeZero s] in
 /-- Special predictability: if every stabiliser has at most `k` elements, the
 simulated commitment `r • x_c` takes any value with probability at most
 `k / |G|`. -/
 theorem mkSpecialSim_specialPredictability [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k) :
-    SpecialPredictability (mkSpecialSim G X s) ((k : ℝ≥0∞) / Fintype.card G) := by
+    (mkSigma G X s).toChallengeVerifyProtocol.specialSimCommitPredictability
+      (mkSpecialSim G X s) ((k : ℝ≥0∞) / Fintype.card G) := by
   classical
   intro xs c y
   unfold mkSpecialSim

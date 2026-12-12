@@ -22,7 +22,7 @@ while the challenge space keeps `C(t, w)` elements.
 
 `FixedWeight t w` is the set of `w`-element subsets of `Fin t`, and
 `FixedWeight.toBits` encodes such a subset as the bit string of the rounds it
-opens. Restricting `sigmaParallel` along `toBits`
+opens. Restricting `SigmaProtocol.parallel` along `toBits`
 (`SigmaProtocol.restrictChallenges`) gives the fixed-weight protocol.
 
 ## Main results

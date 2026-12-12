@@ -36,7 +36,7 @@ read from a random oracle.
 * `gaSignatureFixedWeight_euf_cma_bound` — the same for the LESS-style
   scheme whose challenge is a weight-`w` subset of the `t` rounds
   (`FixedWeight t w`), with challenge term `1 / C(t, w)`. Its HVZK comes from
-  special HVZK (`restrictChallenges_perfectHVZK`).
+  special HVZK (`ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges`).
 * `mkSignature_euf_cma_bound` — `s` public keys (`mkSigma`, challenges
   `Fin t → Fin s`), challenge term `s⁻ᵗ`. The reduction solves the
   multi-target problem `mkCollision`: find `i ≠ j` and an element carrying
@@ -65,11 +65,13 @@ are not evidence for it.
 @[expose] public section
 
 open OracleSpec OracleComp
+open ChallengeVerifyProtocol (parallelTranscript parallelSpecialSim restrictTranscript)
 open scoped ENNReal
 
 namespace TorsorSig
 
 variable (G : Type) [Group G] [SampleableType G]
+attribute [local instance] groupInhabited
 variable (X : Type) [MulAction G X] [DecidableEq X]
 
 /-- Key generation for the group-action relation: draw `x₀` from `base` and
@@ -89,7 +91,7 @@ def gaGenerable (base : ProbComp X) : GenerableRelation (X × X) G (gaRel G X) w
 `t` parallel copies of `gaSigma`, with key generation `gaGenerable base`,
 signing messages in `M`. -/
 abbrev gaSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
-  FiatShamir.inROM (sigmaParallel (gaSigma G X) t) (gaGenerable G X base) M
+  FiatShamir.inROM (SigmaProtocol.parallel (gaSigma G X) t) (gaGenerable G X base) M
 
 /-- Honest signatures verify, from `gaSigma_perfectlyComplete` and VCVio's
 Fiat–Shamir completeness theorem. -/
@@ -97,7 +99,7 @@ theorem gaSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
     SignatureAlg.PerfectlyComplete (gaSignature G X base M t)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) :=
   FiatShamir.perfectlyCorrect _ _ M
-    (sigmaParallel_perfectlyComplete (gaSigma_perfectlyComplete G X) t)
+    (parallel_perfectlyComplete (gaSigma_perfectlyComplete G X) t)
 
 /-- The challenge term for `t` independent bits is `2⁻ᵗ`. -/
 theorem challengeSpaceInv_fin_bool (t : ℕ) :
@@ -111,9 +113,9 @@ set `ε' := ε - qS · (qS + qH) · (k / |G|) ^ t`. Then
   `ε' · (ε' / (qH + 1) - 2⁻ᵗ) ≤ Pr[the reduction finds g with g • x₀ = x₁]`,
 
 where `k` bounds every stabiliser and the reduction is VCVio's
-`FiatShamir.cmaReduction` run with `parallelSimTranscript`. Proof: special
+`FiatShamir.cmaReduction` run with `parallelTranscript`. Proof: special
 soundness, perfect HVZK and predictability of `gaSigma`, carried through
-`sigmaParallel`, fed into `FiatShamir.euf_cma_bound`. -/
+`SigmaProtocol.parallel`, fed into `FiatShamir.euf_cma_bound`. -/
 theorem gaSignature_euf_cma_bound [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
     (base : ProbComp X) (M : Type) [DecidableEq M] (t : ℕ)
@@ -127,17 +129,17 @@ theorem gaSignature_euf_cma_bound [Fintype G] (k : ℕ)
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (gaGenerable G X base)
-          (FiatShamir.cmaReduction (sigmaParallel (gaSigma G X) t) (gaGenerable G X base) M
-            (parallelSimTranscript (gaSimTranscript G X) t) adv qH)}[b = true] := by
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (gaSigma G X) t) (gaGenerable G X base) M
+            (parallelTranscript (gaSimTranscript G X) t) adv qH)}[b = true] := by
   have hred := FiatShamir.euf_cma_bound
-    (sigmaParallel (gaSigma G X) t) (gaGenerable G X base) M
-    (sigmaParallel_speciallySound (gaSigma_speciallySound G X) t)
-    (parallelSimTranscript (gaSimTranscript G X) t)
+    (SigmaProtocol.parallel (gaSigma G X) t) (gaGenerable G X base) M
+    (SigmaProtocol.SpeciallySound.parallel (gaSigma_speciallySound G X) t)
+    (parallelTranscript (gaSimTranscript G X) t)
     (ζ_zk := 0)
     ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
-      (sigmaParallel_perfectHVZK (gaSigma_perfectHVZK G X) t))
+      (parallel_perfectHVZK (gaSigma_perfectHVZK G X) t))
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (sigmaParallel_simCommitPredictability (gaSigma_simCommitPredictability G X k hk) t)
+    (parallel_simCommitPredictability (gaSigma_simCommitPredictability G X k hk) t)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fin_bool] using hred
 
@@ -146,7 +148,7 @@ with the challenge restricted to weight-`w` subsets of the rounds
 (`FixedWeight t w`). -/
 abbrev gaSignatureFixedWeight (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
   FiatShamir.inROM
-    ((sigmaParallel (gaSigma G X) t).restrictChallenges
+    ((SigmaProtocol.parallel (gaSigma G X) t).restrictChallenges
       (FixedWeight.toBits (t := t) (w := w)))
     (gaGenerable G X base) M
 
@@ -156,7 +158,7 @@ theorem gaSignatureFixedWeight_perfectlyComplete (base : ProbComp X) (M : Type) 
     SignatureAlg.PerfectlyComplete (gaSignatureFixedWeight G X base M t w)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := FixedWeight t w) M) :=
   FiatShamir.perfectlyCorrect _ _ M
-    ((sigmaParallel_perfectlyComplete (gaSigma_perfectlyComplete G X) t).restrictChallenges _)
+    ((parallel_perfectlyComplete (gaSigma_perfectlyComplete G X) t).restrictChallenges _)
 
 /-- The challenge term for weight-`w` subsets of `t` rounds is `1 / C(t, w)`. -/
 theorem challengeSpaceInv_fixedWeight (t w : ℕ) :
@@ -167,9 +169,9 @@ theorem challengeSpaceInv_fixedWeight (t w : ℕ) :
 `gaSignature_euf_cma_bound`, with the challenge drawn from the weight-`w`
 subsets of the `t` rounds: the challenge term is `1 / C(t, w)` and the
 collision term is still `qS · (qS + qH) · (k / |G|) ^ t`. The simulator is
-`restrictSimTranscript` applied to `t` parallel runs of the special simulator
+`restrictTranscript` applied to `t` parallel runs of the special simulator
 `gaSpecialSim`; perfect HVZK comes from special HVZK
-(`restrictChallenges_perfectHVZK`), and special soundness survives the
+(`ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges`), and special soundness survives the
 restriction because `FixedWeight.toBits` is injective. -/
 theorem gaSignatureFixedWeight_euf_cma_bound [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k)
@@ -185,28 +187,28 @@ theorem gaSignatureFixedWeight_euf_cma_bound [Fintype G] (k : ℕ)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (gaGenerable G X base)
           (FiatShamir.cmaReduction
-            ((sigmaParallel (gaSigma G X) t).restrictChallenges
+            ((SigmaProtocol.parallel (gaSigma G X) t).restrictChallenges
               (FixedWeight.toBits (t := t) (w := w)))
             (gaGenerable G X base) M
-            (restrictSimTranscript (parallelSpecialSim (gaSpecialSim G X) t)
+            (restrictTranscript (parallelSpecialSim (gaSpecialSim G X) t)
               (FixedWeight.toBits (t := t) (w := w)))
             adv qH)}[b = true] := by
   have : Inhabited (FixedWeight t w) := Classical.inhabited_of_nonempty inferInstance
   have hred := FiatShamir.euf_cma_bound
-    ((sigmaParallel (gaSigma G X) t).restrictChallenges
+    ((SigmaProtocol.parallel (gaSigma G X) t).restrictChallenges
       (FixedWeight.toBits (t := t) (w := w)))
     (gaGenerable G X base) M
-    ((sigmaParallel_speciallySound (gaSigma_speciallySound G X) t).restrictChallenges
+    ((SigmaProtocol.SpeciallySound.parallel (gaSigma_speciallySound G X) t).restrictChallenges
       _ (FixedWeight.toBits_injective (t := t) (w := w)))
-    (restrictSimTranscript (parallelSpecialSim (gaSpecialSim G X) t)
+    (restrictTranscript (parallelSpecialSim (gaSpecialSim G X) t)
               (FixedWeight.toBits (t := t) (w := w)))
     (ζ_zk := 0)
     ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
-      (restrictChallenges_perfectHVZK
-        (sigmaParallel_specialHVZK (gaSigma_specialHVZK G X) t) _))
+      (ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges
+        (parallel_specialHVZK (gaSigma_specialHVZK G X) t) _))
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (restrictChallenges_simCommitPredictability
-      (parallelSpecialSim_specialPredictability (gaSpecialSim_specialPredictability G X k hk) t)
+    (ChallengeVerifyProtocol.simCommitPredictability_restrictChallenges
+      (parallel_specialSimCommitPredictability (gaSpecialSim_specialPredictability G X k hk) t)
       _)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fixedWeight] using hred
@@ -221,15 +223,15 @@ variable (s : ℕ) [NeZero s] [Fact (1 < s)]
 to `t` parallel copies of `mkSigma` (challenges `Fin t → Fin s`), with `s`
 public keys from `mkGenerable base`. -/
 abbrev mkSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
-  FiatShamir.inROM (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
+  FiatShamir.inROM (SigmaProtocol.parallel (mkSigma G X s) t) (mkGenerable G X s base) M
 
 /-- Honest multi-key signatures verify. The protocol is complete on honest
 witnesses (`mkSigma_perfectlyComplete`), and generated keys are honest. -/
 theorem mkSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
     SignatureAlg.PerfectlyComplete (mkSignature G X s base M t)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Fin s) M) := by
-  have hc := sigmaParallel_perfectlyComplete (mkSigma_perfectlyComplete G X s) t
-  rw [sigmaParallel_sigmaRelabel] at hc
+  have hc := parallel_perfectlyComplete (mkSigma_perfectlyComplete G X s) t
+  rw [parallel_sigmaRelabel] at hc
   exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
     (perfectlyCompleteOn_mono (perfectlyCompleteOn_of_sigmaRelabel hc)
       fun _ _ h => mkHonest_of_supportRel G X s base h)
@@ -263,21 +265,23 @@ theorem mkSignature_euf_cma_bound [Fintype G] (k : ℕ)
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (mkGenerable G X s base)
-          (FiatShamir.cmaReduction (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
-            (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (mkSigma G X s) t)
+            (mkGenerable G X s base) M
+            (restrictTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
             adv qH)}[b = true] := by
-  have hzk := restrictChallenges_perfectHVZK
-    (sigmaParallel_specialHVZK (mkSigma_specialHVZK G X s) t) (id : (Fin t → Fin s) → _)
-  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  have hzk := ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges
+    (parallel_specialHVZK (mkSigma_specialHVZK G X s) t) (id : (Fin t → Fin s) → _)
+  rw [parallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
   have hred := FiatShamir.euf_cma_bound_of_hvzkOn
-    (sigmaParallel (mkSigma G X s) t) (mkGenerable G X s base) M
-    (sigmaParallel_speciallySound (mkSigma_speciallySound G X s) t)
-    (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
+    (SigmaProtocol.parallel (mkSigma G X s) t) (mkGenerable G X s base) M
+    (SigmaProtocol.SpeciallySound.parallel (mkSigma_speciallySound G X s) t)
+    (restrictTranscript (parallelSpecialSim (mkSpecialSim G X s) t) id)
     (ζ_zk := 0)
     (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk) fun _ _ h => mkHonest_of_supportRel G X s base h)
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (restrictChallenges_simCommitPredictability (σ := sigmaParallel (mkSigma G X s) t)
-      (parallelSpecialSim_specialPredictability
+    (ChallengeVerifyProtocol.simCommitPredictability_restrictChallenges
+      (σ := (SigmaProtocol.parallel (mkSigma G X s) t).toChallengeVerifyProtocol)
+      (parallel_specialSimCommitPredictability
         (mkSpecialSim_specialPredictability G X s k hk) t) id)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fin_fin] using hred
@@ -299,7 +303,7 @@ variable (n : ℕ) [NeZero n]
 weight-`w` set of rounds, each opened against a nonzero key). -/
 abbrev mkSignatureSparse (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
   FiatShamir.inROM
-    ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+    ((SigmaProtocol.parallel (mkSigma G X (n + 1)) t).restrictChallenges
       (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
     (mkGenerable G X (n + 1) base) M
 
@@ -308,10 +312,10 @@ theorem mkSignatureSparse_perfectlyComplete (base : ProbComp X) (M : Type) (t w 
     [Fact (w ≤ t)] :
     SignatureAlg.PerfectlyComplete (mkSignatureSparse G X n base M t w)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := SparseChallenge t w n) M) := by
-  have hc := (sigmaParallel_perfectlyComplete (mkSigma_perfectlyComplete G X (n + 1))
+  have hc := (parallel_perfectlyComplete (mkSigma_perfectlyComplete G X (n + 1))
     t).restrictChallenges (SparseChallenge.toDigits (t := t) (w := w) (n := n))
-  rw [sigmaParallel_sigmaRelabel] at hc
-  have hc' : ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+  rw [parallel_sigmaRelabel] at hc
+  have hc' : ((SigmaProtocol.parallel (mkSigma G X (n + 1)) t).restrictChallenges
       (SparseChallenge.toDigits (t := t) (w := w) (n := n))).PerfectlyCompleteOn
         (mkHonest G X (n + 1)) := fun x w hxw ω => hc x w hxw ω
   exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
@@ -344,32 +348,33 @@ theorem mkSignatureSparse_euf_cma_bound [Fintype G] (k : ℕ)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (mkGenerable G X (n + 1) base)
           (FiatShamir.cmaReduction
-            ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+            ((SigmaProtocol.parallel (mkSigma G X (n + 1)) t).restrictChallenges
               (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             (mkGenerable G X (n + 1) base) M
-            (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
+            (restrictTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
               (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             adv qH)}[b = true] := by
   have : Inhabited (SparseChallenge t w n) := Classical.inhabited_of_nonempty inferInstance
-  have hzk := restrictChallenges_perfectHVZK
-    (sigmaParallel_specialHVZK (mkSigma_specialHVZK G X (n + 1)) t)
+  have hzk := ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges
+    (parallel_specialHVZK (mkSigma_specialHVZK G X (n + 1)) t)
     (SparseChallenge.toDigits (t := t) (w := w) (n := n))
-  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  rw [parallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
   have hred := FiatShamir.euf_cma_bound_of_hvzkOn
-    ((sigmaParallel (mkSigma G X (n + 1)) t).restrictChallenges
+    ((SigmaProtocol.parallel (mkSigma G X (n + 1)) t).restrictChallenges
       (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
     (mkGenerable G X (n + 1) base) M
-    ((sigmaParallel_speciallySound (mkSigma_speciallySound G X (n + 1)) t).restrictChallenges
+    ((SigmaProtocol.SpeciallySound.parallel (mkSigma_speciallySound G X (n + 1)) t
+      ).restrictChallenges
       _ (SparseChallenge.toDigits_injective (t := t) (w := w) (n := n)))
-    (restrictSimTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
+    (restrictTranscript (parallelSpecialSim (mkSpecialSim G X (n + 1)) t)
       (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
     (ζ_zk := 0)
     (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk)
       fun _ _ h => mkHonest_of_supportRel G X (n + 1) base h)
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (restrictChallenges_simCommitPredictability
-      (σ := sigmaParallel (mkSigma G X (n + 1)) t)
-      (parallelSpecialSim_specialPredictability
+    (ChallengeVerifyProtocol.simCommitPredictability_restrictChallenges
+      (σ := (SigmaProtocol.parallel (mkSigma G X (n + 1)) t).toChallengeVerifyProtocol)
+      (parallel_specialSimCommitPredictability
         (mkSpecialSim_specialPredictability G X (n + 1) k hk) t) _)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_sparseChallenge] using hred
@@ -401,14 +406,14 @@ def canonGenerable (base : ProbComp X) : GenerableRelation (X × X) G (canonRel 
 parallel copies of `canonSigma`, whose commitments are canonical forms
 under `H`. -/
 abbrev canonSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
-  FiatShamir.inROM (sigmaParallel (canonSigma G X cf) t) (canonGenerable G X cf base) M
+  FiatShamir.inROM (SigmaProtocol.parallel (canonSigma G X cf) t) (canonGenerable G X cf base) M
 
 /-- Honest canonical-form signatures verify. -/
 theorem canonSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
     SignatureAlg.PerfectlyComplete (canonSignature G X cf base M t)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Bool) M) :=
   FiatShamir.perfectlyCorrect _ _ M
-    (sigmaParallel_perfectlyComplete (canonSigma_perfectlyComplete G X cf) t)
+    (parallel_perfectlyComplete (canonSigma_perfectlyComplete G X cf) t)
 
 /-- **EUF-CMA bound for the canonical-form signature.** As
 `gaSignature_euf_cma_bound`, with `k` bounding, for every `x`, the number of
@@ -428,18 +433,18 @@ theorem canonSignature_euf_cma_bound [Fintype G] (k : ℕ)
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (canonGenerable G X cf base)
-          (FiatShamir.cmaReduction (sigmaParallel (canonSigma G X cf) t)
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (canonSigma G X cf) t)
             (canonGenerable G X cf base) M
-            (parallelSimTranscript (canonSimTranscript G X cf) t) adv qH)}[b = true] := by
+            (parallelTranscript (canonSimTranscript G X cf) t) adv qH)}[b = true] := by
   have hred := FiatShamir.euf_cma_bound
-    (sigmaParallel (canonSigma G X cf) t) (canonGenerable G X cf base) M
-    (sigmaParallel_speciallySound (canonSigma_speciallySound G X cf) t)
-    (parallelSimTranscript (canonSimTranscript G X cf) t)
+    (SigmaProtocol.parallel (canonSigma G X cf) t) (canonGenerable G X cf base) M
+    (SigmaProtocol.SpeciallySound.parallel (canonSigma_speciallySound G X cf) t)
+    (parallelTranscript (canonSimTranscript G X cf) t)
     (ζ_zk := 0)
     ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
-      (sigmaParallel_perfectHVZK (canonSigma_perfectHVZK G X cf) t))
+      (parallel_perfectHVZK (canonSigma_perfectHVZK G X cf) t))
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (sigmaParallel_simCommitPredictability (canonSigma_simCommitPredictability G X cf k hk) t)
+    (parallel_simCommitPredictability (canonSigma_simCommitPredictability G X cf k hk) t)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fin_bool] using hred
 
@@ -448,7 +453,7 @@ theorem canonSignature_euf_cma_bound [Fintype G] (k : ℕ)
 rounds. -/
 abbrev canonSignatureFixedWeight (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
   FiatShamir.inROM
-    ((sigmaParallel (canonSigma G X cf) t).restrictChallenges
+    ((SigmaProtocol.parallel (canonSigma G X cf) t).restrictChallenges
       (FixedWeight.toBits (t := t) (w := w)))
     (canonGenerable G X cf base) M
 
@@ -458,7 +463,7 @@ theorem canonSignatureFixedWeight_perfectlyComplete (base : ProbComp X) (M : Typ
     SignatureAlg.PerfectlyComplete (canonSignatureFixedWeight G X cf base M t w)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := FixedWeight t w) M) :=
   FiatShamir.perfectlyCorrect _ _ M
-    ((sigmaParallel_perfectlyComplete (canonSigma_perfectlyComplete G X cf) t).restrictChallenges
+    ((parallel_perfectlyComplete (canonSigma_perfectlyComplete G X cf) t).restrictChallenges
       _)
 
 /-- **EUF-CMA bound for the fixed-weight canonical-form signature**, with
@@ -477,28 +482,28 @@ theorem canonSignatureFixedWeight_euf_cma_bound [Fintype G] (k : ℕ)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (canonGenerable G X cf base)
           (FiatShamir.cmaReduction
-            ((sigmaParallel (canonSigma G X cf) t).restrictChallenges
+            ((SigmaProtocol.parallel (canonSigma G X cf) t).restrictChallenges
               (FixedWeight.toBits (t := t) (w := w)))
             (canonGenerable G X cf base) M
-            (restrictSimTranscript (parallelSpecialSim (canonSpecialSim G X cf) t)
+            (restrictTranscript (parallelSpecialSim (canonSpecialSim G X cf) t)
               (FixedWeight.toBits (t := t) (w := w)))
             adv qH)}[b = true] := by
   have : Inhabited (FixedWeight t w) := Classical.inhabited_of_nonempty inferInstance
   have hred := FiatShamir.euf_cma_bound
-    ((sigmaParallel (canonSigma G X cf) t).restrictChallenges
+    ((SigmaProtocol.parallel (canonSigma G X cf) t).restrictChallenges
       (FixedWeight.toBits (t := t) (w := w)))
     (canonGenerable G X cf base) M
-    ((sigmaParallel_speciallySound (canonSigma_speciallySound G X cf) t).restrictChallenges
+    ((SigmaProtocol.SpeciallySound.parallel (canonSigma_speciallySound G X cf) t).restrictChallenges
       _ (FixedWeight.toBits_injective (t := t) (w := w)))
-    (restrictSimTranscript (parallelSpecialSim (canonSpecialSim G X cf) t)
+    (restrictTranscript (parallelSpecialSim (canonSpecialSim G X cf) t)
               (FixedWeight.toBits (t := t) (w := w)))
     (ζ_zk := 0)
     ((ChallengeVerifyProtocol.perfectHVZK_iff_hvzk_zero _ _).mp
-      (restrictChallenges_perfectHVZK
-        (sigmaParallel_specialHVZK (canonSigma_specialHVZK G X cf) t) _))
+      (ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges
+        (parallel_specialHVZK (canonSigma_specialHVZK G X cf) t) _))
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (restrictChallenges_simCommitPredictability
-      (parallelSpecialSim_specialPredictability
+    (ChallengeVerifyProtocol.simCommitPredictability_restrictChallenges
+      (parallel_specialSimCommitPredictability
         (canonSpecialSim_specialPredictability G X cf k hk) t) _)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fixedWeight] using hred
@@ -520,14 +525,15 @@ variable (s : ℕ) [NeZero s] [Fact (1 < s)]
 applied to `t` parallel copies of `mkCanonSigma` (challenges `Fin t → Fin s`),
 with `s` public keys from `mkCanonGenerable base`. -/
 abbrev mkCanonSignature (base : ProbComp X) (M : Type) (t : ℕ) :=
-  FiatShamir.inROM (sigmaParallel (mkCanonSigma G X cf s) t) (mkCanonGenerable G X cf s base) M
+  FiatShamir.inROM (SigmaProtocol.parallel (mkCanonSigma G X cf s) t)
+    (mkCanonGenerable G X cf s base) M
 
 /-- Honest multi-key canonical-form signatures verify. -/
 theorem mkCanonSignature_perfectlyComplete (base : ProbComp X) (M : Type) (t : ℕ) :
     SignatureAlg.PerfectlyComplete (mkCanonSignature G X cf s base M t)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := Fin t → Fin s) M) := by
-  have hc := sigmaParallel_perfectlyComplete (mkCanonSigma_perfectlyComplete G X cf s) t
-  rw [sigmaParallel_sigmaRelabel] at hc
+  have hc := parallel_perfectlyComplete (mkCanonSigma_perfectlyComplete G X cf s) t
+  rw [parallel_sigmaRelabel] at hc
   exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
     (perfectlyCompleteOn_mono (perfectlyCompleteOn_of_sigmaRelabel hc)
       fun _ _ h => mkCanonHonest_of_supportRel G X cf s base h)
@@ -550,24 +556,25 @@ theorem mkCanonSignature_euf_cma_bound [Fintype G] (k : ℕ)
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (mkCanonGenerable G X cf s base)
-          (FiatShamir.cmaReduction (sigmaParallel (mkCanonSigma G X cf s) t)
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (mkCanonSigma G X cf s) t)
             (mkCanonGenerable G X cf s base) M
-            (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf s) t) id)
+            (restrictTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf s) t) id)
             adv qH)}[b = true] := by
-  have hzk := restrictChallenges_perfectHVZK
-    (sigmaParallel_specialHVZK (mkCanonSigma_specialHVZK G X cf s) t)
+  have hzk := ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges
+    (parallel_specialHVZK (mkCanonSigma_specialHVZK G X cf s) t)
     (id : (Fin t → Fin s) → _)
-  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  rw [parallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
   have hred := FiatShamir.euf_cma_bound_of_hvzkOn
-    (sigmaParallel (mkCanonSigma G X cf s) t) (mkCanonGenerable G X cf s base) M
-    (sigmaParallel_speciallySound (mkCanonSigma_speciallySound G X cf s) t)
-    (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf s) t) id)
+    (SigmaProtocol.parallel (mkCanonSigma G X cf s) t) (mkCanonGenerable G X cf s base) M
+    (SigmaProtocol.SpeciallySound.parallel (mkCanonSigma_speciallySound G X cf s) t)
+    (restrictTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf s) t) id)
     (ζ_zk := 0)
     (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk)
       fun _ _ h => mkCanonHonest_of_supportRel G X cf s base h)
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (restrictChallenges_simCommitPredictability (σ := sigmaParallel (mkCanonSigma G X cf s) t)
-      (parallelSpecialSim_specialPredictability
+    (ChallengeVerifyProtocol.simCommitPredictability_restrictChallenges
+      (σ := (SigmaProtocol.parallel (mkCanonSigma G X cf s) t).toChallengeVerifyProtocol)
+      (parallel_specialSimCommitPredictability
         (mkCanonSpecialSim_specialPredictability G X cf s k hk) t) id)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_fin_fin] using hred
@@ -582,7 +589,7 @@ variable (n : ℕ) [NeZero n]
 nonzero key). -/
 abbrev mkCanonSignatureSparse (base : ProbComp X) (M : Type) (t w : ℕ) [Fact (w ≤ t)] :=
   FiatShamir.inROM
-    ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+    ((SigmaProtocol.parallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
       (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
     (mkCanonGenerable G X cf (n + 1) base) M
 
@@ -591,10 +598,10 @@ theorem mkCanonSignatureSparse_perfectlyComplete (base : ProbComp X) (M : Type) 
     [Fact (w ≤ t)] :
     SignatureAlg.PerfectlyComplete (mkCanonSignatureSparse G X cf n base M t w)
       (FiatShamir.runtime (Commit := Fin t → X) (Chal := SparseChallenge t w n) M) := by
-  have hc := (sigmaParallel_perfectlyComplete (mkCanonSigma_perfectlyComplete G X cf (n + 1))
+  have hc := (parallel_perfectlyComplete (mkCanonSigma_perfectlyComplete G X cf (n + 1))
     t).restrictChallenges (SparseChallenge.toDigits (t := t) (w := w) (n := n))
-  rw [sigmaParallel_sigmaRelabel] at hc
-  have hc' : ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+  rw [parallel_sigmaRelabel] at hc
+  have hc' : ((SigmaProtocol.parallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
       (SparseChallenge.toDigits (t := t) (w := w) (n := n))).PerfectlyCompleteOn
         (mkCanonHonest G X cf (n + 1)) := fun x w hxw ω => hc x w hxw ω
   exact FiatShamir.perfectlyCorrect_of_perfectlyCompleteOn _ _ M
@@ -621,32 +628,32 @@ theorem mkCanonSignatureSparse_euf_cma_bound [Fintype G] (k : ℕ)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (mkCanonGenerable G X cf (n + 1) base)
           (FiatShamir.cmaReduction
-            ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+            ((SigmaProtocol.parallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
               (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             (mkCanonGenerable G X cf (n + 1) base) M
-            (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf (n + 1)) t)
+            (restrictTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf (n + 1)) t)
               (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             adv qH)}[b = true] := by
   have : Inhabited (SparseChallenge t w n) := Classical.inhabited_of_nonempty inferInstance
-  have hzk := restrictChallenges_perfectHVZK
-    (sigmaParallel_specialHVZK (mkCanonSigma_specialHVZK G X cf (n + 1)) t)
+  have hzk := ChallengeVerifyProtocol.SpecialHVZK.restrictChallenges
+    (parallel_specialHVZK (mkCanonSigma_specialHVZK G X cf (n + 1)) t)
     (SparseChallenge.toDigits (t := t) (w := w) (n := n))
-  rw [sigmaParallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
+  rw [parallel_sigmaRelabel, sigmaRelabel_restrictChallenges] at hzk
   have hred := FiatShamir.euf_cma_bound_of_hvzkOn
-    ((sigmaParallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
+    ((SigmaProtocol.parallel (mkCanonSigma G X cf (n + 1)) t).restrictChallenges
       (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
     (mkCanonGenerable G X cf (n + 1) base) M
-    ((sigmaParallel_speciallySound (mkCanonSigma_speciallySound G X cf (n + 1)) t
+    ((SigmaProtocol.SpeciallySound.parallel (mkCanonSigma_speciallySound G X cf (n + 1)) t
       ).restrictChallenges _ (SparseChallenge.toDigits_injective (t := t) (w := w) (n := n)))
-    (restrictSimTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf (n + 1)) t)
+    (restrictTranscript (parallelSpecialSim (mkCanonSpecialSim G X cf (n + 1)) t)
       (SparseChallenge.toDigits (t := t) (w := w) (n := n)))
     (ζ_zk := 0)
     (hvzkOn_mono (hvzkOn_of_sigmaRelabel hzk)
       fun _ _ h => mkCanonHonest_of_supportRel G X cf (n + 1) base h)
     (β := ((k : ℝ≥0∞) / Fintype.card G) ^ t)
-    (restrictChallenges_simCommitPredictability
-      (σ := sigmaParallel (mkCanonSigma G X cf (n + 1)) t)
-      (parallelSpecialSim_specialPredictability
+    (ChallengeVerifyProtocol.simCommitPredictability_restrictChallenges
+      (σ := (SigmaProtocol.parallel (mkCanonSigma G X cf (n + 1)) t).toChallengeVerifyProtocol)
+      (parallel_specialSimCommitPredictability
         (mkCanonSpecialSim_specialPredictability G X cf (n + 1) k hk) t) _)
     adv qS qH hQ
   simpa only [mul_zero, zero_add, challengeSpaceInv_sparseChallenge] using hred
