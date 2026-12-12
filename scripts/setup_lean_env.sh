@@ -615,14 +615,17 @@ ensure_elan_env_file() {
     return 0
   fi
   mkdir -p "$(dirname "${ELAN_ENV_FILE}")"
-  cat > "${ELAN_ENV_FILE}" << 'ENVEOF'
+  # The configured installation directory is written in literally, so the
+  # file works when ELAN_HOME points outside "$HOME/.elan".
+  local elan_bin_dir="${ELAN_HOME_DIR}/bin"
+  cat > "${ELAN_ENV_FILE}" << ENVEOF
 #!/bin/sh
 # elan shell setup
-case ":${PATH}:" in
-    *:"${HOME}/.elan/bin":*)
+case ":\${PATH}:" in
+    *:"${elan_bin_dir}":*)
         ;;
     *)
-        export PATH="${HOME}/.elan/bin:${PATH}"
+        export PATH="${elan_bin_dir}:\${PATH}"
         ;;
 esac
 ENVEOF
