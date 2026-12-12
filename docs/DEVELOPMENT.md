@@ -161,6 +161,23 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   `torsor-less` proves that the multi-target relation is exactly "two of the
   public codes are monomially equivalent".
 
+- the seed tree (`TorsorSig/SeedTree.lean`): the fixed-weight signatures open
+  only `w` of their `t` rounds and reveal the commitment seeds of the other
+  `t - w`. Those seeds are the leaves of a binary GGM tree, a node's two
+  children being a deterministic expansion `expand : S → Bool → S` of the
+  node's seed. To reveal a set of leaves the signer publishes one seed per
+  maximal subtree all of whose leaves are revealed. `seedAt_eq_descend_of_cover`
+  shows re-expanding a published node recovers every leaf below it;
+  `exists_inCover_prefix` and `mem_of_inCover_prefix` show the published cover
+  reaches the revealed leaves and no others. The module is generic (no codes,
+  no concrete expansion): the concrete truncated layout, SHAKE expansion with
+  salt and node-index domain separation, and byte encoding are the downstream
+  `torsor-less` instance. The reference signer bumps a round's leaf seed and
+  retries when a degenerate canonical form arises; that bump is not written
+  back to the tree, so this idealised model (and the completeness results)
+  assumes the expansion never produces a degenerate commitment, an event the
+  reference treats as negligible.
+
 Security of any concrete instance is **Proved under assumption**: the
 assumption that the group-action relation is hard on average for the chosen
 key distribution. The worst-case reductions of § 2 are not evidence for that
