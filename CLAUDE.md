@@ -127,6 +127,7 @@ TorsorSig/
   Sigma/CanonicalMultiKey.lean      Multi-key protocol modulo H: the LESS shape
   Signature.lean                    One-key, multi-key and canonical-form signatures, EUF-CMA bounds
   MultiTarget.lean                  Random self-reduction: two-key problem ≤ multi-target problem
+  SeedTree.lean                     GGM seed tree: rebuild from the published cover recovers the revealed leaves
 scripts/
   setup_lean_env.sh                 Lean environment setup
   AxiomAudit.lean                   Axiom audit over every TorsorLib.* and TorsorSig.* constant

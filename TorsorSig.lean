@@ -7,6 +7,7 @@
 -/
 
 module
+public import TorsorSig.SeedTree
 public import TorsorSig.Sigma.Basic
 public import TorsorSig.Sigma.Parallel
 public import TorsorSig.Sigma.FixedWeight

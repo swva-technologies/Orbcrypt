@@ -698,6 +698,7 @@ no `LESS` modules, scripts or CI steps.
 | 2F | Linear-code instance (done: monomial action, one-key and `s`-key instances, the code-equivalence iffs, RREF canonical form, verified Gauss–Jordan) | 2–4 weeks |
 | 2G | Paper + upstreaming (draft in `paper/signatures/`; upstreaming done on the fork, see 2C) | 3 weeks |
 | 2H | Extract the `LESS` `lean_lib` to its own repository, `torsor-less`, which pins a core commit (done; a release tag can replace the commit pin) | 2–3 days |
+| 2I | Reference specification. The generic GGM seed tree (`TorsorSig/SeedTree.lean`: `descend`, the cover `IsFull`/`InCover`, and rebuild correctness — recover exactly the revealed leaves) is done in the core, since it mentions no codes. The LESS-specific layers — the concrete truncated linearised layout, SHAKE expansion with salt and node-index domain separation, byte-level encodings, and the KAT cross-check against the round-2 reference — are the `torsor-less` instance. (NIST did not advance LESS or MEDS to round 3, May 2026; we target the frozen round-2 submission and its maintained reference code.) | ongoing |
 
 Response compression (sending only the information-set part of a monomial
 matrix) is a byte-level encoding question; treat it as a stretch goal.

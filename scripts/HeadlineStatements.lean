@@ -506,3 +506,24 @@ example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
   TorsorSig.mkCanonSignatureSparse_euf_cma_bound G X cf n k hk base M t w adv qS qH hQ
 
 end Canonical
+
+section SeedTree
+
+-- GGM seed tree: re-expanding a published ancestor's seed recovers the leaf seed.
+example {S : Type} (expand : S → Bool → S) (root : S) {v ℓ : List Bool} (h : v <+: ℓ) :
+    TorsorSig.SeedTree.seedAt expand root ℓ =
+      TorsorSig.SeedTree.descend expand
+        (TorsorSig.SeedTree.seedAt expand root v) (ℓ.drop v.length) :=
+  TorsorSig.SeedTree.seedAt_eq_descend_of_cover expand root h
+
+-- GGM seed tree: every revealed leaf has a published ancestor (cover completeness).
+example {P : List Bool → Prop} {d : ℕ} {ℓ : List Bool} (hlen : ℓ.length = d) (hP : P ℓ) :
+    ∃ v, TorsorSig.SeedTree.InCover P d v ∧ v <+: ℓ :=
+  TorsorSig.SeedTree.exists_inCover_prefix hlen hP
+
+-- GGM seed tree: only revealed leaves have a published ancestor (cover soundness).
+example {P : List Bool → Prop} {d : ℕ} {v ℓ : List Bool}
+    (hv : TorsorSig.SeedTree.InCover P d v) (hpre : v <+: ℓ) (hlen : ℓ.length = d) : P ℓ :=
+  TorsorSig.SeedTree.mem_of_inCover_prefix hv hpre hlen
+
+end SeedTree
