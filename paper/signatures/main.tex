@@ -144,12 +144,13 @@ stabiliser as a hypothesis, and $\beta = k/|G|$.
 \paragraph{Parallel repetition.} The deployed schemes run $t$ rounds at
 once. Rather than redo the argument for $t$ rounds, we define three
 combinators on arbitrary $\Sigma$-protocols: the unit protocol, the product
-of two protocols (\lean{sigmaProd}, sharing the statement and witness), and
-reindexing along an equivalence (\lean{sigmaMap}). From these,
-\lean{sigmaParallel $\sigma$ $t$} is $t$ copies with challenges in
+of two protocols (\lean{prod}, sharing the statement and witness), and
+reindexing along an equivalence (\lean{map}). From these,
+\lean{parallel $\sigma$ $t$} is $t$ copies with challenges in
 $\mathit{Fin}\ t \to C$. Each combinator preserves all four properties, with
 predictability $\beta^t$, so the $t$-round signature has challenge term
-$2^{-t}$.
+$2^{-t}$. These combinators, and the special HVZK results below, now live in
+VCVio itself.
 
 \paragraph{Fixed-weight challenges.} LESS uses challenges of fixed weight
 $w$ among $t$ rounds, which shortens signatures, because a zero round can be
@@ -190,8 +191,8 @@ We generalised the theorem: \lean{euf\_cma\_bound\_of\_hvzkOn} asks for HVZK
 only on pairs that key generation can output (\lean{supportRel}), and
 \lean{perfectlyCorrect\_of\_perfectlyCompleteOn} does the same for
 correctness. The change is small and backwards compatible for users of the
-old statement. It is proposed upstream; until it merges, the development pins
-a fork that carries it.
+old statement. Until it is merged upstream, the development pins a fork of
+VCVio that carries it, together with the combinators above.
 
 \paragraph{Sparse challenges.} The LESS challenge chooses $w$ of the $t$
 rounds and, for each, a nonzero key. We define this set

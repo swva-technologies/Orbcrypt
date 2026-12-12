@@ -12,7 +12,7 @@ public import VCVio.EvalDist.Monad.Branch
 public import VCVio.OracleComp.Constructions.SampleableType.Measure
 public import VCVio.ProgramLogic.Tactics.Unary
 public import VCVio.ProgramLogic.Tactics.Relational
-public import TorsorSig.Sigma.SpecialHVZK
+public import VCVio.CryptoFoundations.SigmaProtocol.SpecialHVZK
 
 /-!
 # The group-action Σ-protocol
@@ -49,6 +49,7 @@ separate modules.
 @[expose] public section
 
 open OracleSpec OracleComp SigmaProtocol
+open ChallengeVerifyProtocol (honestCommitResponse SpecialHVZK)
 open scoped ENNReal
 
 namespace TorsorSig
@@ -228,7 +229,8 @@ commitment `r • x_c` takes a given value with probability at most `k / |G|`
 when every stabiliser has at most `k` elements. -/
 theorem gaSpecialSim_specialPredictability [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card (MulAction.stabilizer G x) ≤ k) :
-    SpecialPredictability (gaSpecialSim G X) ((k : ℝ≥0∞) / Fintype.card G) := by
+    (gaSigma G X).toChallengeVerifyProtocol.specialSimCommitPredictability (gaSpecialSim G X)
+      ((k : ℝ≥0∞) / Fintype.card G) := by
   classical
   intro stmt c y
   have hinner : Pr{let r ← $ᵗ G}[r • (if c then stmt.2 else stmt.1) = y] ≤

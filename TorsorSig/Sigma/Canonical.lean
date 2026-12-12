@@ -48,6 +48,7 @@ exactly when `cf.canon x = cf.canon y`.
 @[expose] public section
 
 open OracleSpec OracleComp SigmaProtocol TorsorLib
+open ChallengeVerifyProtocol (honestCommitResponse SpecialHVZK)
 open scoped ENNReal
 
 namespace TorsorSig
@@ -255,7 +256,8 @@ theorem canonSigma_specialHVZK :
 `canonSigma_simCommitPredictability`. -/
 theorem canonSpecialSim_specialPredictability [Fintype G] (k : ℕ)
     (hk : ∀ x : X, Nat.card {g : G // g • x ∈ MulAction.orbit H x} ≤ k) :
-    SpecialPredictability (canonSpecialSim G X cf) ((k : ℝ≥0∞) / Fintype.card G) := by
+    (canonSigma G X cf).toChallengeVerifyProtocol.specialSimCommitPredictability
+      (canonSpecialSim G X cf) ((k : ℝ≥0∞) / Fintype.card G) := by
   classical
   intro stmt c y
   have hinner : Pr{let r ← $ᵗ G}[cf.canon (r • (if c then stmt.2 else stmt.1)) = y] ≤

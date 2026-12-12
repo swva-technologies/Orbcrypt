@@ -26,6 +26,9 @@ arguments), in the status vocabulary of `docs/API_SURFACE.md`.
 
 open TorsorLib
 
+-- `SigmaProtocol.parallel` needs a default witness; group witnesses use `1`.
+attribute [local instance] TorsorSig.groupInhabited
+
 -- Petrank–Roth style encoder: forward direction, for arbitrary adjacency.
 example (m : ℕ) (adj₁ adj₂ : Fin m → Fin m → Bool)
     (h : ∃ σ : Equiv.Perm (Fin m), ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)) :
@@ -196,39 +199,40 @@ example [Fintype G] (k : ℕ)
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.gaGenerable G X base)
-          (FiatShamir.cmaReduction (TorsorSig.sigmaParallel (TorsorSig.gaSigma G X) t)
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (TorsorSig.gaSigma G X) t)
             (TorsorSig.gaGenerable G X base) M
-            (TorsorSig.parallelSimTranscript (TorsorSig.gaSimTranscript G X) t) adv qH)}[
+            (ChallengeVerifyProtocol.parallelTranscript (TorsorSig.gaSimTranscript G X) t) adv qH)}[
         b = true] :=
   TorsorSig.gaSignature_euf_cma_bound G X k hk base M t adv qS qH hQ
 
 end Signatures
 
--- Parallel repetition of an arbitrary Σ-protocol preserves all four properties.
+-- Parallel repetition of an arbitrary Σ-protocol preserves all four properties
+-- (VCVio's results, restated for `SigmaProtocol.parallel`).
 section Parallel
 
 open OracleSpec OracleComp
 open scoped ENNReal
 
-variable {Stmt Wit C P Ch R : Type} {rel : Stmt → Wit → Bool} [SampleableType Wit]
+variable {Stmt Wit C P Ch R : Type} {rel : Stmt → Wit → Bool} [Inhabited Wit]
   [DecidableEq Ch] {σ : SigmaProtocol ProbComp Stmt Wit C P Ch R rel}
 
-example (h : σ.PerfectlyComplete) (t : ℕ) : (TorsorSig.sigmaParallel σ t).PerfectlyComplete :=
-  TorsorSig.sigmaParallel_perfectlyComplete h t
+example (h : σ.PerfectlyComplete) (t : ℕ) : (SigmaProtocol.parallel σ t).PerfectlyComplete :=
+  TorsorSig.parallel_perfectlyComplete h t
 
 example (h : SigmaProtocol.SpeciallySound σ) (t : ℕ) :
-    SigmaProtocol.SpeciallySound (TorsorSig.sigmaParallel σ t) :=
-  TorsorSig.sigmaParallel_speciallySound h t
+    SigmaProtocol.SpeciallySound (SigmaProtocol.parallel σ t) :=
+  SigmaProtocol.SpeciallySound.parallel h t
 
 example [SampleableType Ch] {S : Stmt → ProbComp (C × Ch × R)} (h : σ.PerfectHVZK S) (t : ℕ) :
-    (TorsorSig.sigmaParallel σ t).PerfectHVZK (TorsorSig.parallelSimTranscript S t) :=
-  TorsorSig.sigmaParallel_perfectHVZK h t
+    (SigmaProtocol.parallel σ t).PerfectHVZK (ChallengeVerifyProtocol.parallelTranscript S t) :=
+  TorsorSig.parallel_perfectHVZK h t
 
 example {S : Stmt → ProbComp (C × Ch × R)} {β : ℝ≥0∞} (h : σ.simCommitPredictability S β)
     (t : ℕ) :
-    (TorsorSig.sigmaParallel σ t).simCommitPredictability
-      (TorsorSig.parallelSimTranscript S t) (β ^ t) :=
-  TorsorSig.sigmaParallel_simCommitPredictability h t
+    (SigmaProtocol.parallel σ t).simCommitPredictability
+      (ChallengeVerifyProtocol.parallelTranscript S t) (β ^ t) :=
+  TorsorSig.parallel_simCommitPredictability h t
 
 end Parallel
 
@@ -238,15 +242,8 @@ section FixedWeight
 open OracleSpec OracleComp
 open scoped ENNReal
 
-example {Stmt Wit Commit PrvState Chal Resp C : Type} {rel : Stmt → Wit → Bool}
-    [SampleableType C] {σ : SigmaProtocol ProbComp Stmt Wit Commit PrvState Chal Resp rel}
-    {S : Stmt → Chal → ProbComp (Commit × Resp)}
-    (h : TorsorSig.SpecialHVZK σ.toChallengeVerifyProtocol S) (encode : C → Chal) :
-    (σ.restrictChallenges encode).PerfectHVZK (TorsorSig.restrictSimTranscript S encode) :=
-  TorsorSig.restrictChallenges_perfectHVZK h encode
-
 example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [DecidableEq X] :
-    TorsorSig.SpecialHVZK (TorsorSig.gaSigma G X).toChallengeVerifyProtocol
+    ChallengeVerifyProtocol.SpecialHVZK (TorsorSig.gaSigma G X).toChallengeVerifyProtocol
       (TorsorSig.gaSpecialSim G X) :=
   TorsorSig.gaSigma_specialHVZK G X
 
@@ -268,11 +265,11 @@ example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [Deci
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.gaGenerable G X base)
           (FiatShamir.cmaReduction
-            ((TorsorSig.sigmaParallel (TorsorSig.gaSigma G X) t).restrictChallenges
+            ((SigmaProtocol.parallel (TorsorSig.gaSigma G X) t).restrictChallenges
               (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
             (TorsorSig.gaGenerable G X base) M
-            (TorsorSig.restrictSimTranscript
-              (TorsorSig.parallelSpecialSim (TorsorSig.gaSpecialSim G X) t)
+            (ChallengeVerifyProtocol.restrictTranscript
+              (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.gaSpecialSim G X) t)
               (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
             adv qH)}[b = true] :=
   TorsorSig.gaSignatureFixedWeight_euf_cma_bound G X k hk base M t w adv qS qH hQ
@@ -310,10 +307,10 @@ example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [Deci
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.mkGenerable G X s base)
-          (FiatShamir.cmaReduction (TorsorSig.sigmaParallel (TorsorSig.mkSigma G X s) t)
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (TorsorSig.mkSigma G X s) t)
             (TorsorSig.mkGenerable G X s base) M
-            (TorsorSig.restrictSimTranscript
-              (TorsorSig.parallelSpecialSim (TorsorSig.mkSpecialSim G X s) t) id)
+            (ChallengeVerifyProtocol.restrictTranscript
+              (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.mkSpecialSim G X s) t) id)
             adv qH)}[b = true] :=
   TorsorSig.mkSignature_euf_cma_bound G X s k hk base M t adv qS qH hQ
 
@@ -334,11 +331,11 @@ example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [Deci
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.mkGenerable G X (n + 1) base)
           (FiatShamir.cmaReduction
-            ((TorsorSig.sigmaParallel (TorsorSig.mkSigma G X (n + 1)) t).restrictChallenges
+            ((SigmaProtocol.parallel (TorsorSig.mkSigma G X (n + 1)) t).restrictChallenges
               (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             (TorsorSig.mkGenerable G X (n + 1) base) M
-            (TorsorSig.restrictSimTranscript
-              (TorsorSig.parallelSpecialSim (TorsorSig.mkSpecialSim G X (n + 1)) t)
+            (ChallengeVerifyProtocol.restrictTranscript
+              (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.mkSpecialSim G X (n + 1)) t)
               (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             adv qH)}[b = true] :=
   TorsorSig.mkSignatureSparse_euf_cma_bound G X n k hk base M t w adv qS qH hQ
@@ -373,10 +370,10 @@ example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [Deci
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((s : ℝ≥0∞) ^ t)⁻¹) ≤
       2 * Pr{let b ← (hardRelationExperiment (TorsorSig.gaGenerable G X base)
           (TorsorSig.mkSelfReduction G X s
-            (FiatShamir.cmaReduction (TorsorSig.sigmaParallel (TorsorSig.mkSigma G X s) t)
+            (FiatShamir.cmaReduction (SigmaProtocol.parallel (TorsorSig.mkSigma G X s) t)
               (TorsorSig.mkGenerable G X s base) M
-              (TorsorSig.restrictSimTranscript
-                (TorsorSig.parallelSpecialSim (TorsorSig.mkSpecialSim G X s) t) id)
+              (ChallengeVerifyProtocol.restrictTranscript
+                (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.mkSpecialSim G X s) t) id)
               adv qH)))}[b = true] :=
   TorsorSig.mkSignature_euf_cma_twoKey_bound G X s k hk base M t adv qS qH hQ
 
@@ -398,11 +395,11 @@ example (G : Type) [Group G] [SampleableType G] (X : Type) [MulAction G X] [Deci
       2 * Pr{let b ← (hardRelationExperiment (TorsorSig.gaGenerable G X base)
           (TorsorSig.mkSelfReduction G X (n + 1)
             (FiatShamir.cmaReduction
-              ((TorsorSig.sigmaParallel (TorsorSig.mkSigma G X (n + 1)) t).restrictChallenges
+              ((SigmaProtocol.parallel (TorsorSig.mkSigma G X (n + 1)) t).restrictChallenges
                 (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
               (TorsorSig.mkGenerable G X (n + 1) base) M
-              (TorsorSig.restrictSimTranscript
-                (TorsorSig.parallelSpecialSim (TorsorSig.mkSpecialSim G X (n + 1)) t)
+              (ChallengeVerifyProtocol.restrictTranscript
+                (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.mkSpecialSim G X (n + 1)) t)
                 (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
               adv qH)))}[b = true] :=
   TorsorSig.mkSignatureSparse_euf_cma_twoKey_bound G X n k hk base M t w adv qS qH hQ
@@ -441,9 +438,9 @@ example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
         (qS : ℝ≥0∞) * (qS + qH) * ((k : ℝ≥0∞) / Fintype.card G) ^ t
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((2 : ℝ≥0∞) ^ t)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.canonGenerable G X cf base)
-          (FiatShamir.cmaReduction (TorsorSig.sigmaParallel (TorsorSig.canonSigma G X cf) t)
+          (FiatShamir.cmaReduction (SigmaProtocol.parallel (TorsorSig.canonSigma G X cf) t)
             (TorsorSig.canonGenerable G X cf base) M
-            (TorsorSig.parallelSimTranscript (TorsorSig.canonSimTranscript G X cf) t)
+            (ChallengeVerifyProtocol.parallelTranscript (TorsorSig.canonSimTranscript G X cf) t)
             adv qH)}[b = true] :=
   TorsorSig.canonSignature_euf_cma_bound G X cf k hk base M t adv qS qH hQ
 
@@ -465,11 +462,11 @@ example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.canonGenerable G X cf base)
           (FiatShamir.cmaReduction
-            ((TorsorSig.sigmaParallel (TorsorSig.canonSigma G X cf) t).restrictChallenges
+            ((SigmaProtocol.parallel (TorsorSig.canonSigma G X cf) t).restrictChallenges
               (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
             (TorsorSig.canonGenerable G X cf base) M
-            (TorsorSig.restrictSimTranscript
-              (TorsorSig.parallelSpecialSim (TorsorSig.canonSpecialSim G X cf) t)
+            (ChallengeVerifyProtocol.restrictTranscript
+              (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.canonSpecialSim G X cf) t)
               (TorsorSig.FixedWeight.toBits (t := t) (w := w)))
             adv qH)}[b = true] :=
   TorsorSig.canonSignatureFixedWeight_euf_cma_bound G X cf k hk base M t w adv qS qH hQ
@@ -499,11 +496,11 @@ example (G : Type) [Group G] [SampleableType G] (H : Type) [Group H] (X : Type)
     eps * (eps / (qH + 1 : ℝ≥0∞) - ((t.choose w * n ^ w : ℕ) : ℝ≥0∞)⁻¹) ≤
       Pr{let b ← hardRelationExperiment (TorsorSig.mkCanonGenerable G X cf (n + 1) base)
           (FiatShamir.cmaReduction
-            ((TorsorSig.sigmaParallel (TorsorSig.mkCanonSigma G X cf (n + 1)) t
+            ((SigmaProtocol.parallel (TorsorSig.mkCanonSigma G X cf (n + 1)) t
               ).restrictChallenges (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             (TorsorSig.mkCanonGenerable G X cf (n + 1) base) M
-            (TorsorSig.restrictSimTranscript
-              (TorsorSig.parallelSpecialSim (TorsorSig.mkCanonSpecialSim G X cf (n + 1)) t)
+            (ChallengeVerifyProtocol.restrictTranscript
+              (ChallengeVerifyProtocol.parallelSpecialSim (TorsorSig.mkCanonSpecialSim G X cf (n + 1)) t)
               (TorsorSig.SparseChallenge.toDigits (t := t) (w := w) (n := n)))
             adv qH)}[b = true] :=
   TorsorSig.mkCanonSignatureSparse_euf_cma_bound G X cf n k hk base M t w adv qS qH hQ

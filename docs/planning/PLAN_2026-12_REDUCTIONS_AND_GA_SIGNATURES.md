@@ -599,9 +599,8 @@ which became the `LESS` library (`LESS/Monomial.lean`, `RREF.lean`,
 TorsorSig/Sigma/Basic.lean     gaRel, gaSigma; completeness, special soundness, perfect HVZK, β bound (done)
 TorsorSig/Sigma/MultiKey.lean      s-key variant; honest and multi-target relations; relabelling (done)
 TorsorSig/MultiTarget.lean         random self-reduction, two-key ≤ multi-target, factor 2 (done)
-TorsorSig/Sigma/Parallel.lean  generic t-fold parallel repetition of a VCVio SigmaProtocol (done; upstream candidate)
+TorsorSig/Sigma/Parallel.lean  VCVio's parallel repetition restated for SigmaProtocol.parallel (generic part moved to VCVio)
 TorsorSig/Sigma/FixedWeight.lean  fixed-weight challenge sets (LESS) (done)
-TorsorSig/Sigma/SpecialHVZK.lean  special HVZK; HVZK of restricted challenge sets (done)
 TorsorSig/Sigma/Canonical.lean     canonical-form quotient variant (done, one key)
 TorsorSig/Signature.lean       gaGenerable, gaSignature := FiatShamir.inROM …; gaSignature_euf_cma_bound (done)
 TorsorSig/Instances/LinearCode.lean  monomial action on generator matrices mod GL_k; RREF canonical form; LCE relation (done: torsor-less, LESS/Monomial.lean, RREF.lean, Gauss.lean, Instance.lean)
@@ -632,12 +631,13 @@ takes a bound `k` on every stabiliser (`k = 1` for a free action) and gives
 `gaSigma` and instantiate `FiatShamir.euf_cma_bound`
 (`gaSignature_euf_cma_bound`). Statements are pairs `(x₀, x₁)`, so a LESS
 public key (base code and its image) is a statement without change.
-`TorsorSig/Sigma/Parallel.lean` adds generic `t`-fold parallel repetition
-(`sigmaParallel`, from `sigmaUnit`, `sigmaProd` and `sigmaMap`), preserving
+Generic `t`-fold parallel repetition
+(`sigmaParallel`, from `sigmaUnit`, `sigmaProd` and `sigmaMap`; since
+2026-12-12 VCVio's `SigmaProtocol.parallel`, `unit`, `prod`, `map`), preserving
 all four properties with predictability `β ^ t`; the signature is now the
 `t`-round one, with challenge term `2⁻ᵗ`. Fixed-weight challenges are done
 for two keys: `FixedWeight t w` restricts `sigmaParallel` through VCVio's
-`restrictChallenges`, and special HVZK (`TorsorSig/Sigma/SpecialHVZK.lean`)
+`restrictChallenges`, and special HVZK (now VCVio's `SigmaProtocol/SpecialHVZK.lean`)
 supplies the simulator, giving `gaSignatureFixedWeight_euf_cma_bound` with
 challenge term `1 / C(t, w)`. The multi-key protocol (`TorsorSig/Sigma/MultiKey.lean`)
 and its signatures `mkSignature` (challenge term `s⁻ᵗ`) and `mkSignatureSparse`
@@ -645,8 +645,8 @@ and its signatures `mkSignature` (challenge term `s⁻ᵗ`) and `mkSignatureSpar
 assumes HVZK only on generated keys (`FiatShamir.euf_cma_bound_of_hvzkOn`):
 VCVio's single-relation theorem cannot express a protocol whose special
 soundness extracts a weaker relation than the prover needs. The patch is
-proposed upstream; until it merges, Torsor pins VCVio to the
-`swva-technologies/VCVio` fork, which is upstream main plus the patch (§ 8). `TorsorSig/MultiTarget.lean` proves the random self-reduction:
+carried by the `swva-technologies/VCVio` fork, which Torsor pins until it is
+merged upstream (§ 8). `TorsorSig/MultiTarget.lean` proves the random self-reduction:
 `mkSelfReduction adv` embeds a two-key instance into `s` keys with random
 flags, and `mkSelfReduction_bound` bounds multi-target success by twice its
 two-key success, so `mkSignature_euf_cma_twoKey_bound` and
@@ -692,11 +692,11 @@ no `LESS` modules, scripts or CI steps.
 |------|---------|----------|
 | 2A | Port `GroupAction/*` to the VCVio toolchain (done in 0.4), add `SMulCommClass` lemmas | 2 days |
 | 2B | `gaSigma` + four properties (done); multi-key (done, on the VCVio fork until the patch merges); random self-reduction (done) | 2–3 weeks |
-| 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (generated-key HVZK patch proposed) | 2–3 weeks |
+| 2C | Parallel repetition (done) + fixed-weight challenges (done, two keys and `n + 1` keys); upstream PRs to VCVio (done on the fork, 2026-12-12: products, parallel repetition and special HVZK moved from `TorsorSig` into VCVio, and the generated-key HVZK patch merged into the fork's main; upstream `Verified-zkEVM/VCV-io` PRs are Adam's to open) | 2–3 weeks |
 | 2D | Fiat–Shamir corollary (done for `t` rounds) | 1 week |
 | 2E | Canonical-form variant (done, one key and `s` keys) | 1–2 weeks |
 | 2F | Linear-code instance (done: monomial action, one-key and `s`-key instances, the code-equivalence iffs, RREF canonical form, verified Gauss–Jordan) | 2–4 weeks |
-| 2G | Paper + upstreaming (draft in `paper/signatures/`; upstream offers beyond the HVZK patch pending) | 3 weeks |
+| 2G | Paper + upstreaming (draft in `paper/signatures/`; upstreaming done on the fork, see 2C) | 3 weeks |
 | 2H | Extract the `LESS` `lean_lib` to its own repository, `torsor-less`, which pins a core commit (done; a release tag can replace the commit pin) | 2–3 days |
 
 Response compression (sending only the information-set part of a monomial
@@ -721,7 +721,7 @@ module and a byte-level spec layer after 2G.
 | Lean | `v4.36.0` (was `v4.30.0-rc1`) | `v4.36.0` | Latest stable release and VCVio's `lean-toolchain` on 2026-12-11; `v4.37.0` is still at release candidates |
 | Mathlib | `fc4f59e` (tag `v4.36.0`; was `fa6418a8`) | same | VCVio's manifest pin |
 | elan | `v4.5.0` (was `v4.2.1`) | latest release | Pinned with SHA-256 in `scripts/setup_lean_env.sh` |
-| VCVio | — | `swva-technologies/VCVio@c5470e8bb471c1da8e62f8e560f5567ca4fe7956` (2026-12-11): upstream `Verified-zkEVM/VCV-io` main `17c73b9` plus the generated-key HVZK patch | Pin a commit; bump deliberately. The fork pin is temporary: return to upstream once the patch merges there. VCVio pulls `QuantumFoundations` and `PolyFun` |
+| VCVio | — | `swva-technologies/VCVio` fork main (2026-12-12): upstream `Verified-zkEVM/VCV-io` main `fb47082` plus the generated-key HVZK patch and the Σ-protocol combinators moved from `TorsorSig` | Pin a commit; bump deliberately. The fork pin is temporary: return to upstream once those changes merge there. VCVio pulls `QuantumFoundations` and `PolyFun` |
 
 Policy: stay on the latest stable Lean and Mathlib release that VCVio
 supports, never ahead of VCVio's pin; check at least monthly (Adam,
@@ -803,7 +803,7 @@ are retired. New labels for `docs/API_SURFACE.md`:
 | R1 | Mathlib bump to v4.36 breaks large parts of the hardness subtree | Medium | Prune first; bump in a dedicated PR; fix in leaf-first order |
 | R2 | No clean linear-code encoder with a formalisable reverse direction | Medium | Spike 1D.0 before committing; fallback is the narrowed paper (§ 6.4) |
 | R3 | Isotopy route hits basis/indexing friction (`Tensor3` vs `Basis`) | Medium | Spike in 1B; keep statements field-generic and index-generic |
-| R4 | VCVio API churn (very active repository) | High | Pin a commit; upstream generic pieces (parallel repetition) so they are maintained there |
+| R4 | VCVio API churn (very active repository) | High | Pin a commit; upstream generic pieces so they are maintained there (parallel repetition and special HVZK moved, 2026-12-12) |
 | R5 | Reviewers object that "Karp reduction" without a cost model is overclaiming | Medium | Call them "many-one reductions with polynomial-size encoders"; prove size bounds |
 | R6 | Pruning deletes something later needed | Low | Git history; dead-declaration report is reviewed before deletion |
 | R7 | Average-case vs worst-case confusion in Phase 2 messaging | Medium | Status vocabulary § 9.4; README states the assumption explicitly |

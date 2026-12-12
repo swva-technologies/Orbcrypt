@@ -9,7 +9,6 @@
 module
 public import TorsorSig.Sigma.Basic
 public import TorsorSig.Sigma.Parallel
-public import TorsorSig.Sigma.SpecialHVZK
 public import TorsorSig.Sigma.FixedWeight
 public import TorsorSig.Sigma.MultiKey
 public import TorsorSig.Sigma.Canonical
@@ -24,10 +23,9 @@ Group-action identification and signature schemes on VCVio. Kept apart from
 `TorsorLib`, so that the isomorphism reductions build without VCVio.
 
 * `TorsorSig.Sigma.Basic` — the group-action Σ-protocol and its properties.
-* `TorsorSig.Sigma.Parallel` — generic product, renaming and `t`-fold parallel
-  repetition of Σ-protocols, preserving all four properties.
-* `TorsorSig.Sigma.SpecialHVZK` — special HVZK (simulator given the
-  challenge), its preservation, and HVZK of restricted challenge sets.
+* `TorsorSig.Sigma.Parallel` — VCVio's parallel-repetition results
+  (`VCVio.CryptoFoundations.SigmaProtocol.Parallel`, `.SpecialHVZK`) restated
+  for the Σ-protocol `SigmaProtocol.parallel σ t`.
 * `TorsorSig.Sigma.FixedWeight` — LESS-style fixed-weight challenge sets,
   for one key and for several keys.
 * `TorsorSig.Sigma.MultiKey` — the multi-key protocol (challenge in

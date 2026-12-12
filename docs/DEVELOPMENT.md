@@ -86,18 +86,22 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   stated for all points rather than for `x₀` alone;
 - key generation `gaGenerable base`: `x₀ ← base`, `g ← G`, public key
   `(x₀, g • x₀)`;
-- `sigmaParallel σ t` (`TorsorSig/Sigma/Parallel.lean`): `t` copies of any
-  VCVio Σ-protocol, indexed by `Fin t`, built by recursion from the trivial
-  protocol `sigmaUnit`, side-by-side composition `sigmaProd` and renaming
-  `sigmaMap` along `Fin.consEquiv`. Completeness, special soundness and
-  perfect HVZK are preserved; predictability `β` becomes `β ^ t`;
-- `gaSignature base M t`: Fiat–Shamir of `sigmaParallel (gaSigma G X) t`;
+- `SigmaProtocol.parallel σ t` (VCVio, `CryptoFoundations/SigmaProtocol/Parallel.lean`,
+  moved there from this repository): `t` copies of any Σ-protocol, indexed by
+  `Fin t`, built by recursion from the trivial protocol `unit`, side-by-side
+  composition `prod` and transport `map` along `Fin.consEquiv`. Completeness,
+  special soundness and perfect HVZK are preserved; predictability `β` becomes
+  `β ^ t`. VCVio states these for the interaction
+  `ChallengeVerifyProtocol.parallel`; `TorsorSig/Sigma/Parallel.lean` restates
+  them for `SigmaProtocol.parallel σ t`. Its zero-copy extractor returns a
+  default witness, which for group witnesses is `1` (`groupInhabited`);
+- `gaSignature base M t`: Fiat–Shamir of `SigmaProtocol.parallel (gaSigma G X) t`;
   `gaSignature_euf_cma_bound` is VCVio's `FiatShamir.euf_cma_bound` with
   `ζ_zk = 0`, `β = (k / |G|) ^ t` and challenge term `2⁻ᵗ`.
 
-- special HVZK (`TorsorSig/Sigma/SpecialHVZK.lean`): a simulator given the
-  challenge reproduces the honest commitment and response. It is preserved by
-  `sigmaUnit`, `sigmaProd`, `sigmaMap` and `sigmaParallel`, holds for
+- special HVZK (VCVio, `CryptoFoundations/SigmaProtocol/SpecialHVZK.lean`):
+  a simulator given the challenge reproduces the honest commitment and
+  response. It is preserved by `unit`, `prod`, `map` and `parallel`, holds for
   `gaSigma`, and gives perfect HVZK for VCVio's `restrictChallenges` along any
   map, with any uniform challenge set;
 - `gaSignatureFixedWeight base M t w`: the challenge is a weight-`w` subset
@@ -110,8 +114,8 @@ For `[Group G] [SampleableType G] [MulAction G X] [DecidableEq X]`
   multi-target relation `mkCollision`), while completeness and HVZK need the
   whole family (`mkHonest`). VCVio's `FiatShamir.euf_cma_bound` takes one
   relation for both, so the bound uses `euf_cma_bound_of_hvzkOn`, which assumes
-  HVZK only on generated keys; that theorem is in a patch proposed upstream to
-  VCVio, and Torsor pins VCVio to a fork with the patch until it merges. `sigmaRelabel` regards a
+  HVZK only on generated keys; that theorem is in a VCVio patch, and Torsor
+  pins VCVio to a fork with the patch until it is merged upstream. `sigmaRelabel` regards a
   protocol as one for another relation, so the parallel-repetition and
   special-HVZK results apply on `mkHonest`;
 - `mkSignature` (`t` rounds, challenge term `s⁻ᵗ`) and `mkSignatureSparse`
